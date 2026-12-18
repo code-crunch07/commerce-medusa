@@ -4,6 +4,6 @@ import { pointRules } from "../../../lib/points";
 
 /** Lets the shop only offer what is really connected. Only public IDs, never keys. */
 export async function GET(_: MedusaRequest, res: MedusaResponse) {
-  const [brevo, google, msg91, ga4, meta, shiprocket, invoice, reminders, prices, merchant, points] = await Promise.all(["brevo", "google", "msg91", "ga4", "meta", "shiprocket", "invoice", "reminders", "price_drop", "merchant"].map((k) => integration(k).catch(() => null)).concat(pointRules().catch(() => null) as never));
-  res.json({ emails: !!brevo, google: !!google, otp: !!msg91, ga4: ga4?.id ?? null, meta: meta?.id ?? null, delivery: !!shiprocket, invoice: !!invoice, reminders: !!(brevo && reminders), points, prices: !!(brevo && prices), merchant: !!merchant });
+  const [brevo, google, msg91, ga4, meta, shiprocket, invoice, reminders, prices, merchant, noindex, points] = await Promise.all(["brevo", "google", "msg91", "ga4", "meta", "shiprocket", "invoice", "reminders", "price_drop", "merchant", "noindex"].map((k) => integration(k).catch(() => null)).concat(pointRules().catch(() => null) as never));
+  res.json({ emails: !!brevo, google: !!google, otp: !!msg91, ga4: ga4?.id ?? null, meta: meta?.id ?? null, delivery: !!shiprocket, invoice: !!invoice, reminders: !!(brevo && reminders), points, prices: !!(brevo && prices), merchant: !!merchant, hidden: !!noindex });
 }

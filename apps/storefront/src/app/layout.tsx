@@ -8,17 +8,20 @@ import { Header } from "@/components/header";
 import { ShopProvider } from "@/components/shop";
 import { Tracking } from "@/components/tracking";
 import { getCatalogue } from "@/lib/catalogue";
+import { isHidden } from "@/lib/hidden";
 import { getDetails, getMenus } from "@/lib/menus";
 import "./site.css";
 import "./next.css";
 
 const archivo = Archivo({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--archivo", display: "swap" });
-export const metadata: Metadata = {
+const base: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL!),
   title: { default: "HDMI, USB-C and AV accessories | Etzin", template: "%s | Etzin" },
   description: "HDMI, USB-C, audio, KVM and storage accessories from Etzin.",
 };
 export const revalidate = 60;
+/** Every page says "noindex" while the shop is hidden from search engines. */
+export async function generateMetadata(): Promise<Metadata> { return (await isHidden()) ? { ...base, robots: { index: false, follow: false } } : base; }
 
 export default async function Layout({ children }: { children: React.ReactNode }) {
   const { header, footer, cats } = await getMenus(await getCatalogue()), details = await getDetails();

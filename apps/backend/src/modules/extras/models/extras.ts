@@ -56,3 +56,14 @@ export const PriceAlert = model.define("price_alert", {
   id: model.id({ prefix: "pral" }).primaryKey(),
   key: model.text().unique(), customer_id: model.text().index(), product_id: model.text(), price: model.number(),
 });
+/** A blog post, written in the admin. It shows on the website once `published_at` is set and has passed. */
+export const BlogPost = model.define("blog_post", {
+  id: model.id({ prefix: "post" }).primaryKey(),
+  handle: model.text().unique(), title: model.text(), summary: model.text().default(""), cover: model.text().nullable(), body: model.text().default(""),
+  author: model.text().nullable(), published_at: model.dateTime().nullable(),
+});
+/** The longer description with pictures for one product, shown under Overview on its page. */
+export const ProductStory = model.define("product_story", {
+  id: model.id({ prefix: "pstr" }).primaryKey(),
+  product_id: model.text().unique(), body: model.text().default(""),
+});

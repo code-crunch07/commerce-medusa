@@ -1,3 +1,4 @@
+import { productStory } from "@/lib/blog";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -24,6 +25,7 @@ const Feature = ({ t }: { t: string }) => { const i = t.indexOf(": "), head = i 
 
 export default async function Page(props: Props) {
   const { products, p } = await get(props); if (!p) notFound();
+  const story = await productStory(p.pid);
   const typeHref = p.category ? `/categories/${p.category}${p.type && p.typeHandle && qs({ sub: p.type })}` : "/products", others = products.filter((x) => x !== p && sellable(x));
   const similar = [...others.filter((x) => x.category === p.category && x.type === p.type), ...others.filter((x) => x.category === p.category && x.type !== p.type).sort(byRank)].slice(0, 4);
   const together: Together[] = p.goesWith.flatMap((id) => products.find((x) => x.pid === id && x !== p && !x.soldOut) ?? []).slice(0, 3).map((x) => {
@@ -51,6 +53,7 @@ export default async function Page(props: Props) {
     <div className="w ds"><div>
       <section id="ov"><h2>Overview</h2>{facts.length > 1 && <dl className="fct">{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
         {p.highlights.length ? <><ul className="fe">{p.highlights.slice(0, 4).map((t, i) => <Feature key={i} t={t} />)}</ul>{p.highlights.length > 4 && <details className="mr"><summary className="lk">Show {p.highlights.length - 4} more</summary><ul className="fe">{p.highlights.slice(4).map((t, i) => <Feature key={i} t={t} />)}</ul></details>}</> : <p>{p.description || p.fullName}</p>}</section>
+      {story && <section id="dsc"><h2>Description</h2>{/* Cleaned by the shop server when it was saved. */}<div className="rich" dangerouslySetInnerHTML={{ __html: story }} /></section>}
       <section id="qa"><h2>Questions</h2>{faq.map(([q, a]) => <details className="faq" key={q}><summary>{q}<Icon n="down" /></summary><p>{a}</p></details>)}</section>
       <Reviews pid={p.pid} rating={p.rating} /></div>
       <aside>{p.inBox.length > 0 && <section id="bxx"><h2>In the box</h2><ul className="bxl">{p.inBox.join(", ").split(/\s*,\s*(?=\d)/).map((x, i) => <li key={i}>{x}</li>)}</ul></section>}

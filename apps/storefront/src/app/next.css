@@ -30,14 +30,33 @@ section.hz{padding:0}.hz{position:relative;background:var(--tint);overflow:hidde
 .hzi.n3 img{width:40%;height:min(300px,22vw);min-width:0}.hzi.n3 img:nth-of-type(2){transform:translateY(34px) scale(1.12)}
 .hz1 .hzt>*{opacity:0;transform:translateY(18px)}.hz1[data-on] .hzt>*{opacity:1;transform:none;transition:opacity .6s .15s,transform .6s .15s}.hz1[data-on] .hzt>:nth-child(2){transition-delay:.23s}.hz1[data-on] .hzt>:nth-child(n+3){transition-delay:.31s}
 .hz1 .hzi img{translate:60px 0;opacity:0}.hz1[data-on] .hzi img{translate:0 0;opacity:1;transition:translate .9s .1s cubic-bezier(.2,.7,.2,1),opacity .6s .1s}
-.hza{position:absolute;z-index:3;right:14px;top:calc(50% - 56px);width:48px;height:48px;display:grid;place-items:center;background:#fff;border:1px solid var(--line);color:var(--primary)}.hza.l{right:auto;left:14px}.hza.l svg{transform:scaleX(-1)}.hza:hover{background:var(--primary);color:#fff;border-color:var(--primary)}
-.hzn{position:absolute;z-index:3;left:0;right:0;bottom:18px;display:flex;align-items:center;gap:16px}.hzn>div{flex:1;display:flex;gap:12px;padding-left:clamp(0px,4vw,64px)}
-.hzn>div button{flex:1;max-width:210px;min-height:48px;background:none;border:0;padding:0;text-align:left;font-size:15px;font-weight:600;color:#4A4D57;display:flex;flex-direction:column;justify-content:flex-end;gap:8px}.hzn>div button:hover,.hzn [aria-current]{color:var(--primary)}
-.hzn i{display:block;height:4px;background:#B9BCC6;position:relative}.hzn [aria-current] i::after{content:"";position:absolute;inset:0;background:var(--primary);transform-origin:left}.hz[data-run] [aria-current] i::after{animation:hzf 6.5s linear}@keyframes hzf{from{transform:scaleX(0)}}
-.hzp{width:44px;height:44px;display:grid;place-items:center;background:#fff;border:1px solid var(--line);color:var(--primary);flex:none}
-@media(min-width:721px) and (max-width:1100px){.hzt{padding-left:44px}.hzi{padding-right:40px}.hzn>div{padding-left:44px}}
-@media(max-width:720px){.hza{display:none}.hzt,.hzn>div{padding-left:0}.hzt{align-self:start}.hz1>.w{grid-template-columns:1fr;grid-template-rows:auto 1fr;gap:16px;min-height:0;height:100%;padding-top:20px;padding-bottom:76px}.hzi{order:-1;height:210px}.hzi::before{inset:-20px -24px -8px 20%;clip-path:polygon(70px 0,100% 0,100% 100%,0 100%)}.hzi.n1 img{height:200px}.hzi.n3 img{height:140px}.hzi.n3 img:nth-of-type(2){transform:translateY(14px) scale(1.1)}
-.hzh{font-size:30px}.hzt p{font-size:16px;margin:10px 0 12px}.hzt .tick{font-size:15px}.hzt .price{font-size:24px;margin-top:8px}.hzt .row{margin-top:16px}.hzt .btn{flex:1;padding:0 12px;min-height:50px}.hzn{bottom:10px}.hzn>div{gap:6px}.hzn>div button{min-height:44px;justify-content:center}.hzn span{display:none}}
+/* Slider arrows: shown while pointing at the slider or using the keyboard in it. */
+.hzw{position:relative}
+.hza{position:absolute;z-index:3;right:20px;top:50%;translate:0 -50%;width:52px;height:52px;display:grid;place-items:center;background:rgba(255,255,255,.92);border:1px solid var(--line);color:var(--primary);opacity:0;transition:opacity .2s,background .2s,color .2s}.hza.l{right:auto;left:20px}.hza.l svg{transform:scaleX(-1)}
+.hz:hover .hza,.hz:focus-within .hza{opacity:1}.hza:hover{background:var(--primary);color:#fff;border-color:var(--primary)}
+/* Under the slider: one line per slide that fills up while it shows, the slide number and pause. */
+.hzn{background:#fff;border-bottom:1px solid var(--line)}.hzn>.w{display:flex;align-items:center;gap:24px;min-height:72px}
+.hzl{flex:1;display:flex;gap:16px;min-width:0}
+.hzl button{flex:1;max-width:220px;min-width:0;min-height:52px;background:none;border:0;padding:0;text-align:left;font-size:15px;font-weight:600;color:#6A6F7E;display:flex;flex-direction:column;justify-content:center;gap:10px}.hzl button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hzl button:hover,.hzl [aria-current]{color:var(--primary)}
+.hzl i{display:block;height:3px;background:var(--line);position:relative;overflow:hidden}.hzl [aria-current] i::after{content:"";position:absolute;inset:0;background:var(--accent);transform-origin:left}.hz[data-run] .hzl [aria-current] i::after{animation:hzf 6.5s linear}@keyframes hzf{from{transform:scaleX(0)}}
+.hzc{font-size:15px;color:#6A6F7E;font-variant-numeric:tabular-nums;white-space:nowrap}.hzc b{color:var(--primary);font-size:17px}
+.hzp{width:44px;height:44px;display:grid;place-items:center;background:#fff;border:1px solid var(--line);color:var(--primary);flex:none}.hzp:hover{border-color:var(--primary)}.hzp svg{width:18px;height:18px;fill:currentColor;stroke:currentColor;stroke-width:2.4}
+.hz1>.w{padding-bottom:48px}
+/* A slide that is one picture. Words on it, when chosen, sit left or in the middle. */
+.hz1.ban{background:#E9EDF6}.hzb{position:relative;display:block;height:100%;min-height:clamp(360px,37.5vw,640px);color:inherit;text-decoration:none;overflow:hidden}
+.hzb picture,.hzb img{position:absolute;inset:0;width:100%;height:100%}.hzb img{object-fit:cover}
+.hz1[data-on] .hzb img{animation:hzk 7s ease-out both}@keyframes hzk{from{transform:scale(1.05)}to{transform:none}}
+.hzb>.w{position:relative;height:100%;display:flex;align-items:center}.hzb.center>.w{justify-content:center;text-align:center}
+.hzbt{max-width:560px;padding:48px 0;display:flex;flex-direction:column;align-items:flex-start;gap:18px}.hzb.center .hzbt{align-items:center}
+.hzbt p{font-size:19px;max-width:44ch}.hzb.dark .hzh{color:var(--primary)}.hzb.dark p{color:#2A3150}
+.hzb.light .hzh,.hzb.light p{color:#fff;text-shadow:0 1px 18px rgba(0,0,0,.35)}
+.hzbt .btn{min-height:54px;padding:0 30px;background:var(--primary);color:#fff}.hzb.light .hzbt .btn{background:#fff;color:var(--primary)}.hzb:hover .hzbt .btn{background:var(--accent);color:var(--primary-dark)}
+.hzb:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+@media(prefers-reduced-motion:reduce){.hz1[data-on] .hzb img{animation:none}.hza{transition:none}}
+@media(min-width:721px) and (max-width:1100px){.hzt{padding-left:44px}.hzi{padding-right:40px}}
+@media(max-width:720px){.hza{display:none}.hzt{padding-left:0}.hzt{align-self:start}.hz1>.w{grid-template-columns:1fr;grid-template-rows:auto 1fr;gap:16px;min-height:0;height:100%;padding-top:20px;padding-bottom:28px}.hzi{order:-1;height:210px}.hzi::before{inset:-20px -24px -8px 20%;clip-path:polygon(70px 0,100% 0,100% 100%,0 100%)}.hzi.n1 img{height:200px}.hzi.n3 img{height:140px}.hzi.n3 img:nth-of-type(2){transform:translateY(14px) scale(1.1)}
+.hzh{font-size:30px}.hzt p{font-size:16px;margin:10px 0 12px}.hzt .tick{font-size:15px}.hzt .price{font-size:24px;margin-top:8px}.hzt .row{margin-top:16px}.hzt .btn{flex:1;padding:0 12px;min-height:50px}.hzn>.w{gap:14px;min-height:60px}.hzl{gap:6px}.hzl button{min-height:44px}.hzl span{display:none}.hzb{min-height:440px}.hzb.tall{min-height:0;aspect-ratio:9/11}.hzbt{padding:28px 0;gap:12px}.hzbt p{font-size:16px}.hzbt .btn{min-height:50px}}
 @media(prefers-reduced-motion:reduce){.hz *{transition:none!important;animation:none!important}}
 /* homepage sections set in the admin */
 .pb1{display:grid}.pb1 .pbn img{height:220px}.s9 .hd>div:first-child>p{margin-top:6px;color:#4A4D57}
@@ -91,3 +110,5 @@ section.hz{padding:0}.hz{position:relative;background:var(--tint);overflow:hidde
 .rich table{width:100%;border-collapse:collapse;font-size:15px}.rich th,.rich td{border:1px solid var(--line);padding:8px 12px;text-align:left}.rich th{background:var(--bg)}
 @media(max-width:900px){.blg-top{grid-template-columns:1fr;gap:20px}.blg-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:600px){.blg-grid{grid-template-columns:1fr}.blg-top h2{font-size:24px}.rich{font-size:16px}}
+/* Keep slide words clear of the left arrow. */
+@media(min-width:721px){.hzt,.hzb:not(.center) .hzbt{padding-left:clamp(64px,4.5vw,72px)}.hza{width:46px;height:46px}.hza.l{left:12px}.hza:not(.l){right:12px}}

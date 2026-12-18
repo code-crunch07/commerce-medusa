@@ -70,7 +70,8 @@
           "enumItems": [
             "product",
             "image",
-            "deals"
+            "deals",
+            "banner"
           ],
           "mappedType": "enum"
         },
@@ -188,6 +189,61 @@
           "comment": null,
           "enumItems": [],
           "mappedType": "text"
+        },
+        "mobile_image_url": {
+          "name": "mobile_image_url",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
+        "overlay": {
+          "name": "overlay",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": "'none'",
+          "comment": null,
+          "enumItems": [
+            "none",
+            "left",
+            "center"
+          ],
+          "mappedType": "enum"
+        },
+        "ink": {
+          "name": "ink",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": "'dark'",
+          "comment": null,
+          "enumItems": [
+            "dark",
+            "light"
+          ],
+          "mappedType": "enum"
         },
         "link": {
           "name": "link",

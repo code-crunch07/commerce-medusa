@@ -39,10 +39,10 @@ export const ProductPicker = ({ id, value, onPick }: { id: string; value: Picked
 }
 
 /** Uploads a photo and gives back its address. */
-export const PhotoField = ({ id, label, value, onChange }: { id: string; label: string; value: string | null; onChange: (url: string | null) => void }) => {
+export const PhotoField = ({ id, label, value, onChange, hint = "JPG, PNG or WebP, up to 5 MB. A product on a white background looks best." }: { id: string; label: string; value: string | null; onChange: (url: string | null) => void; hint?: string }) => {
   const upload = useMutation({ mutationFn: (f: File) => uploadPhoto(f), onSuccess: onChange, onError: (e) => toast.error(e.message) })
   return (
-    <Field id={id} label={label} hint="JPG, PNG or WebP, up to 5 MB. A product on a white background looks best.">
+    <Field id={id} label={label} hint={hint}>
       <input id={id} type="file" accept="image/jpeg,image/png,image/webp" className="text-sm" disabled={upload.isPending} onChange={(e) => { const x = e.target.files?.[0]; if (x) upload.mutate(x); e.target.value = "" }} />
       {upload.isPending ? <Text size="small">Uploading…</Text> : value && <div className="flex items-center gap-3"><Thumb src={value} /><Button type="button" size="small" variant="secondary" onClick={() => onChange(null)}>Remove photo</Button></div>}
     </Field>

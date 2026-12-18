@@ -8,8 +8,20 @@ import { Card, PriceLine } from "./card";
 import { useShop } from "./shop";
 import { Icon, Photo } from "./ui";
 
-export type Slide = { id: string; label: string; tone: string; title: string; text: string; points: string[]; href: string; link: string; images: { src: string | null; alt: string }[]; p?: CardProduct };
+export type Slide = { id: string; label: string; tone: string; title: string; text: string; points: string[]; href: string; link: string; images: { src: string | null; alt: string }[]; p?: CardProduct; banner?: { mobile: string | null; overlay: "none" | "left" | "center"; ink: "dark" | "light" } };
 const SHOW_MS = 6500;
+const two = (n: number) => String(n).padStart(2, "0");
+
+/** A slide that is one picture filling the whole slide, with or without words on top. */
+function Banner({ s, first, heading: H }: { s: Slide; first: boolean; heading: "h1" | "h2" }) {
+  const b = s.banner!, img = s.images[0];
+  return <Link className={`hzb ${b.overlay} ${b.ink}${b.mobile ? " tall" : ""}`} href={s.href} aria-label={b.overlay === "none" ? `${s.title}. ${s.link}` : undefined}>
+    {/* eslint-disable-next-line @next/next/no-img-element */}
+    <picture>{b.mobile && <source media="(max-width:720px)" srcSet={b.mobile} />}<img src={img.src!} alt={b.overlay === "none" ? "" : img.alt} loading={first ? "eager" : "lazy"} fetchPriority={first ? "high" : undefined} /></picture>
+    {b.overlay === "none" ? <H className="vh">{s.title}</H> : <div className="w"><div className="hzbt"><H className="hzh">{s.title}</H>{s.text && <p>{s.text}</p>}<span className="btn">{s.link}</span></div></div>}
+  </Link>;
+}
+
 /** Large homepage slider. It moves on by itself, and stops while someone is pointing at it, using it, or has paused it. */
 export function Slider({ slides }: { slides: Slide[] }) {
   const { add, toast } = useShop(), [i, setI] = useState(0), [paused, setPaused] = useState(false), [held, setHeld] = useState(false), from = useRef<[number, number] | null>(null);
@@ -17,15 +29,21 @@ export function Slider({ slides }: { slides: Slide[] }) {
   useEffect(() => { if (matchMedia("(prefers-reduced-motion:reduce)").matches) setPaused(true); }, []);
   useEffect(() => { if (!run) return; const t = setInterval(() => { if (!document.hidden) setI((x) => (x + 1) % n); }, SHOW_MS); return () => clearInterval(t); }, [i, run, n]);
   return <section className="hz" aria-roledescription="carousel" aria-label="Featured" data-run={run || undefined}
+    onKeyDown={(e) => { if (n < 2 || (e.target as HTMLElement).matches("input,textarea,select")) return; if (e.key === "ArrowRight") { e.preventDefault(); step(1); } if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); } }}
     onMouseEnter={() => setHeld(true)} onMouseLeave={() => setHeld(false)} onFocus={(e) => { if (e.target.matches(":focus-visible")) setHeld(true); }} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setHeld(false); }}
     onTouchStart={(e) => { from.current = [e.touches[0].clientX, e.touches[0].clientY]; }} onTouchEnd={(e) => { if (!from.current) return; const x = e.changedTouches[0].clientX - from.current[0], y = e.changedTouches[0].clientY - from.current[1]; from.current = null; if (Math.abs(x) > 50 && Math.abs(x) > Math.abs(y) * 1.5) step(x < 0 ? 1 : -1); }}>
-    <div className="hzs">{slides.map((s, j) => { const H = j ? "h2" : "h1", one = s.p && s.p.options < 2; return <div key={s.id} className={`hz1 ${s.tone}`} data-on={i === j || undefined} role="group" aria-roledescription="slide" aria-label={`${j + 1} of ${n}`} inert={i !== j}>
-      <div className="w"><div className="hzt"><H className="hzh">{s.title}</H>{s.text && <p>{s.text}</p>}{s.points.length > 0 && <ul className="tick">{s.points.map((x) => <li key={x}>{x}</li>)}</ul>}{s.p && <div className="price"><PriceLine p={s.p} /></div>}
+    <div className="hzw">
+    <div className="hzs">{slides.map((s, j) => { const H = j ? "h2" : "h1", one = s.p && s.p.options < 2; return <div key={s.id} className={`hz1 ${s.banner ? "ban" : s.tone}`} data-on={i === j || undefined} role="group" aria-roledescription="slide" aria-label={`${j + 1} of ${n}: ${s.label}`} inert={i !== j}>
+      {s.banner ? <Banner s={s} first={j === 0} heading={H} /> : <div className="w"><div className="hzt"><H className="hzh">{s.title}</H>{s.text && <p>{s.text}</p>}{s.points.length > 0 && <ul className="tick">{s.points.map((x) => <li key={x}>{x}</li>)}</ul>}{s.p && <div className="price"><PriceLine p={s.p} /></div>}
         <div className="row">{one ? <><button className="btn p" onClick={async () => { if (await add(s.p!.variantId)) toast("Added to cart"); }}>Add to cart</button><Link className="btn o" href={s.href}>{s.link}</Link></> : <Link className="btn p" href={s.href}>{s.link}</Link>}</div></div>
-        <Link className={`hzi n${s.images.length}`} href={s.href} tabIndex={-1} aria-hidden="true">{s.images.map((x) => <Photo key={x.src} src={x.src} alt="" eager={j === 0} />)}</Link></div></div>; })}</div>
-    {n > 1 && <><button className="hza l" aria-label="Previous slide" onClick={() => step(-1)}><Icon n="right" /></button><button className="hza" aria-label="Next slide" onClick={() => step(1)}><Icon n="right" /></button>
-      <div className="w hzn"><div>{slides.map((s, j) => <button key={s.id} aria-label={`Show slide: ${s.label}`} aria-current={i === j || undefined} onClick={() => setI(j)}><span>{s.label}</span><i key={i === j ? `on${i}` : "off"} /></button>)}</div>
-        <button className="hzp" aria-label={paused ? "Play slides" : "Pause slides"} onClick={() => { setPaused(!paused); setHeld(false); }}><svg viewBox="0 0 24 24" aria-hidden="true">{paused ? <path d="M8 5v14l11-7z" /> : <path d="M9 5v14M15 5v14" />}</svg></button></div></>}
+        <Link className={`hzi n${s.images.length}`} href={s.href} tabIndex={-1} aria-hidden="true">{s.images.map((x) => <Photo key={x.src} src={x.src} alt="" eager={j === 0} />)}</Link></div>}</div>; })}</div>
+    {n > 1 && <><button className="hza l" aria-label="Previous slide" onClick={() => step(-1)}><Icon n="right" /></button><button className="hza" aria-label="Next slide" onClick={() => step(1)}><Icon n="right" /></button></>}
+    </div>
+    {n > 1 && <div className="hzn"><div className="w">
+      <div className="hzl">{slides.map((s, j) => <button key={s.id} aria-label={`Show slide ${j + 1}: ${s.label}`} aria-current={i === j || undefined} onClick={() => setI(j)}><span>{s.label}</span><i key={i === j ? `on${i}` : "off"} /></button>)}</div>
+      <p className="hzc" aria-live="polite"><b>{two(i + 1)}</b> / {two(n)}</p>
+      <button className="hzp" aria-label={paused ? "Play slides" : "Pause slides"} onClick={() => { setPaused(!paused); setHeld(false); }}><svg viewBox="0 0 24 24" aria-hidden="true">{paused ? <path d="M8 5v14l11-7z" /> : <path d="M9 5v14M15 5v14" />}</svg></button>
+    </div></div>}
   </section>;
 }
 export function Popular({ title, tabs }: { title: string; tabs: [string, CardProduct[]][] }) {

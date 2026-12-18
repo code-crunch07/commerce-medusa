@@ -1,0 +1,100 @@
+import "server-only";
+import { cache } from "react";
+import content from "./content.json";
+import type { CardProduct, Category, Collection, Product, Variant } from "./types";
+
+const URL_ = process.env.MEDUSA_URL || process.env.NEXT_PUBLIC_MEDUSA_URL!;
+/** Small pages, because Next.js does not cache responses over 2 MB. */
+const SIZE = 50;
+const FRESH_MS = 30_000;
+
+export async function store<T>(path: string, seconds = 60): Promise<T> {
+  const r = await fetch(URL_ + path, { headers: { "x-publishable-api-key": process.env.NEXT_PUBLIC_MEDUSA_KEY! }, next: { revalidate: seconds } });
+  if (!r.ok) throw new Error(`Medusa ${r.status} for ${path.split("?")[0]}`);
+  return r.json();
+}
+
+const FIELDS = "*variants.calculated_price,+variants.metadata,+metadata,*categories,*tags,+external_id,+variants.inventory_quantity,+variants.manage_inventory,+variants.allow_backorder";
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+type Ratings = Map<string, { average: number; count: number }>;
+function toProduct(p: any, ratings: Ratings): Product | null {
+  const m = p.metadata ?? {};
+  const n = (v: any) => Number(String(v.metadata?.key ?? "").split("-").pop()) || 0;
+  const raw = [...(p.variants ?? [])].filter((v) => v.calculated_price?.calculated_amount != null).sort((a, b) => n(a) - n(b));
+  if (!raw.length) return null;
+  const variants: Variant[] = raw.map((v) => {
+    const price = v.calculated_price.calculated_amount as number;
+    const attrs = v.metadata?.attributes ?? Object.fromEntries((v.options ?? []).filter((o: any) => o.value !== "Default").map((o: any) => [o.option?.title, o.value]));
+    return {
+      id: v.id, price, attrs, image: v.metadata?.image ?? null,
+      mrp: Math.max(Number(v.metadata?.mrp) || 0, v.calculated_price.original_amount ?? 0, price),
+      soldOut: !!v.manage_inventory && !v.allow_backorder && (v.inventory_quantity ?? 0) < 1,
+    };
+  });
+  const di = Math.max(0, raw.findIndex((v) => v.metadata?.is_default));
+  const d = variants[di], prices = variants.map((v) => v.price), lo = Math.min(...prices), hi = Math.max(...prices);
+  const pct = (v: Variant) => (v.mrp > v.price ? Math.round((1 - v.price / v.mrp) * 100) : 0);
+  const top = p.categories?.find((c: any) => !c.parent_category_id), sub = top && p.categories.find((c: any) => c.parent_category_id === top.id);
+  const images = [...(p.images ?? [])].sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0)).map((i) => i.url as string);
+  // Products without our own photo show "Photo coming soon" rather than an unchecked one.
+  const image = p.thumbnail && p.external_id && !p.thumbnail.includes("/static/") ? null : p.thumbnail || null;
+  const type = sub?.name ?? top?.name ?? "", fullName = m.full_name || p.title, brand = m.brand || "Etzin";
+  const text = `${p.title} ${fullName} ${type} ${brand}`.toLowerCase();
+  return {
+    id: p.external_id || p.id, pid: p.id, handle: p.handle, name: p.title, image, image2: image ? images[1] ?? null : null,
+    badges: m.badges?.length ? m.badges : type ? [type] : [], lo, hi, mrp: d.mrp, off: lo === hi ? pct(d) : 0, best: Math.max(...variants.map(pct)),
+    isNew: !!m.is_new, soldOut: variants.every((v) => v.soldOut), options: variants.length, variantId: d.id, rating: ratings.get(p.id) ?? null,
+    fullName, description: p.description ?? "", category: top?.handle ?? "", categoryName: top?.name ?? "", type, typeHandle: sub?.handle ?? "", collection: p.collection_id ?? null, brand,
+    rank: Number(m.best_seller_rank) || 0, trending: !!m.trending, listed: m.listed_on || String(p.created_at).slice(0, 10), tags: (p.tags ?? []).map((t: any) => t.value),
+    worksWith: m.works_with ?? [], inBox: m.in_the_box ?? [], specs: m.specs ?? [], goesWith: Array.isArray(m.goes_with) ? m.goes_with : [], highlights: m.highlights ?? [], warranty: m.warranty ?? "", amazon: m.amazon_url ?? "",
+    images: image ? images : [], variants, defaultIndex: di, text, words: [...new Set(text.split(/[^a-z0-9.]+/))],
+  };
+}
+
+export type Catalogue = { products: Product[]; byId: Map<string, Product>; categories: Category[]; collections: Collection[] };
+const mem = globalThis as unknown as { __etzin?: { at: number; data?: Catalogue; loading?: Promise<Catalogue> } };
+
+async function load(): Promise<Catalogue> {
+  const { regions } = await store<{ regions: any[] }>("/store/regions?fields=id,currency_code");
+  const region = regions.find((r) => r.currency_code === "inr") ?? regions[0];
+  const page = (o: number) => store<{ products: any[]; count: number }>(`/store/products?region_id=${region.id}&limit=${SIZE}&offset=${o}&order=external_id&fields=${FIELDS}`);
+  // The shop must open even when reviews cannot be read.
+  const { ratings: rated } = await store<{ ratings: { product_id: string; average: number; count: number }[] }>("/store/reviews/summary", 20).catch(() => ({ ratings: [] }));
+  const ratings: Ratings = new Map(rated.map((r) => [r.product_id, { average: r.average, count: r.count }]));
+  const first = await page(0);
+  const rest = await Promise.all(Array.from({ length: Math.ceil(first.count / SIZE) - 1 }, (_, i) => page((i + 1) * SIZE)));
+  const products = [first, ...rest].flatMap((r) => r.products).map((p) => toProduct(p, ratings)).filter((p): p is Product => !!p);
+  const { product_categories } = await store<{ product_categories: any[] }>("/store/product-categories?limit=200&fields=name,handle,description,parent_category_id,rank");
+  // The shop must open even when collections cannot be read.
+  const { collections: groups } = await store<{ collections: any[] }>("/store/collections?limit=200&fields=id,title,handle,metadata").catch(() => ({ collections: [] as any[] }));
+  const collections = groups.filter((c) => !c.metadata?.hidden).map((c) => ({ id: c.id, handle: c.handle, name: c.title, description: String(c.metadata?.about ?? "") }));
+  const categories = product_categories.filter((c) => !c.parent_category_id).sort((a, b) => a.rank - b.rank)
+    .map((c) => ({ handle: c.handle, name: c.name, description: c.description ?? "", short: (content.short as Record<string, string>)[c.handle] ?? c.name }));
+  return { products, byId: new Map(products.map((p) => [p.id, p])), categories, collections };
+}
+
+/** The whole catalogue, at most a minute old. If Medusa is briefly unreachable, the last good copy is used. */
+export const getCatalogue = cache(async (): Promise<Catalogue> => {
+  const m = (mem.__etzin ??= { at: 0 });
+  if (m.data && Date.now() - m.at < FRESH_MS) return m.data;
+  m.loading ??= load()
+    .then((data) => { m.data = data; m.at = Date.now(); return data; })
+    .catch((e) => { if (!m.data) throw e; console.error("Using the last catalogue copy:", e.message); m.at = Date.now() - FRESH_MS + 10_000; return m.data; })
+    .finally(() => { m.loading = undefined; });
+  return m.data ?? m.loading; // refresh in the background once we have a copy
+});
+
+export const byRank = (a: Product, b: Product) => (a.rank || 99) - (b.rank || 99) || +b.trending - +a.trending || +!a.image - +!b.image;
+export const sellable = (p: Product) => !p.soldOut && !!p.image;
+export const toCard = (p: Product): CardProduct => ({
+  id: p.id, pid: p.pid, handle: p.handle, name: p.name, image: p.image, image2: p.image2, badges: p.badges, lo: p.lo, hi: p.hi, mrp: p.mrp,
+  off: p.off, best: p.best, isNew: p.isNew, soldOut: p.soldOut, options: p.options, variantId: p.variantId, rating: p.rating,
+});
+export const typesIn = (products: Product[]) => {
+  const m = new Map<string, number>();
+  for (const p of products) if (p.type) m.set(p.type, (m.get(p.type) || 0) + 1);
+  return [...m].sort((a, b) => b[1] - a[1]);
+};
+export const typeThumb = (products: Product[], category: string, type: string) =>
+  products.filter((p) => p.category === category && p.type === type && p.image).sort(byRank)[0];

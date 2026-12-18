@@ -1,0 +1,47 @@
+# Etzin on one server: database, shop server (admin included) and website.
+# Settings come from .env next to this file. Copy .env.example to start.
+# Both apps only listen on this server itself. CloudPanel puts them on your domains with HTTPS.
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: medusa
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: etzin
+    volumes: [db:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U medusa -d etzin"], interval: 5s, retries: 20 }
+
+  backend:
+    build: { context: ., dockerfile: apps/backend/Dockerfile }
+    restart: unless-stopped
+    depends_on: { db: { condition: service_healthy } }
+    environment:
+      DATABASE_URL: postgres://medusa:${POSTGRES_PASSWORD}@db:5432/etzin?sslmode=disable
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      COOKIE_SECRET: ${COOKIE_SECRET:?Set COOKIE_SECRET in .env}
+      INTEGRATIONS_KEY: ${INTEGRATIONS_KEY:?Set INTEGRATIONS_KEY in .env}
+      AUTH_MFA_ENCRYPTION_KEY: ${AUTH_MFA_ENCRYPTION_KEY:-}
+      BACKEND_URL: https://${API_DOMAIN}
+      ADMIN_URL: https://${API_DOMAIN}/app
+      STORE_URL: https://${SHOP_DOMAIN}
+      STORE_CORS: https://${SHOP_DOMAIN},https://www.${SHOP_DOMAIN}
+      ADMIN_CORS: https://${API_DOMAIN}
+      AUTH_CORS: https://${API_DOMAIN},https://${SHOP_DOMAIN},https://www.${SHOP_DOMAIN}
+    volumes: [uploads:/app/server/static]
+    ports: ["127.0.0.1:9000:9000"]
+    healthcheck: { test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:9000/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))\""], interval: 10s, retries: 60, start_period: 60s }
+
+  storefront:
+    build: { context: ., dockerfile: apps/storefront/Dockerfile }
+    restart: unless-stopped
+    depends_on: { backend: { condition: service_healthy } }
+    environment:
+      NEXT_PUBLIC_MEDUSA_URL: https://${API_DOMAIN}
+      NEXT_PUBLIC_MEDUSA_KEY: ${MEDUSA_PUBLISHABLE_KEY:?Set MEDUSA_PUBLISHABLE_KEY in .env}
+      NEXT_PUBLIC_SITE_URL: https://${SHOP_DOMAIN}
+    ports: ["127.0.0.1:8000:8000"]
+
+volumes:
+  db:
+  uploads:

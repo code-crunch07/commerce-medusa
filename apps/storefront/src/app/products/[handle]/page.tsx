@@ -1,0 +1,62 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Card } from "@/components/card";
+import { Remember } from "@/components/home-parts";
+import { ProductView } from "@/components/product-view";
+import { Reviews } from "@/components/reviews";
+import { Crumb, Icon } from "@/components/ui";
+import { byRank, getCatalogue, sellable, toCard } from "@/lib/catalogue";
+import type { Together } from "@/lib/types";
+import { CATEGORY_GUIDE, GUIDES, qs } from "@/lib/format";
+
+type Props = { params: Promise<{ handle: string }> };
+export const revalidate = 60;
+export const generateStaticParams = () => [];
+const get = async (p: Props) => { const { handle } = await p.params, { products } = await getCatalogue(); return { products, p: products.find((x) => x.handle === handle) }; };
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const { p } = await get(props); if (!p) return { title: "Page not found" };
+  const description = (p.highlights[0] || p.description || p.fullName).slice(0, 155);
+  return { title: p.name, description, alternates: { canonical: `/products/${p.handle}` }, openGraph: { title: p.name, description, images: p.image ? [p.image] : [] } };
+}
+const FACTS = ["Resolution", "Video Capture Resolution", "Port", "Connector Type", "Data Transfer Rate", "Length", "Number of Ports", "Connectivity Technology", "Material"];
+const Feature = ({ t }: { t: string }) => { const i = t.indexOf(": "), head = i > 0 && i < 70; return <li>{head && <h3>{t.slice(0, i)}</h3>}<p>{head ? t.slice(i + 2) : t}</p></li>; };
+
+export default async function Page(props: Props) {
+  const { products, p } = await get(props); if (!p) notFound();
+  const typeHref = p.category ? `/categories/${p.category}${p.type && p.typeHandle && qs({ sub: p.type })}` : "/products", others = products.filter((x) => x !== p && sellable(x));
+  const similar = [...others.filter((x) => x.category === p.category && x.type === p.type), ...others.filter((x) => x.category === p.category && x.type !== p.type).sort(byRank)].slice(0, 4);
+  const together: Together[] = p.goesWith.flatMap((id) => products.find((x) => x.pid === id && x !== p && !x.soldOut) ?? []).slice(0, 3).map((x) => {
+    const on = x.variants.filter((v) => !v.soldOut), start = Math.max(0, on.findIndex((v) => v.id === x.variantId));
+    return { id: x.id, handle: x.handle, name: x.name, image: x.image, start, options: on.map((v) => ({ id: v.id, label: Object.values(v.attrs).filter(Boolean).join(", "), price: v.price })) };
+  });
+  const seen = new Set<string>(), setup = others.filter((x) => x.category !== p.category && !p.goesWith.includes(x.pid) && x.tags.some((t) => p.tags.includes(t))).sort(byRank).filter((x) => !seen.has(x.category) && seen.add(x.category)).slice(0, 4);
+  const facts = [...p.specs.filter(([k, v]) => FACTS.includes(k) && v.length < 28).sort((a, b) => FACTS.indexOf(a[0]) - FACTS.indexOf(b[0])).slice(0, 3), ...(p.worksWith.length ? [["Works with", p.worksWith.slice(0, 2).join(", ")]] : [])];
+  const specs = [...p.specs, ...(p.worksWith.length ? [["Works with", p.worksWith.join(", ")]] : []), ["Brand", p.brand], ["Warranty", p.warranty || "Contact us"], ["Full name", p.fullName]];
+  const guide = CATEGORY_GUIDE[p.category], prices = p.variants.map((v) => v.price), site = process.env.NEXT_PUBLIC_SITE_URL!;
+  const faq: [string, React.ReactNode][] = [
+    ["How do I know it will fit?", "Compare the port names on your devices with the specifications on this page. If you are unsure, send us a photo of your ports on WhatsApp."],
+    ["Can I return it if it does not work for me?", "Yes. Contact us within 7 days of delivery. Return it in its original condition with the invoice."],
+    ["What does the warranty cover?", p.warranty ? `This product has a ${p.warranty}. Contact us with your order number if it develops a fault.` : "The warranty period is not listed for this product. Contact us and we will confirm it."],
+    ["Can I buy in bulk?", <>Yes. <Link className="lk" href={`/business?p=${p.handle}`}>Request a quote</Link> with the quantity you need.</>],
+  ];
+  const data = { "@context": "https://schema.org", "@type": "Product", name: p.name, image: p.images.slice(0, 5), description: p.highlights[0] || p.fullName, brand: { "@type": "Brand", name: p.brand },
+    ...(p.rating ? { aggregateRating: { "@type": "AggregateRating", ratingValue: p.rating.average, reviewCount: p.rating.count } } : {}),
+    offers: { "@type": "AggregateOffer", priceCurrency: "INR", lowPrice: Math.min(...prices), highPrice: Math.max(...prices), offerCount: prices.length, availability: `https://schema.org/${p.soldOut ? "OutOfStock" : "InStock"}`, url: `${site}/products/${p.handle}` } };
+  return <>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }} />
+    <Remember id={p.id} />
+    <Crumb items={[...(p.category ? [[p.categoryName, `/categories/${p.category}`] as [string, string]] : []), ...(p.typeHandle ? [[p.type, typeHref] as [string, string]] : []), [p.name]]} />
+    <ProductView key={p.id} card={toCard(p)} images={p.images} variants={p.variants} start={p.defaultIndex} type={p.type} typeHref={typeHref} chips={p.badges[0] === p.type ? [] : p.badges} warranty={p.warranty} amazon={p.amazon} hasBox={p.inBox.length > 0} together={together} />
+    <div className="w ds"><div>
+      <section id="ov"><h2>Overview</h2>{facts.length > 1 && <dl className="fct">{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
+        {p.highlights.length ? <><ul className="fe">{p.highlights.slice(0, 4).map((t, i) => <Feature key={i} t={t} />)}</ul>{p.highlights.length > 4 && <details className="mr"><summary className="lk">Show {p.highlights.length - 4} more</summary><ul className="fe">{p.highlights.slice(4).map((t, i) => <Feature key={i} t={t} />)}</ul></details>}</> : <p>{p.description || p.fullName}</p>}</section>
+      <section id="qa"><h2>Questions</h2>{faq.map(([q, a]) => <details className="faq" key={q}><summary>{q}<Icon n="down" /></summary><p>{a}</p></details>)}</section>
+      <Reviews pid={p.pid} rating={p.rating} /></div>
+      <aside>{p.inBox.length > 0 && <section id="bxx"><h2>In the box</h2><ul className="bxl">{p.inBox.join(", ").split(/\s*,\s*(?=\d)/).map((x, i) => <li key={i}>{x}</li>)}</ul></section>}
+        <section id="spx"><h2>Specifications</h2><table><tbody>{specs.map(([a, b], i) => <tr key={i}><td>{a}</td><td>{b}</td></tr>)}</tbody></table></section>
+        {guide && <Link className="gd" href={`/guides/${guide}`}><span>Buying guide</span><b>{GUIDES[guide].title}</b></Link>}</aside></div>
+    {setup.length > 2 && <section><div className="w"><div className="hd"><div><h2>Complete your setup</h2><p className="mut" style={{ marginTop: 4 }}>Popular for {p.tags[0]}</p></div></div><div className="grid">{setup.map((x) => <Card key={x.id} p={toCard(x)} />)}</div></div></section>}
+    {similar.length > 0 && <section className="tint"><div className="w"><div className="hd"><h2>Compare similar products</h2><Link className="lk" href={p.category ? `/categories/${p.category}` : "/products"}>All {p.categoryName || "products"}</Link></div><div className="grid">{similar.map((x) => <Card key={x.id} p={toCard(x)} />)}</div></div></section>}
+  </>;
+}

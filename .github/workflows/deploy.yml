@@ -1,0 +1,43 @@
+# On every push to main: check the code, then update the server.
+# Needs these repository secrets (Settings > Secrets and variables > Actions):
+#   VPS_HOST  the server's IP address
+#   VPS_USER  the user that owns the project folder on the server
+#   VPS_SSH_KEY  a private key whose public half is in that user's ~/.ssh/authorized_keys
+#   VPS_PATH  the project folder on the server, for example /home/etzin/commerce-medusa
+name: Check and deploy
+on:
+  push: { branches: [main] }
+  pull_request:
+  workflow_dispatch:
+concurrency: { group: deploy, cancel-in-progress: false }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --workspace apps/backend --workspace apps/storefront --include-workspace-root --no-audit --no-fund
+      - name: Check the shop server
+        run: cd apps/backend && npx tsc --noEmit -p . && npx tsc --noEmit -p src/admin
+      - name: Check the website
+        run: cd apps/storefront && npx tsc --noEmit -p .
+  deploy:
+    needs: check
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Update the server
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          command_timeout: 30m
+          script: |
+            set -e
+            cd "${{ secrets.VPS_PATH }}"
+            git fetch --quiet origin main && git reset --hard origin/main
+            sh scripts/backup-db.sh
+            docker compose up -d --build --remove-orphans
+            docker image prune -f

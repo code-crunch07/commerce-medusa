@@ -1,0 +1,249 @@
+{
+ "icons": {
+  "search": "<circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m20 20-4-4\"/>",
+  "user": "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c1-5 4-7 8-7s7 2 8 7\"/>",
+  "heart": "<path d=\"M12 20S4 15 4 9a4 4 0 0 1 8-1.500A4 4 0 0 1 20 9c0 6-8 11-8 11z\"/>",
+  "cart": "<path d=\"M3 4h2l2.500 11h10L20 7H6\"/><circle cx=\"9\" cy=\"19.500\" r=\"1.200\"/><circle cx=\"16.500\" cy=\"19.500\" r=\"1.200\"/>",
+  "menu": "<path d=\"M4 7h16M4 12h16M4 17h16\"/>",
+  "x": "<path d=\"m6 6 12 12M18 6 6 18\"/>",
+  "down": "<path d=\"m6 9 6 6 6-6\"/>",
+  "grid": "<rect x=\"4\" y=\"4\" width=\"6\" height=\"6\" rx=\"1\"/><rect x=\"14\" y=\"4\" width=\"6\" height=\"6\" rx=\"1\"/><rect x=\"4\" y=\"14\" width=\"6\" height=\"6\" rx=\"1\"/><rect x=\"14\" y=\"14\" width=\"6\" height=\"6\" rx=\"1\"/>",
+  "home": "<path d=\"M4 11 12 4l8 7v9h-5v-6H9v6H4z\"/>",
+  "tag": "<path d=\"M4 4h8l8 8-8 8-8-8z\"/><circle cx=\"8.500\" cy=\"8.500\" r=\"1\"/>",
+  "chat": "<path d=\"M4 5h16v11H10l-5 4v-4H4z\"/>",
+  "phone": "<path d=\"M6 3h3l2 5-2 2c1 2 3 4 5 5l2-2 5 2v3c0 2-2 3-4 3C10 20 4 13 3 7c0-2 1-4 3-4z\"/>",
+  "mail": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"m4 7 8 6 8-6\"/>",
+  "right": "<path d=\"m9 6 6 6-6 6\"/>",
+  "shield": "<path d=\"M12 3 5 6v6c0 4 3 7 7 9 4-2 7-5 7-9V6z\"/><path d=\"m9 12 2 2 4-4\"/>",
+  "back": "<path d=\"M9 7H5V3M5 7a8 8 0 1 1-1 7\"/>",
+  "bill": "<path d=\"M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6\"/>",
+  "lock": "<rect x=\"5\" y=\"11\" width=\"14\" height=\"9\" rx=\"2\"/><path d=\"M8 11V8a4 4 0 0 1 8 0v3\"/>",
+  "left": "<path d=\"m15 6-6 6 6 6\"/>",
+  "zoom": "<circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m20 20-4-4M11 8v6M8 11h6\"/>",
+  "rows": "<rect x=\"4\" y=\"5\" width=\"5\" height=\"5\" rx=\"1\"/><rect x=\"4\" y=\"14\" width=\"5\" height=\"5\" rx=\"1\"/><path d=\"M13 7.500h7M13 16.500h7\"/>",
+  "tune": "<path d=\"M4 7h9M17 7h3M4 17h3M11 17h9\"/><circle cx=\"15\" cy=\"7\" r=\"2\"/><circle cx=\"9\" cy=\"17\" r=\"2\"/>",
+  "ok": "<path d=\"m5 12 5 5 9-10\"/>",
+  "bin": "<path d=\"M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13\"/>",
+  "truck": "<path d=\"M3 6h11v10H3zM14 10h4l3 3v3h-7\"/><circle cx=\"7\" cy=\"18\" r=\"1.800\"/><circle cx=\"17\" cy=\"18\" r=\"1.800\"/>"
+ },
+ "marks": {
+  "razorpay": "<svg class=\"rzp\" viewBox=\"0 0 118 28\" width=\"118\" height=\"28\" role=\"img\" aria-label=\"Razorpay\"><path fill=\"#3395FF\" transform=\"translate(1 2)\" d=\"M22.436 0l-11.91 7.773-1.174 4.276 6.625-4.297L11.65 24h4.391l6.395-24z\"/><path class=\"rz2\" transform=\"translate(1 2)\" d=\"M14.26 10.098L3.389 17.166 1.564 24h9.008l3.688-13.902z\"/><text class=\"rz2\" x=\"28\" y=\"21\" font-size=\"20\" font-weight=\"700\" font-style=\"italic\" textLength=\"87\">Razorpay</text></svg>",
+  "payments": [
+   "<svg class=\"pm\" viewBox=\"0 0 54 32\" width=\"54\" height=\"32\" role=\"img\" aria-label=\"UPI\"><text x=\"6\" y=\"21\" fill=\"#5F6368\" font-size=\"15\" font-weight=\"700\" font-style=\"italic\" textLength=\"27\" lengthAdjust=\"spacingAndGlyphs\">UPI</text><path fill=\"#E9661C\" d=\"m41 9 5 7-8 7z\"/><path fill=\"#098041\" d=\"m44 9 5 7-8 7z\"/></svg>",
+   "<svg class=\"pm\" viewBox=\"0 0 54 32\" width=\"54\" height=\"32\" role=\"img\" aria-label=\"Visa\"><text x=\"7\" y=\"22\" fill=\"#1434CB\" font-size=\"17\" font-weight=\"700\" font-style=\"italic\" >VISA</text></svg>",
+   "<svg class=\"pm\" viewBox=\"0 0 54 32\" width=\"54\" height=\"32\" role=\"img\" aria-label=\"Mastercard\"><circle cx=\"22\" cy=\"16\" r=\"9\" fill=\"#EB001B\"/><circle cx=\"32\" cy=\"16\" r=\"9\" fill=\"#F79E1B\"/><path d=\"M27 8.500a9 9 0 0 1 0 15 9 9 0 0 1 0-15z\" fill=\"#FF5F00\"/></svg>",
+   "<svg class=\"pm\" viewBox=\"0 0 62 32\" width=\"62\" height=\"32\" role=\"img\" aria-label=\"RuPay\"><text x=\"5\" y=\"21\" fill=\"#1B3281\" font-size=\"14\" font-weight=\"700\" font-style=\"italic\" textLength=\"40\" lengthAdjust=\"spacingAndGlyphs\">RuPay</text><path fill=\"#F47920\" d=\"m50 9 4 7-7 7z\"/><path fill=\"#008C44\" d=\"m53 9 4 7-7 7z\"/></svg>",
+   "<svg class=\"pm\" viewBox=\"0 0 104 32\" width=\"104\" height=\"32\" role=\"img\" aria-label=\"Net banking\"><path d=\"m8 13 8-5 8 5zM10 15v6M14 15v6M18 15v6M22 15v6M8 24h16\" fill=\"none\" stroke=\"#0B2674\" stroke-width=\"1.600\"/><text x=\"30\" y=\"20.500\" fill=\"#151B2E\" font-size=\"12\" font-weight=\"600\">Net banking</text></svg>",
+   "<svg class=\"pm\" viewBox=\"0 0 84 32\" width=\"84\" height=\"32\" role=\"img\" aria-label=\"Wallets\"><path d=\"M8 10h15v13H8zM8 10l11-3v3M18 15h6v4h-6z\" fill=\"none\" stroke=\"#0B2674\" stroke-width=\"1.600\"/><text x=\"30\" y=\"20.500\" fill=\"#151B2E\" font-size=\"12\" font-weight=\"600\">Wallets</text></svg>"
+  ],
+  "social": {
+   "Instagram": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><defs><linearGradient id=\"igg\" x1=\"0\" y1=\"1\" x2=\"1\" y2=\"0\"><stop offset=\"0\" stop-color=\"#FEC053\"/><stop offset=\".35\" stop-color=\"#F2203E\"/><stop offset=\".7\" stop-color=\"#B729A8\"/><stop offset=\"1\" stop-color=\"#5342D6\"/></linearGradient></defs><rect x=\"1\" y=\"1\" width=\"22\" height=\"22\" rx=\"6\" fill=\"url(#igg)\"/><rect x=\"5.2\" y=\"5.2\" width=\"13.6\" height=\"13.6\" rx=\"4\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\"/><circle cx=\"12\" cy=\"12\" r=\"3.2\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\"/><circle cx=\"16\" cy=\"8\" r=\"1.1\" fill=\"#fff\"/></svg>",
+   "YouTube": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"0.5\" y=\"4\" width=\"23\" height=\"16\" rx=\"4.5\" fill=\"#F00\"/><path d=\"M9.7 8.6v6.8l5.9-3.4z\" fill=\"#fff\"/></svg>",
+   "Facebook": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"11.5\" fill=\"#0866FF\"/><path d=\"M13.4 23.4v-8.1h2.8l.5-3.4h-3.3V9.8c0-1 .5-1.9 2-1.9h1.5V5c-.5-.1-1.5-.2-2.4-.2-2.7 0-4.4 1.6-4.4 4.600v2.500H7.100v3.400h3v8.100z\" fill=\"#fff\"/></svg>"
+  },
+  "bot": "<svg viewBox=\"0 0 40 40\" aria-hidden=\"true\"><path d=\"M15 5h21v17h-3v5l-5-5H15z\" fill=\"#D3A148\"/><path d=\"M4 11h24v17H15.500l-6.500 6v-6H4z\" fill=\"#fff\" stroke=\"#0B2674\" stroke-width=\"2\"/><circle cx=\"10.500\" cy=\"19.500\" r=\"1.900\" fill=\"#0B2674\"/><circle cx=\"16\" cy=\"19.500\" r=\"1.900\" fill=\"#0B2674\"/><circle cx=\"21.500\" cy=\"19.500\" r=\"1.900\" fill=\"#0B2674\"/></svg>"
+ },
+ "short": {
+  "hdmi-display": "HDMI & Display",
+  "usb-c-hubs-converters": "USB-C Hubs",
+  "cables": "Cables",
+  "audio-home-theatre": "Audio",
+  "storage-drives": "Storage",
+  "kvm-pro-av": "KVM & Pro AV",
+  "pc-parts-networking": "PC Parts",
+  "microscopes-optics": "Microscopes",
+  "capture-digitize": "Capture",
+  "everyday-accessories": "Accessories"
+ },
+ "order": [
+  "hdmi-display",
+  "usb-c-hubs-converters",
+  "cables",
+  "audio-home-theatre",
+  "storage-drives",
+  "kvm-pro-av",
+  "pc-parts-networking",
+  "microscopes-optics",
+  "capture-digitize",
+  "everyday-accessories"
+ ],
+ "setups": [
+  [
+   "Home Theatre",
+   "HDMI switches, eARC extractors and optical audio"
+  ],
+  [
+   "Work-From-Home Desk",
+   "USB-C docks and dual-monitor adapters"
+  ],
+  [
+   "Gaming & Streaming",
+   "Capture cards and high-speed HDMI"
+  ],
+  [
+   "Conference Room",
+   "Wireless HDMI, splitters and KVM"
+  ],
+  [
+   "Classroom & Projector",
+   "VGA and HDMI converters, long cables"
+  ],
+  [
+   "Data Backup",
+   "SSD enclosures and drive docks"
+  ],
+  [
+   "Science & Hobby",
+   "Digital microscopes and optics"
+  ],
+  [
+   "Mining Rig",
+   "PCIe risers and power splitters"
+  ]
+ ],
+ "help": {
+  "shipping": {
+   "title": "Shipping",
+   "intro": "Most orders arrive in 1 to 5 business days, depending on your location.",
+   "icon": "truck",
+   "facts": [
+    [
+     "1 to 5 days",
+     "Usual delivery time"
+    ],
+    [
+     "Free",
+     "On orders above ₹499"
+    ],
+    [
+     "9 am to 6 pm",
+     "Usual delivery hours"
+    ]
+   ],
+   "short": "Times, charges and delivery hours",
+   "html": "<table><tr><th>Order value</th><th>Standard delivery</th></tr><tr><td>Above ₹499</td><td>Free</td></tr><tr><td>₹499 or less</td><td>Shown at checkout for your pincode</td></tr></table><h2>How we ship</h2><p>We test and pack every item in protective, anti-static packaging. You get tracking updates by SMS or email once the courier has your parcel.</p><h2>Next-day delivery</h2><p>Next-day delivery after dispatch is available in major metro areas. Contact us before you order to confirm your pincode.</p><h2>Questions</h2><details class=\"faq\"><summary>When will my order arrive?<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"/></svg></summary><p>Usually within 1 to 5 business days. Enter your pincode on a product page for an estimate.</p></details><details class=\"faq\"><summary>My order is late. What should I do?<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"/></svg></summary><p>Check the tracking page first. If it has been more than 5 working days, send us your order number on WhatsApp or by email.</p></details><details class=\"faq\"><summary>Can I change my delivery address?<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"/></svg></summary><p>Contact us as soon as possible. We can change it only before the courier collects your parcel.</p></details><details class=\"faq\"><summary>What time do couriers deliver?<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"/></svg></summary><p>Deliveries are generally made between 9 am and 6 pm.</p></details>"
+  },
+  "returns": {
+   "title": "Returns and replacements",
+   "intro": "You can return a product within 7 days of delivery for a refund or replacement.",
+   "icon": "back",
+   "facts": [
+    [
+     "7 days",
+     "To return a product"
+    ],
+    [
+     "48 hours",
+     "To inspect your return"
+    ],
+    [
+     "No fee",
+     "For restocking"
+    ]
+   ],
+   "short": "How to send something back",
+   "html": "<h2>How to return an item</h2><ol><li>Message us on WhatsApp or email with your order number and the reason.</li><li>Pack the item in its original condition with a copy of the invoice.</li><li>Hand it to our pick-up courier, or post it to us if pick-up is not available in your area.</li><li>We inspect it within 48 hours of arrival, then send your refund or replacement.</li></ol><h2>Damaged or missing items</h2><p>Tell us within 7 working days of delivery. Photos of the parcel and product help us resolve it faster. You can choose a refund or a replacement.</p><h2>Questions</h2><details class=\"faq\"><summary>Do I need the invoice?<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"/></svg></summary><p>Yes. Include a printed copy in the parcel.</p></details><details class=\"faq\"><summary>How long does a refund take?<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"/></svg></summary><p>We approve refunds within 48 hours of receiving the item, excluding weekends. Your bank usually takes another 3 to 5 business days.</p></details><details class=\"faq\"><summary>Is there a restocking fee?<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"/></svg></summary><p>No.</p></details><details class=\"faq\"><summary>Is a warranty claim the same as a return?<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"/></svg></summary><p>No. Warranty covers faults after the 7-day return window. The warranty period is listed on each product page.</p></details>"
+  },
+  "refund-policy": {
+   "title": "Refund policy",
+   "intro": "We refund the full amount you paid, with no restocking fee.",
+   "icon": "bill",
+   "facts": [
+    [
+     "Full amount",
+     "Refunded to you"
+    ],
+    [
+     "48 hours",
+     "To approve after arrival"
+    ],
+    [
+     "3 to 5 days",
+     "For your bank to credit it"
+    ]
+   ],
+   "short": "When you get your money back",
+   "html": "<h2>When you qualify</h2><ul><li>You return the product in its original condition within 7 days of delivery.</li><li>You include a copy of the purchase invoice.</li><li>For transit damage or missing parts, you tell us within 7 working days.</li></ul><h2>When you get the money</h2><p>We inspect returns within 48 hours of arrival, excluding weekends. Once approved, Razorpay sends the refund to your original card, bank account or UPI ID. It usually appears in 3 to 5 business days.</p><h2>What we cannot refund</h2><ul><li>Custom-made products and bulk orders built to your specification.</li><li>Orders that failed because the address or pincode was entered incorrectly.</li></ul>"
+  },
+  "cancellation": {
+   "title": "Cancellation",
+   "intro": "To cancel an order, contact us before it is dispatched.",
+   "icon": "x",
+   "facts": [
+    [
+     "Before dispatch",
+     "Contact us to cancel"
+    ],
+    [
+     "Full refund",
+     "If we cancel your order"
+    ]
+   ],
+   "short": "Stop an order before it ships",
+   "html": "<p>Send your order number on WhatsApp or by email. If the courier already has your parcel, you can return it after delivery under our <a href=\"/help/returns\">7-day returns policy</a>.</p><p>If we have to cancel your order because of stock or a payment error, we refund the full amount.</p>"
+  },
+  "payments": {
+   "title": "Payments",
+   "intro": "Pay online through Razorpay. All prices are in Indian rupees and include taxes.",
+   "icon": "lock",
+   "facts": [
+    [
+     "Razorpay",
+     "Handles your payment"
+    ],
+    [
+     "Taxes",
+     "Included in every price"
+    ],
+    [
+     "GST invoice",
+     "Available at checkout"
+    ]
+   ],
+   "short": "Ways to pay and GST invoices",
+   "html": "<h2>Ways to pay</h2><ul><li>UPI, including Google Pay and PhonePe</li><li>Credit and debit cards</li><li>Net banking</li><li>Wallets</li></ul><h2>GST invoices</h2><p>Select “I need a GST invoice” at checkout and enter your GSTIN and business name.</p><h2>Payment failed but money was deducted?</h2><p>The payment gateway refunds failed payments automatically. If you do not see it, contact us with your transaction ID.</p><h2>Security</h2><p>Razorpay handles your payment details. We never store card numbers or bank logins.</p>"
+  },
+  "privacy-policy": {
+   "title": "Privacy policy",
+   "intro": "What we collect, why we need it and how to have it removed.",
+   "icon": "shield",
+   "facts": [],
+   "short": "What we collect and why",
+   "html": "<h2>What we collect</h2><p>Your name, shipping and billing address, phone number and email when you create an account, place an order or contact us.</p><h2>How we use it</h2><p>We use it to deliver orders, send shipping updates, handle warranty claims and improve our products. We do not sell or rent your data.</p><h2>Who we share it with</h2><ul><li><b>Razorpay</b> processes your payment.</li><li><b>Shiprocket</b> and its couriers receive your name, address and phone number to deliver your order.</li></ul><h2>Cookies</h2><p>Essential cookies keep your cart working. Optional cookies may help us understand how the site is used. You can block them in your browser settings.</p><h2>Your rights</h2><p>You can ask to see, correct or delete your data. Email <a href=\"mailto:etzinindia@hotmail.com\">etzinindia@hotmail.com</a>.</p>"
+  },
+  "terms-and-conditions": {
+   "title": "Terms and conditions",
+   "intro": "The terms that apply when you order from Etzin.",
+   "icon": "bill",
+   "facts": [],
+   "short": "The terms for your order",
+   "html": "<h2>Your account</h2><p>You must be at least 18 to place an order. Keep your login details private and your delivery address up to date.</p><h2>Orders and prices</h2><p>Prices and specifications can change without notice. We may cancel an order because of stock, pricing or payment errors. If we do, we refund you in full.</p><h2>Payments</h2><p>Payments are in Indian rupees through Razorpay.</p><h2>Delivery</h2><p>Delivery times are estimates. Etzin is not liable for business losses caused by late delivery or incorrect installation.</p><h2>Intellectual property</h2><p>Etzin owns its logo, product designs and images. Do not copy them without permission.</p><h2>Governing law</h2><p>Indian law applies. Disputes are handled by the courts in Mumbai.</p>"
+  }
+ },
+ "guides": {
+  "hdmi-versions": {
+   "title": "Which HDMI version do you need?",
+   "intro": "Match the cable and switch to your TV, console or PC.",
+   "category": "hdmi-display",
+   "html": "<p class=\"in\">Choose by the highest resolution and refresh rate you plan to use.</p><table><tr><th>What you want</th><th>Look for</th><th>Bandwidth</th></tr><tr><td>1080p, or 4K at 30Hz</td><td>HDMI 1.4</td><td>10.2 Gbps</td></tr><tr><td>4K at 60Hz</td><td>HDMI 2.0</td><td>18 Gbps</td></tr><tr><td>4K at 120Hz, or 8K at 60Hz</td><td>HDMI 2.1</td><td>48 Gbps</td></tr></table><h2>Every part of the chain counts</h2><p>The slowest part sets the limit. A 4K 120Hz console connected through a 4K 60Hz switch will only run at 60Hz.</p><h2>Long cable runs</h2><p>Standard copper cables become unreliable at high resolutions over longer distances. For long runs, use a fibre optic HDMI cable or an HDMI extender. Fibre HDMI cables work in one direction, so connect the end marked “Source” to your player.</p>"
+  },
+  "usb-c-video": {
+   "title": "Will your USB-C port work with a monitor?",
+   "intro": "Not every USB-C port can send video. Check this first.",
+   "category": "usb-c-hubs-converters",
+   "html": "<p class=\"in\">A USB-C to HDMI adapter or hub needs a port that supports video output.</p><h2>How to check</h2><ul><li>Look for “DisplayPort Alt Mode”, “Thunderbolt” or “USB4” in your device specifications.</li><li>Look for a DisplayPort or lightning bolt symbol beside the port.</li><li>If the specifications mention only charging or data, the port probably cannot send video.</li></ul><h2>If your port does not support video</h2><p>A USB 3.0 display adapter may still work on a laptop. It uses software to send the picture and usually needs a driver. It suits documents and slides better than gaming.</p><h2>Charging through a hub</h2><p>If you want to charge at the same time, choose a hub with Power Delivery (PD) and compare its wattage with your laptop charger.</p>"
+  },
+  "adapter-direction": {
+   "title": "Adapters work in one direction",
+   "intro": "Why a DisplayPort to HDMI adapter will not work backwards.",
+   "category": "hdmi-display",
+   "html": "<p class=\"in\">Read the name from left to right: first the device sending the picture, then the screen.</p><table><tr><th>Your computer has</th><th>Your screen has</th><th>You need</th></tr><tr><td>DisplayPort</td><td>HDMI</td><td>DisplayPort to HDMI</td></tr><tr><td>HDMI</td><td>VGA</td><td>HDMI to VGA</td></tr><tr><td>VGA</td><td>HDMI</td><td>VGA to HDMI, with audio and power</td></tr></table><h2>Digital to analogue</h2><p>HDMI carries a digital signal and VGA carries an analogue one. Converting between them needs an active converter. A plain cable with two different plugs will not work.</p><h2>Sound</h2><p>VGA does not carry sound. Look for an adapter with a 3.5mm audio port if you need it.</p>"
+  },
+  "earc-optical": {
+   "title": "HDMI ARC, eARC Or Optical Audio?",
+   "intro": "Pick the right connection for your soundbar or amplifier.",
+   "category": "audio-home-theatre",
+   "html": "<p class=\"in\">Use eARC if both your TV and sound system have it. Optical is a good fallback for older equipment.</p><table><tr><th>Connection</th><th>Best for</th></tr><tr><td>Optical (Toslink)</td><td>Stereo and compressed 5.1</td></tr><tr><td>HDMI ARC</td><td>Compressed 5.1, with one remote for volume</td></tr><tr><td>HDMI eARC</td><td>Lossless surround, including Dolby TrueHD</td></tr></table><h2>No HDMI on your amplifier?</h2><p>An HDMI audio extractor sits between your player and TV. It sends the picture to the screen and the sound to your amplifier by optical or analogue cable.</p>"
+  }
+ }
+}

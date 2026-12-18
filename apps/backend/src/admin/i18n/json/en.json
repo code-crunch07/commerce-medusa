@@ -1,0 +1,64 @@
+{
+  "login": {
+    "title": "Log in",
+    "hint": "Use your Etzin admin email and password.",
+    "forgotPassword": "Forgot password? <0>Reset it</0>"
+  },
+  "actions": {
+    "continueWithEmail": "Log in"
+  },
+  "store": {
+    "domain": "Shop name"
+  },
+  "users": {
+    "domain": "Team"
+  },
+  "regions": {
+    "domain": "Countries and currency"
+  },
+  "taxRegions": {
+    "domain": "GST"
+  },
+  "stockLocations": {
+    "domain": "Stock and delivery areas"
+  },
+  "salesChannels": {
+    "domain": "Sales channels"
+  },
+  "returnReasons": {
+    "domain": "Return reasons"
+  },
+  "refundReasons": {
+    "domain": "Refund reasons"
+  },
+  "productTypes": {
+    "domain": "Product types"
+  },
+  "productTags": {
+    "domain": "Product tags"
+  },
+  "workflowExecutions": {
+    "domain": "Background tasks"
+  },
+  "profile": {
+    "domain": "Your profile"
+  },
+  "priceLists": {
+    "domain": "Price lists"
+  },
+  "app": {
+    "nav": {
+      "settings": {
+        "general": "More settings",
+        "developer": "For programmers",
+        "myAccount": "You"
+      }
+    }
+  },
+  "apiKeyManagement": {
+    "domain": {
+      "publishable": "Website keys",
+      "secret": "Secret keys"
+    }
+  }
+}

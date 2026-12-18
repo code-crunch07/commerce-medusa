@@ -1,0 +1,11 @@
+**/node_modules
+**/.next
+**/.next-test
+**/.medusa
+**/.env
+**/.env.*
+apps/storefront-test
+.git
+backups
+*.sql
+*.dump

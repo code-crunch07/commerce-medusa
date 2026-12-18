@@ -1,0 +1,92 @@
+import { createCipheriv, createDecipheriv, createHash, randomBytes } from "crypto";
+
+/* Every service the shop can connect from the admin. Keys are typed there, stored encrypted, and read again on each use, so no restart is needed. */
+export type FieldDef = { key: string; label: string; secret?: boolean; hint?: string; optional?: boolean; pattern?: RegExp; wrong?: string; options?: string[]; fallback?: string; env?: string };
+export type Def = { key: string; name: string; group: "Payments and orders" | "Customers" | "Messages" | "Login" | "Marketing" | "AI"; about: string; help: { label: string; url: string } | null; steps: string[]; fields: FieldDef[]; test?: boolean; /** On from the start, until someone switches it off. */ on?: boolean };
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+export const DEFS: Def[] = [
+  { key: "razorpay", name: "Razorpay", group: "Payments and orders", test: true, about: "Take UPI, card and net banking payments at checkout.", help: { label: "Open Razorpay API keys", url: "https://dashboard.razorpay.com/app/website-app-settings/api-keys" },
+    steps: ["Create an API key in Razorpay and paste both parts here. Start with a test key.", "In Razorpay, add a webhook to the address below for order.paid and payment.captured, and paste its secret here."],
+    fields: [
+      { key: "key_id", label: "Key ID", pattern: /^rzp_(test|live)_[A-Za-z0-9]+$/, wrong: "The Key ID starts with rzp_test_ or rzp_live_.", env: "RAZORPAY_KEY_ID" }, { key: "key_secret", label: "Key secret", secret: true, env: "RAZORPAY_KEY_SECRET" },
+      { key: "webhook_secret", label: "Webhook secret", secret: true, optional: true, hint: "Without it, an order can be missed when a customer closes the page right after paying.", env: "RAZORPAY_WEBHOOK_SECRET" }] },
+  { key: "shiprocket", name: "Shiprocket", group: "Payments and orders", test: true, about: "Check real delivery areas and dates when a customer types a pincode.", help: { label: "Open Shiprocket API settings", url: "https://app.shiprocket.in/seller/settings/additional-settings/api-users" },
+    steps: ["Create an API user in Shiprocket. Use that user's email and password here, not your main login."],
+    fields: [{ key: "email", label: "API user email", pattern: EMAIL, wrong: "Enter a valid email address." }, { key: "password", label: "API user password", secret: true }, { key: "pickup", label: "Pickup pincode", pattern: /^[1-9]\d{5}$/, wrong: "Enter a 6-digit pincode.", fallback: "400099" },
+      { key: "weight", label: "Usual parcel weight in kg", pattern: /^\d{1,2}(\.\d{1,2})?$/, wrong: "Enter a weight such as 0.5.", fallback: "0.5" }] },
+  { key: "invoice", name: "GST invoices", group: "Payments and orders", about: "Lets customers download a PDF tax invoice for paid orders.", help: null,
+    steps: ["Enter your business details exactly as they are on your GST certificate.", "Ask your accountant to check the first invoice before you rely on it."],
+    fields: [{ key: "legal_name", label: "Legal business name" }, { key: "gstin", label: "Your GSTIN", pattern: /^\d{2}[A-Z]{5}\d{4}[A-Z][A-Z\d]Z[A-Z\d]$/, wrong: "Enter a valid 15-character GSTIN." }, { key: "address", label: "Registered address" },
+      { key: "hsn", label: "Default HSN code", pattern: /^\d{4}(\d{2}){0,2}$/, wrong: "An HSN code has 4, 6 or 8 digits.", hint: "Used for products without their own HS code." },
+      { key: "prefix", label: "Invoice number prefix", pattern: /^[A-Z0-9]{1,4}$/, wrong: "Use up to 4 capital letters or numbers.", fallback: "ETZ" }] },
+  { key: "brevo", name: "Brevo email", group: "Messages", test: true, about: "Sends order, shipping, password and reminder emails.", help: { label: "Open Brevo API keys", url: "https://app.brevo.com/settings/keys/api" },
+    steps: ["Create an API key in Brevo and paste it here.", "The sender address must be verified in Brevo first."],
+    fields: [{ key: "api_key", label: "API key", secret: true, env: "BREVO_API_KEY" }, { key: "from", label: "Sender email", pattern: EMAIL, wrong: "Enter a valid email address.", env: "EMAIL_FROM" }, { key: "from_name", label: "Sender name", fallback: "Etzin", env: "EMAIL_FROM_NAME" },
+      { key: "reply_to", label: "Replies go to", optional: true, pattern: EMAIL, wrong: "Enter a valid email address.", hint: "Leave empty to use the sender email.", env: "EMAIL_REPLY_TO" },
+      { key: "alerts_to", label: "Send shop alerts to", optional: true, pattern: EMAIL, wrong: "Enter a valid email address.", hint: "New quotes, messages and return requests.", env: "QUOTES_TO" },
+      { key: "list_id", label: "Newsletter list ID", optional: true, pattern: /^\d+$/, wrong: "The list ID is a number.", hint: "Confirmed newsletter sign-ups are added to this Brevo list." }] },
+  { key: "reminders", name: "Cart reminders", group: "Messages", about: "One email to customers who typed their email at checkout and did not finish. Needs Brevo.", help: null, steps: [],
+    fields: [{ key: "hours", label: "Send after", options: ["1", "4", "12", "24"], fallback: "4", hint: "Hours since the cart was last changed." }] },
+  { key: "review_request", name: "Review request email", group: "Messages", on: true, about: "One email after delivery that asks the customer to review what they bought. Needs Brevo.", help: null, steps: ["Customers can review straight from the email, without an account. You still approve each review.", "Nobody is asked twice about an order, or more than once in 30 days. Orders with a return request are skipped."],
+    fields: [{ key: "days", label: "Send this many days after delivery", pattern: /^([1-9]|[1-5]\d|60)$/, wrong: "Enter a whole number from 1 to 60.", fallback: "5" }] },
+  { key: "price_drop", name: "Price drop email", group: "Messages", on: true, about: "Tells customers when a product on their wishlist gets cheaper. Needs Brevo.", help: null, steps: ["Only customers with an account have a saved wishlist, so only they get this email.", "Each customer gets at most one email a day, listing every product that got cheaper."],
+    fields: [{ key: "drop", label: "Smallest drop to email about, in percent", pattern: /^([1-9]|[1-4]\d|50)$/, wrong: "Enter 1 to 50 percent.", fallback: "5" }] },
+  { key: "low_stock", name: "Low stock email", group: "Messages", on: true, about: "One email each morning with what is sold out or running low. Needs Brevo.", help: null, steps: ["It goes to the address for shop alerts in your Brevo settings. No email is sent on days when nothing is low.", "Only products with counted stock are checked. Set their numbers under Inventory."],
+    fields: [{ key: "level", label: "Running low means this many or fewer", pattern: /^[1-9]\d{0,3}$/, wrong: "Enter a whole number from 1 to 9999.", fallback: "5", hint: "Also used for the orange labels on Products and Inventory." }] },
+  { key: "points", name: "Reward points", group: "Customers", about: "Customers with an account earn points on orders and use them as a discount. 1 point is worth ₹1.", help: null, steps: ["Points are added 7 days after delivery, once the return time is over. Delivery charges earn nothing.", "Orders placed before you first save this do not count.", "Switching it off stops earning and using. Customers keep their points."],
+    fields: [{ key: "rate", label: "Points for every ₹100 spent", pattern: /^([1-9]|[1-4]\d|50)$/, wrong: "Enter 1 to 50 points.", fallback: "2" }, { key: "min", label: "Fewest points to use at once", pattern: /^[1-9]\d{0,3}$/, wrong: "Enter a whole number from 1 to 9999.", fallback: "50" },
+      { key: "share", label: "Most of an order paid with points, in percent", pattern: /^([1-9]|[1-8]\d|90)$/, wrong: "Enter 1 to 90 percent.", fallback: "20" }] },
+  { key: "google", name: "Google login", group: "Login", about: "Adds a Continue with Google button to the login page.", help: { label: "Open Google credentials", url: "https://console.cloud.google.com/apis/credentials" },
+    steps: ["Create an OAuth client of the type Web application.", "Add the address below under Authorised redirect URIs."],
+    fields: [{ key: "client_id", label: "Client ID", pattern: /^[\w-]+\.apps\.googleusercontent\.com$/, wrong: "The Client ID ends with .apps.googleusercontent.com." }, { key: "client_secret", label: "Client secret", secret: true }] },
+  { key: "msg91", name: "Mobile code login (MSG91)", group: "Login", about: "Lets customers log in with a 6-digit code sent by SMS.", help: { label: "Open MSG91", url: "https://control.msg91.com/" },
+    steps: ["Get your sender and OTP template approved on MSG91. Indian rules require a DLT-registered template.", "The template must contain the OTP. Each SMS is charged by MSG91."],
+    fields: [{ key: "auth_key", label: "Auth key", secret: true }, { key: "template_id", label: "OTP template ID", pattern: /^[A-Za-z0-9]+$/, wrong: "Copy the template ID from MSG91." }] },
+  { key: "claude", name: "Claude AI writing", group: "AI", test: true, about: "Writes the name, description and highlights of a new product from its photos.", help: { label: "Open Claude API keys", url: "https://platform.claude.com/keys/api-keys" },
+    steps: ["Make a Claude Console account. It is separate from a claude.ai login and has its own billing.", "Add credit under Billing, create an API key and paste it here.", "Each product you write uses a little credit. The photos are sent to Claude when you press the button."],
+    fields: [{ key: "api_key", label: "API key", secret: true, pattern: /^sk-ant-[\w-]{10,}$/, wrong: "The API key starts with sk-ant-." }] },
+  { key: "merchant", name: "Google Merchant Center", group: "Marketing", about: "A product feed for free listings and Shopping ads on Google. Updated every hour.", help: { label: "Open Merchant Center", url: "https://merchants.google.com/" },
+    steps: ["Switch this on and save.", "In Merchant Center, add a product source by file link and paste your website address followed by /google-feed.xml, for example https://etzin.in/google-feed.xml.", "Set your delivery charges and return policy in Merchant Center too."],
+    fields: [{ key: "brand", label: "Brand name for products without one", fallback: "Etzin" }] },
+  { key: "ga4", name: "Google Analytics", group: "Marketing", about: "Shows visits, product views and sales. Loads only after a visitor accepts.", help: { label: "Open Google Analytics", url: "https://analytics.google.com/" }, steps: [],
+    fields: [{ key: "id", label: "Measurement ID", pattern: /^G-[A-Z0-9]{4,20}$/, wrong: "The Measurement ID starts with G-." }] },
+  { key: "meta", name: "Meta Pixel", group: "Marketing", about: "Measures Facebook and Instagram ads. Loads only after a visitor accepts.", help: { label: "Open Meta Events Manager", url: "https://business.facebook.com/events_manager2" }, steps: [],
+    fields: [{ key: "id", label: "Pixel ID", pattern: /^\d{10,20}$/, wrong: "The Pixel ID is a long number." }] },
+];
+export const defOf = (key: string) => DEFS.find((d) => d.key === key);
+
+const secretKey = () => { const k = process.env.INTEGRATIONS_KEY; if (!k || k.length < 32) throw new Error("INTEGRATIONS_KEY is missing from .env, so keys cannot be saved."); return createHash("sha256").update(k).digest(); };
+export function lock(v: string) { const iv = randomBytes(12), c = createCipheriv("aes-256-gcm", secretKey(), iv), d = Buffer.concat([c.update(v, "utf8"), c.final()]); return ["v1", iv, c.getAuthTag(), d].map((x) => (typeof x === "string" ? x : x.toString("base64"))).join("."); }
+export function unlock(v: string) { const [, iv, tag, d] = v.split("."), c = createDecipheriv("aes-256-gcm", secretKey(), Buffer.from(iv, "base64")); c.setAuthTag(Buffer.from(tag, "base64")); return Buffer.concat([c.update(Buffer.from(d, "base64")), c.final()]).toString("utf8"); }
+
+export type Values = Record<string, string>;
+type Saved = { key: string; enabled: boolean; settings: unknown; secrets: unknown };
+type Source = () => Promise<Saved[]>;
+/* Providers for payments, email and login live in closed containers, so they reach the saved settings through this one shared place. */
+const g = globalThis as unknown as { __etzinIntegrations?: { source?: Source; at: number; rows?: Saved[] } };
+const state = (g.__etzinIntegrations ??= { at: 0 });
+export const setSource = (s: Source) => { state.source = s; state.rows = undefined; };
+export const forget = () => { state.rows = undefined; };
+async function rows(): Promise<Saved[]> {
+  // Read again after 15 seconds, so a second server also picks up a change.
+  if (state.rows && Date.now() - state.at < 15_000) return state.rows;
+  if (!state.source) return [];
+  state.rows = await state.source(); state.at = Date.now();
+  return state.rows;
+}
+/** All values of one service, whether or not it is switched on. Falls back to .env when nothing was saved. */
+export async function valuesOf(key: string): Promise<{ saved: boolean; enabled: boolean; values: Values }> {
+  const d = defOf(key)!, r = (await rows()).find((x) => x.key === key), values: Values = {};
+  for (const f of d.fields) {
+    const raw = r ? ((f.secret ? r.secrets : r.settings) as Values | null)?.[f.key] : f.env ? process.env[f.env] : undefined;
+    const v = raw && r && f.secret ? unlock(raw) : raw;
+    if (v || f.fallback) values[f.key] = v || f.fallback!;
+  }
+  const full = d.fields.every((f) => f.optional || values[f.key]);
+  return { saved: !!r, enabled: full && (r ? r.enabled : d.on || d.fields.some((f) => f.env && process.env[f.env]) && d.fields.filter((f) => f.env && !f.optional && !f.fallback).every((f) => process.env[f.env!])), values };
+}
+/** The settings of a service that is switched on and complete, or null. */
+export async function integration(key: string): Promise<Values | null> { const x = await valuesOf(key); return x.enabled ? x.values : null; }
+/** Stand-in servers are only for automated tests. */
+export const base = (env: string, url: string) => (process.env.NODE_ENV !== "production" && process.env[env]) || url;

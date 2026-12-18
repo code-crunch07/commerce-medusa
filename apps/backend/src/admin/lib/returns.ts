@@ -1,0 +1,6 @@
+export type ReturnStatus = "new" | "approved" | "declined" | "done"
+export type Req = { id: string; status: ReturnStatus; order_id: string; order_number: string; email: string; name: string; kind: "refund" | "replace"; reason: string; note: string | null; items: { id: string; name: string; option: string; qty: number; photo?: string | null; price?: number | null }[]; photos?: string[]; reply: string | null; created_at: string; updated_at: string }
+export type ReturnDetail = { request: Req; address: string[]; emails: boolean; order: { created_at: string; delivered: string | null; total: number; test: boolean; canceled: boolean; phone: string; city: string; paid: number; refunded: number; worth: number } | null }
+export const RETURN: Record<ReturnStatus, { label: string; color: "orange" | "blue" | "grey" | "green" }> = { new: { label: "New", color: "orange" }, approved: { label: "Waiting for the item", color: "blue" }, declined: { label: "Declined", color: "grey" }, done: { label: "Complete", color: "green" } }
+/** "Today", "Yesterday" or "3 days ago", by the calendar in India. */
+export const ago = (d: string) => { const at = (x: number) => Math.floor((x + 5.5 * 3_600_000) / 86_400_000), n = at(Date.now()) - at(+new Date(d)); return n <= 0 ? "Today" : n === 1 ? "Yesterday" : `${n} days ago` }

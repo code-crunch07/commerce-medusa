@@ -112,3 +112,11 @@ section.hz{padding:0}.hz{position:relative;background:var(--tint);overflow:hidde
 @media(max-width:600px){.blg-grid{grid-template-columns:1fr}.blg-top h2{font-size:24px}.rich{font-size:16px}}
 /* Keep slide words clear of the left arrow. */
 @media(min-width:721px){.hzt,.hzb:not(.center) .hzbt{padding-left:clamp(64px,4.5vw,72px)}.hza{width:46px;height:46px}.hza.l{left:12px}.hza:not(.l){right:12px}}
+
+/* Product page: bigger gallery, calmer title, key features beside the price. */
+@media(min-width:1200px){.px{grid-template-columns:1.3fr 1fr;gap:48px}}
+.bx h1{font-size:clamp(24px,2.3vw,32px);line-height:1.15;text-wrap:balance;overflow-wrap:break-word}
+.kf{list-style:none;margin:14px 0 2px;padding:0;display:grid;gap:6px;font-size:15px}
+.kf li{display:flex;gap:8px;align-items:flex-start}
+.kf svg{flex:none;width:18px;height:18px;margin-top:1px;color:var(--success)}
+.fe h3{font-size:16px}

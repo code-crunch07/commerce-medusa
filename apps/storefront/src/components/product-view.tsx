@@ -16,10 +16,10 @@ import { BoughtTogether } from "./together";
 import { Icon, Photo } from "./ui";
 import { AskUs } from "./details";
 
-type Props = { card: CardProduct; images: string[]; variants: Variant[]; start: number; type: string; typeHref: string; chips: string[]; warranty: string; amazon: string; hasBox: boolean; together: Together[] };
+type Props = { card: CardProduct; images: string[]; variants: Variant[]; start: number; type: string; typeHref: string; chips: string[]; warranty: string; amazon: string; hasBox: boolean; together: Together[]; keys?: string[] };
 const LABEL: Record<string, string> = { Size: "Size or model", Color: "Colour" };
 
-export function ProductView({ card: p, images, variants, start, type, typeHref, chips, warranty, amazon, hasBox, together }: Props) {
+export function ProductView({ card: p, images, variants, start, type, typeHref, chips, warranty, amazon, hasBox, together, keys: features0 = [] }: Props) {
   const { add, openCart, toast } = useShop(), router = useRouter();
   const [sel, setSel] = useState(start), [qty, setQty] = useState(1), [gi, setGi] = useState(0), [own, setOwn] = useState<string | null>(null), [busy, setBusy] = useState(false), [bar, setBar] = useState(false);
   const [pin, setPin] = useState(""), [pinBad, setPinBad] = useState(false), features = useFeatures();
@@ -62,6 +62,7 @@ export function ProductView({ card: p, images, variants, start, type, typeHref, 
       <div className="bx">
         <Link className="sc" href={typeHref}>{type}</Link><h1>{p.name}</h1>{p.rating && <a className="rvj" href="#rv"><Stars n={p.rating.average} count={p.rating.count} /></a>}{chips.length > 0 && <ul className="sp2">{chips.map((x) => <li key={x}>{x}</li>)}</ul>}
         <div className="pl"><span className="price">{rs(v.price)}</span>{off > 0 && <><s style={{ margin: 0 }}>{rs(v.mrp)}</s><span className="sv">Save {rs(v.mrp - v.price)}</span></>}</div><p className="mut" style={{ fontSize: 14 }}>Inclusive of all taxes</p>
+        {features0.length > 1 && <ul className="kf" aria-label="Key features">{features0.map((k) => <li key={k}><Icon n="ok" />{k}</li>)}</ul>}
         <div id="op">{keys.map((k) => { const cur = v.attrs[k] || ""; return <div key={k} style={{ display: "contents" }}><span className="lb">{LABEL[k] ?? k}: <span>{cur || "Choose one"}</span></span><div className="row" style={{ gap: 8 }}>{[...new Set(variants.map((x) => x.attrs[k]).filter(Boolean))].map((val) => { const ok = variants.some((x) => x.attrs[k] === val && keys.every((j) => j === k || (x.attrs[j] || "") === (v.attrs[j] || ""))), price = keys.length === 1 && variants.find((x) => x.attrs[k] === val)?.price; return <button key={val} className={`opt ${ok ? "" : "na"}`} aria-pressed={val === cur} onClick={() => choose(k, val)}>{val}{price ? <small>{rs(price)}</small> : null}</button>; })}</div></div>; })}</div>
         <div className={`stock ${v.soldOut ? "no" : ""}`}>{v.soldOut ? "Out of stock" : "In stock"}</div>
         <div className="buy" ref={buy}><div className="qty"><button aria-label="Decrease quantity" onClick={() => setQty(Math.max(1, qty - 1))}>−</button><output>{qty}</output><button aria-label="Increase quantity" onClick={() => setQty(Math.min(99, qty + 1))}>+</button></div><button className="btn p" disabled={no} onClick={(e) => addNow(e.currentTarget)}><Icon n="cart" />{label}</button><button className="btn g" disabled={no} onClick={() => addNow(null, "/checkout")}>Buy now</button></div>

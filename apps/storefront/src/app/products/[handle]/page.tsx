@@ -21,7 +21,14 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   return { title: p.name, description, alternates: { canonical: `/products/${p.handle}` }, openGraph: { title: p.name, description, images: p.image ? [p.image] : [] } };
 }
 const FACTS = ["Resolution", "Video Capture Resolution", "Port", "Connector Type", "Data Transfer Rate", "Length", "Number of Ports", "Connectivity Technology", "Material"];
-const Feature = ({ t }: { t: string }) => { const i = t.indexOf(": "), head = i > 0 && i < 70; return <li>{head && <h3>{t.slice(0, i)}</h3>}<p>{head ? t.slice(i + 2) : t}</p></li>; };
+/** "ULTRA LOW LATENCY" becomes "Ultra Low Latency"; short codes like 4K, HDMI and USB-C stay as they are. */
+const titleCase = (s: string) => s !== s.toUpperCase() ? s : s.toLowerCase().replace(/\b([a-z])([a-z]*)/g, (w, a, b, at) => (at > 0 && /^(and|or|for|to|of|the|with|in|on|at|by)$/.test(w) ? w : /\d/.test(w) || w.length <= 3 && /^(hdmi|usb|kvm|led|ssd|hdd|dvi|vga|av|pc|tv|ps|hd|uhd|fps|hz|rgb|ir)$/.test(w) ? w.toUpperCase() : a.toUpperCase() + b)).replace(/\b(\d+)(k|p|fps|hz|gb|tb|w|m)\b/gi, (_, n, u) => n + (/^(k|p)$/i.test(u) ? u.toUpperCase() : u.toLowerCase().replace("fps", "FPS").replace("hz", "Hz").replace(/^(gb|tb)$/, (x: string) => x.toUpperCase())));
+const split = (t: string) => { const i = t.indexOf(": "); return i > 0 && i < 70 ? { head: titleCase(t.slice(0, i).trim()), body: t.slice(i + 2) } : { head: "", body: t }; };
+const Feature = ({ t }: { t: string }) => { const { head, body } = split(t); return <li>{head && <h3>{head}</h3>}<p>{body}</p></li>; };
+const words = (s: string) => new Set(s.toLowerCase().match(/[a-z0-9.]+/g) ?? []);
+/** True for a line that only repeats the product's long marketplace title. */
+const repeatsTitle = (t: string, full: string) => { if (t.includes(": ")) return false; const first = (x: string) => x.toLowerCase().split(/\s+/).slice(0, 4).join(" "); return first(t) === first(full) || [...words(t)].filter((w) => words(full).has(w)).length / Math.max(1, words(t).size) > 0.6; };
+const cap = (s: string) => s && s[0].toUpperCase() + s.slice(1);
 
 export default async function Page(props: Props) {
   const { products, p } = await get(props); if (!p) notFound();
@@ -33,8 +40,9 @@ export default async function Page(props: Props) {
     return { id: x.id, handle: x.handle, name: x.name, image: x.image, start, options: on.map((v) => ({ id: v.id, label: Object.values(v.attrs).filter(Boolean).join(", "), price: v.price })) };
   });
   const seen = new Set<string>(), setup = others.filter((x) => x.category !== p.category && !p.goesWith.includes(x.pid) && x.tags.some((t) => p.tags.includes(t))).sort(byRank).filter((x) => !seen.has(x.category) && seen.add(x.category)).slice(0, 4);
+  const highlights = p.highlights.filter((t) => !repeatsTitle(t, p.fullName)), keys = highlights.map((t) => split(t).head).filter((h) => h && h.length <= 40).slice(0, 4);
   const facts = [...p.specs.filter(([k, v]) => FACTS.includes(k) && v.length < 28).sort((a, b) => FACTS.indexOf(a[0]) - FACTS.indexOf(b[0])).slice(0, 3), ...(p.worksWith.length ? [["Works with", p.worksWith.slice(0, 2).join(", ")]] : [])];
-  const specs = [...p.specs, ...(p.worksWith.length ? [["Works with", p.worksWith.join(", ")]] : []), ["Brand", p.brand], ["Warranty", p.warranty || "Contact us"], ["Full name", p.fullName]];
+  const specs = [...p.specs, ...(p.worksWith.length ? [["Works with", p.worksWith.join(", ")]] : []), ["Brand", p.brand], ["Warranty", p.warranty || "Contact us"]].map(([a, b]) => [a, cap(b)]);
   const guide = CATEGORY_GUIDE[p.category], prices = p.variants.map((v) => v.price), site = process.env.NEXT_PUBLIC_SITE_URL!;
   const faq: [string, React.ReactNode][] = [
     ["How do I know it will fit?", "Compare the port names on your devices with the specifications on this page. If you are unsure, send us a photo of your ports on WhatsApp."],
@@ -49,10 +57,10 @@ export default async function Page(props: Props) {
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }} />
     <Remember id={p.id} />
     <Crumb items={[...(p.category ? [[p.categoryName, `/categories/${p.category}`] as [string, string]] : []), ...(p.typeHandle ? [[p.type, typeHref] as [string, string]] : []), [p.name]]} />
-    <ProductView key={p.id} card={toCard(p)} images={p.images} variants={p.variants} start={p.defaultIndex} type={p.type} typeHref={typeHref} chips={p.badges[0] === p.type ? [] : p.badges} warranty={p.warranty} amazon={p.amazon} hasBox={p.inBox.length > 0} together={together} />
+    <ProductView key={p.id} card={toCard(p)} images={p.images} variants={p.variants} start={p.defaultIndex} type={p.type} typeHref={typeHref} chips={p.badges[0] === p.type ? [] : p.badges} warranty={p.warranty} amazon={p.amazon} hasBox={p.inBox.length > 0} together={together} keys={keys} />
     <div className="w ds"><div>
       <section id="ov"><h2>Overview</h2>{facts.length > 1 && <dl className="fct">{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
-        {p.highlights.length ? <><ul className="fe">{p.highlights.slice(0, 4).map((t, i) => <Feature key={i} t={t} />)}</ul>{p.highlights.length > 4 && <details className="mr"><summary className="lk">Show {p.highlights.length - 4} more</summary><ul className="fe">{p.highlights.slice(4).map((t, i) => <Feature key={i} t={t} />)}</ul></details>}</> : <p>{p.description || p.fullName}</p>}</section>
+        {highlights.length ? <><ul className="fe">{highlights.slice(0, 4).map((t, i) => <Feature key={i} t={t} />)}</ul>{highlights.length > 4 && <details className="mr"><summary className="lk">Show {highlights.length - 4} more</summary><ul className="fe">{highlights.slice(4).map((t, i) => <Feature key={i} t={t} />)}</ul></details>}</> : <p>{p.description || p.fullName}</p>}</section>
       {story && <section id="dsc"><h2>Description</h2>{/* Cleaned by the shop server when it was saved. */}<div className="rich" dangerouslySetInnerHTML={{ __html: story }} /></section>}
       <section id="qa"><h2>Questions</h2>{faq.map(([q, a]) => <details className="faq" key={q}><summary>{q}<Icon n="down" /></summary><p>{a}</p></details>)}</section>
       <Reviews pid={p.pid} rating={p.rating} /></div>

@@ -40,7 +40,7 @@ export const ProductPicker = ({ id, value, onPick }: { id: string; value: Picked
 
 /** Uploads a photo and gives back its address. */
 export const PhotoField = ({ id, label, value, onChange }: { id: string; label: string; value: string | null; onChange: (url: string | null) => void }) => {
-  const upload = useMutation({ mutationFn: uploadPhoto, onSuccess: onChange, onError: (e) => toast.error(e.message) })
+  const upload = useMutation({ mutationFn: (f: File) => uploadPhoto(f), onSuccess: onChange, onError: (e) => toast.error(e.message) })
   return (
     <Field id={id} label={label} hint="JPG, PNG or WebP, up to 5 MB. A product on a white background looks best.">
       <input id={id} type="file" accept="image/jpeg,image/png,image/webp" className="text-sm" disabled={upload.isPending} onChange={(e) => { const x = e.target.files?.[0]; if (x) upload.mutate(x); e.target.value = "" }} />

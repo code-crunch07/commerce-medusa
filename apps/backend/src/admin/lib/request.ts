@@ -7,8 +7,8 @@ export async function request<T>(path: string, body?: unknown, method = body ? "
 }
 export const when = (d: string) => new Date(d).toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" })
 /** Uploads one photo to the store and returns its address. */
-export async function uploadPhoto(file: File): Promise<string> {
-  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) throw new Error("Use a JPG, PNG or WebP photo.")
+export async function uploadPhoto(file: File, types = ["image/jpeg", "image/png", "image/webp"], wrong = "Use a JPG, PNG or WebP photo."): Promise<string> {
+  if (!types.includes(file.type)) throw new Error(wrong)
   if (file.size > 5 * 1024 * 1024) throw new Error("This photo is over 5 MB. Use a smaller one.")
   const form = new FormData()
   form.append("files", file)

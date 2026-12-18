@@ -3,6 +3,7 @@ import { ArrowUpRightOnBox } from "@medusajs/icons"
 import { Button } from "@medusajs/ui"
 import { useEffect } from "react"
 import { useLocation, useNavigate } from "react-router-dom"
+import { useBrand } from "../lib/brand"
 import { useCounts } from "../lib/overview"
 import "./admin-look.css"
 
@@ -15,6 +16,7 @@ const badge = (path: string, n?: number) => (n ? `aside nav a[href*="/app${path}
 
 /** Sits in the top bar of every page: the link to the website, the numbers in the menu, and Home as the first page. */
 const AdminLook = () => {
+  const { logo } = useBrand()
   const { data } = useCounts(), { pathname } = useLocation(), navigate = useNavigate()
   useEffect(() => {
     // Medusa opens Orders after login and at /app. Open Home instead, but leave every other link alone.
@@ -28,7 +30,7 @@ const AdminLook = () => {
     if (justIn && pathname === "/orders") navigate("/home", { replace: true })
   }, [pathname, navigate])
   return <>
-    <style>{badge("/quotes", data?.quotes) + badge("/messages", data?.messages) + badge("/reviews", data?.reviews) + badge("/returns", data?.returns)}</style>
+    <style>{(logo ? `aside:has(a[href$="/app/home"]) .sticky.top-0 button { background-image: url("${logo}"); }` : "") + badge("/quotes", data?.quotes) + badge("/messages", data?.messages) + badge("/reviews", data?.reviews) + badge("/returns", data?.returns)}</style>
     {data && <Button size="small" variant="transparent" asChild><a href={data.store_url} target="_blank" rel="noopener noreferrer"><span className="max-sm:sr-only">View website</span><ArrowUpRightOnBox /></a></Button>}
   </>
 }

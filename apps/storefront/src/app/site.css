@@ -272,3 +272,6 @@ footer .soc a{display:inline-flex;align-items:center;gap:9px;min-height:44px;pad
 @media(max-width:720px){#cbt{width:52px;height:52px}#cbt i{width:52px;height:52px}#cbt .co1 svg{width:34px;height:34px}#cbt span{display:none}}
 .tk{background:var(--tint);color:var(--text)}.tk h1,.tk a{color:var(--primary)}.tk p{color:#4A4D57}.tk .pin input{border:1px solid #B9BCC6}
 footer .soc{flex-wrap:nowrap;gap:6px}footer .soc a{padding:0 10px 0 8px;gap:7px;flex:0 1 auto}
+
+/* An uploaded logo may have any shape: keep it inside the header's height. */
+.logo img{height:auto;max-height:56px;object-fit:contain;object-position:left center}

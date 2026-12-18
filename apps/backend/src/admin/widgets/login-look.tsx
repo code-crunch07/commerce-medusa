@@ -2,7 +2,7 @@ import { defineWidgetConfig } from "@medusajs/admin-sdk"
 import { ChatBubbleLeftRight, DocumentText, ShoppingCart, Tag } from "@medusajs/icons"
 import { useEffect } from "react"
 import { createPortal } from "react-dom"
-import logo from "../assets/etzin-logo.png"
+import { useBrand } from "../lib/brand"
 import { LoginScene } from "../lib/login-scene"
 import "./login-look.css"
 
@@ -15,12 +15,13 @@ const AREAS = [
 
 /** Gives Medusa's login page the Etzin look. The login form itself stays Medusa's own. */
 const LoginLook = () => {
+  const { logo } = useBrand()
   useEffect(() => { try { sessionStorage.setItem("etzin_just_in", "1") } catch { /* private mode */ } }, [])
   return <>
-    <img className="etz-logo" src={logo} alt="Etzin" />
+    {logo ? <img className="etz-logo" src={logo} alt="Etzin" /> : <span className="etz-logo" />}
     {createPortal(
       <aside className="etz-side" aria-label="Etzin store admin">
-        <img className="etz-side-logo" src={logo} alt="" />
+        {logo && <img className="etz-side-logo" src={logo} alt="" />}
         <LoginScene />
         <div>
           <h2>Run your Etzin store</h2>

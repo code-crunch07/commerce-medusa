@@ -25,6 +25,7 @@ export const CONTACT = {
   hours: { weekdays: ["09:30", "18:00"], saturday: ["10:00", "16:00"], sunday: null } as Record<"weekdays" | "saturday" | "sunday", [string, string] | null>,
   social: { instagram: "https://www.instagram.com/etzinindia/", youtube: "https://www.youtube.com/@etzinofficial", facebook: "https://www.facebook.com/profile.php?id=100076257080741" } as Record<"instagram" | "youtube" | "facebook", string | null>,
 };
+const photo = z.string().trim().max(500).regex(/^https?:\/\/[^\s"'<>]+$/, "Upload the photo again.").nullable().default(null);
 const MENU = {
   contact: z.object({
     whatsapp: number("WhatsApp"), phone: number("phone"), email: z.string().default("").transform((s) => s.trim().toLowerCase()).pipe(z.string().max(200).regex(/^[^\s@"'<>]+@[^\s@"'<>]+\.[^\s@"'<>]{2,}$/, "Check the email address.")),
@@ -37,6 +38,8 @@ const MENU = {
   phone: z.object({ first: links(6), last: links(12) }),
   footer: z.object({ columns: z.array(z.object({ title: line("a heading for every column", 30), links: links(12) })).length(4, "The footer has 4 columns."), legal: links(5) }),
   categories: z.object({ items: z.array(item).min(1).max(100) }),
+  // Photos uploaded in the admin. Empty means the built-in Etzin logo.
+  brand: z.object({ logo: photo, favicon: photo }),
 };
 export type Item = z.output<typeof item>;
 export const KEYS = Object.keys(MENU);
@@ -75,7 +78,7 @@ export async function readMenu(c: MedusaContainer, key: string, body: unknown): 
     for (const id of ids) { const p = info.get(id); if (!p) throw invalid("A featured product no longer exists. Choose another one."); if (!hasPhoto(p)) throw invalid(`${p.title} has no photo on the website yet. Choose another featured product.`); }
     return { items };
   }
-  if (key === "contact" || key === "main" || key === "phone" || key === "footer") return read(MENU[key], body);
+  if (key === "contact" || key === "main" || key === "brand" || key === "phone" || key === "footer") return read(MENU[key], body);
   throw invalid("Unknown menu.");
 }
 

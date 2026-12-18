@@ -84,7 +84,7 @@ export function Header({ cats, menus }: { cats: NavCategory[]; menus: HeaderMenu
       <div className="w bar">
         <button className="burger" aria-label="Open menu" onClick={() => setMenu(true)}><Icon n="menu" /></button>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <Link className="logo" href="/"><img src="/logo.png" width={400} height={119} alt="Etzin home" /></Link>
+        <Link className="logo" href="/"><img src={menus.logo} width={400} height={119} alt="Etzin home" /></Link>
         <Search />
         <div className="acts">
           <Link className="dk" href="/account"><Icon n="user" /><span>{customer?.name.split(" ")[0].slice(0, 12) || "Account"}</span></Link>

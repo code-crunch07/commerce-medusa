@@ -9,7 +9,7 @@ import { ShopProvider } from "@/components/shop";
 import { Tracking } from "@/components/tracking";
 import { getCatalogue } from "@/lib/catalogue";
 import { isHidden } from "@/lib/hidden";
-import { getDetails, getMenus } from "@/lib/menus";
+import { getDetails, getFavicon, getMenus } from "@/lib/menus";
 import "./site.css";
 import "./next.css";
 
@@ -21,7 +21,10 @@ const base: Metadata = {
 };
 export const revalidate = 60;
 /** Every page says "noindex" while the shop is hidden from search engines. */
-export async function generateMetadata(): Promise<Metadata> { return (await isHidden()) ? { ...base, robots: { index: false, follow: false } } : base; }
+export async function generateMetadata(): Promise<Metadata> {
+  const [hidden, icon] = await Promise.all([isHidden(), getFavicon()]);
+  return { ...base, ...(hidden ? { robots: { index: false, follow: false } } : {}), ...(icon ? { icons: { icon, apple: icon } } : {}) };
+}
 
 export default async function Layout({ children }: { children: React.ReactNode }) {
   const { header, footer, cats } = await getMenus(await getCatalogue()), details = await getDetails();

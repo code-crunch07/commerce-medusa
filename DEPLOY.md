@@ -41,6 +41,14 @@ docker compose up -d --build
 ```
 The first start takes about 5 to 10 minutes: the images are built, then the website builds itself once the shop server is up. Follow it with `docker compose logs -f`, and check with `docker compose ps`. Your other containers are not touched.
 
+### Keeping photos in a CloudPanel folder (optional)
+To see and back up every photo in CloudPanel's File Manager, keep them in the site's folder instead of a Docker volume. Before the first `docker compose up`:
+```bash
+mkdir -p /home/webrik-shop/htdocs/shop.webrik.in/photos
+cp -r /opt/commerce-medusa/apps/backend/static/. /home/webrik-shop/htdocs/shop.webrik.in/photos/
+```
+Then set `PHOTOS_DIR=/home/webrik-shop/htdocs/shop.webrik.in/photos` in `.env`. The `cp` step matters: the folder replaces the photos built into the image, so without it product pictures go missing.
+
 ## 4. Add the sites in CloudPanel
 For each domain: **Sites > Add Site > Create a Reverse Proxy**.
 - `etzin.in`, reverse proxy URL `http://127.0.0.1:3060`. Add `www.etzin.in` as an alias.

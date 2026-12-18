@@ -1,48 +1,50 @@
 # Putting Etzin online (Hostinger VPS, Docker, CloudPanel)
 
-The shop runs as three Docker containers: the database, the shop server (with the admin at `/app`) and the website.
-Both apps listen only on the server itself. CloudPanel puts them on your domains with HTTPS.
+Etzin runs as three containers next to your other apps: `etzin-db` (its own database), `etzin-api` (the shop server, with the admin at `/app`) and `etzin-web` (the website).
+Both apps listen only on the server itself. CloudPanel puts them on your domains with HTTPS. The database has no open port, so it never clashes with the other Postgres containers.
 
-| Address | What it is | Container port |
+| Address | What it is | Port on the server |
 |---|---|---|
-| `https://etzin.in` (and `www`) | the website | 8000 |
-| `https://api.etzin.in` | the shop server, admin at `https://api.etzin.in/app` | 9000 |
+| `https://etzin.in` (and `www`) | the website | 3060 |
+| `https://api.etzin.in` | the shop server, admin at `https://api.etzin.in/app` | 3061 |
+
+The ports can be changed in `.env` (`SHOP_PORT`, `API_PORT`) if another app ever needs them. Check what is taken with `docker ps`.
 
 ## 1. Point the domains at the VPS
 At your domain registrar, add `A` records for `etzin.in`, `www.etzin.in` and `api.etzin.in` with your VPS IP address.
 
-## 2. Install Docker on the VPS (once)
+## 2. Get the code (as the `deploy` user)
 ```bash
-curl -fsSL https://get.docker.com | sh
-```
-
-## 3. Get the code
-```bash
-git clone https://github.com/code-crunch07/commerce-medusa.git
-cd commerce-medusa
+sudo mkdir -p /opt/commerce-medusa && sudo chown deploy:deploy /opt/commerce-medusa
+git clone https://github.com/code-crunch07/commerce-medusa.git /opt/commerce-medusa
+cd /opt/commerce-medusa
 cp .env.example .env
 nano .env
 ```
 Fill in `.env` as the comments say. `INTEGRATIONS_KEY` must be copied exactly from `apps/backend/.env` on your computer, or the keys saved under Integrations have to be typed again.
 
-## 4. Move the database (once)
-On your computer, in this folder:
+## 3. Move the database (once)
+On your computer, in the project folder:
 ```bash
 sh scripts/export-db.sh etzin.in api.etzin.in
-scp backups/etzin.sql root@YOUR_VPS_IP:commerce-medusa/backups/
+scp backups/etzin.sql deploy@YOUR_VPS_IP:/opt/commerce-medusa/backups/
 ```
+Make the `backups` folder on the VPS first if `scp` complains: `mkdir -p /opt/commerce-medusa/backups`.
+
+Product photos are inside the code, so they arrive with `git clone`. Photos uploaded later in the admin are kept in a Docker volume.
+
 On the VPS:
 ```bash
-mkdir -p backups   # before the scp above, if needed
+cd /opt/commerce-medusa
 sh scripts/import-db.sh
 docker compose up -d --build
 ```
-The first start takes a few minutes, because the website is built when it starts. Check with `docker compose ps` and `docker compose logs -f`.
+The first start takes about 5 to 10 minutes: the images are built, then the website builds itself once the shop server is up. Follow it with `docker compose logs -f`, and check with `docker compose ps`. Your other containers are not touched.
 
-## 5. Add the sites in CloudPanel
-For each of the two domains: **Sites > Add Site > Create a Reverse Proxy**.
-- `etzin.in`, reverse proxy URL `http://127.0.0.1:8000`. Add `www.etzin.in` as an alias.
-- `api.etzin.in`, reverse proxy URL `http://127.0.0.1:9000`.
+## 4. Add the sites in CloudPanel
+For each domain: **Sites > Add Site > Create a Reverse Proxy**.
+- `etzin.in`, reverse proxy URL `http://127.0.0.1:3060`. Add `www.etzin.in` as an alias.
+- `api.etzin.in`, reverse proxy URL `http://127.0.0.1:3061`.
 
 Then for each site, open **SSL/TLS > Actions > New Let's Encrypt Certificate**.
 
@@ -51,21 +53,28 @@ For `api.etzin.in`, open **Vhost** and add inside the `location /` block, so pho
 client_max_body_size 10m;
 ```
 
-## 6. After it is online
-- In the admin, under Integrations, switch from Razorpay test keys to live keys, and add the webhook `https://api.etzin.in/hooks/payment/razorpay_razorpay`.
-- Update the Google login and MSG91 settings with the new addresses if you use them.
-- Daily backup: `crontab -e` and add `0 3 * * * cd /root/commerce-medusa && sh scripts/backup-db.sh`.
+## 5. After it is online
+- In the admin, under Integrations, switch Razorpay to live keys, and add the webhook `https://api.etzin.in/hooks/payment/razorpay_razorpay`.
+- Switch off **Hide from search engines** under Integrations when you are ready for Google.
+- Update the Google login settings with the new addresses if you use it.
+- Add the shop to Uptime Kuma (you already run it): watch `https://etzin.in` and `https://api.etzin.in/health`.
+- Daily backup: `crontab -e` and add `0 3 * * * cd /opt/commerce-medusa && sh scripts/backup-db.sh`.
 
 ## Automatic updates (CI/CD)
-Every push to `main` on GitHub checks the code, then logs in to the VPS, takes a database backup and rebuilds the containers.
+Every push to `main` on GitHub checks the code, then logs in to the VPS, takes a database backup and rebuilds only the Etzin containers.
 Add these in GitHub under **Settings > Secrets and variables > Actions**:
 
 | Secret | Value |
 |---|---|
 | `VPS_HOST` | the VPS IP address |
-| `VPS_USER` | the user that owns the folder, for example `root` |
-| `VPS_SSH_KEY` | a private SSH key made only for this. Put its public half in that user's `~/.ssh/authorized_keys` |
-| `VPS_PATH` | the project folder, for example `/root/commerce-medusa` |
+| `VPS_USER` | `deploy` |
+| `VPS_SSH_KEY` | a private SSH key made only for this (see below) |
+| `VPS_PATH` | `/opt/commerce-medusa` |
 
-Make the key on the VPS with `ssh-keygen -t ed25519 -f ~/.ssh/github_deploy -N ""`, add `~/.ssh/github_deploy.pub` to `~/.ssh/authorized_keys`, and paste the content of `~/.ssh/github_deploy` into `VPS_SSH_KEY`.
-If the repository is private, the VPS also needs read access to it, for example a GitHub deploy key.
+Make the key on the VPS as `deploy`:
+```bash
+ssh-keygen -t ed25519 -f ~/.ssh/github_deploy -N ""
+cat ~/.ssh/github_deploy.pub >> ~/.ssh/authorized_keys
+cat ~/.ssh/github_deploy
+```
+Paste the last output into `VPS_SSH_KEY`. If the repository is private, the VPS also needs read access to it, for example a GitHub deploy key.

@@ -1,9 +1,12 @@
 # Etzin on one server: database, shop server (admin included) and website.
 # Settings come from .env next to this file. Copy .env.example to start.
-# Both apps only listen on this server itself. CloudPanel puts them on your domains with HTTPS.
+# Both apps only listen on this server itself (ports 3060 and 3061 unless changed in .env). CloudPanel puts them on your domains with HTTPS.
+# The database has no open port, so it never clashes with other Postgres containers on the server.
+name: etzin
 services:
   db:
     image: postgres:16-alpine
+    container_name: etzin-db
     restart: unless-stopped
     environment:
       POSTGRES_USER: medusa
@@ -14,6 +17,7 @@ services:
 
   backend:
     build: { context: ., dockerfile: apps/backend/Dockerfile }
+    container_name: etzin-api
     restart: unless-stopped
     depends_on: { db: { condition: service_healthy } }
     environment:
@@ -29,18 +33,19 @@ services:
       ADMIN_CORS: https://${API_DOMAIN}
       AUTH_CORS: https://${API_DOMAIN},https://${SHOP_DOMAIN},https://www.${SHOP_DOMAIN}
     volumes: [uploads:/app/server/static]
-    ports: ["127.0.0.1:9000:9000"]
+    ports: ["127.0.0.1:${API_PORT:-3061}:9000"]
     healthcheck: { test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:9000/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))\""], interval: 10s, retries: 60, start_period: 60s }
 
   storefront:
     build: { context: ., dockerfile: apps/storefront/Dockerfile }
+    container_name: etzin-web
     restart: unless-stopped
     depends_on: { backend: { condition: service_healthy } }
     environment:
       NEXT_PUBLIC_MEDUSA_URL: https://${API_DOMAIN}
       NEXT_PUBLIC_MEDUSA_KEY: ${MEDUSA_PUBLISHABLE_KEY:?Set MEDUSA_PUBLISHABLE_KEY in .env}
       NEXT_PUBLIC_SITE_URL: https://${SHOP_DOMAIN}
-    ports: ["127.0.0.1:8000:8000"]
+    ports: ["127.0.0.1:${SHOP_PORT:-3060}:8000"]
 
 volumes:
   db:

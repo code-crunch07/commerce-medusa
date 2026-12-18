@@ -96,7 +96,8 @@ export async function categoryTypes(c: MedusaContainer) {
   const { data: products } = await query.graph({ entity: "product", fields: ["id", "categories.handle", "categories.name", "categories.parent_category_id", "categories.is_active"], filters: { status: "published" }, pagination: { take: 5000, skip: 0, order: { external_id: "ASC" } } });
   const count = new Map<string, Map<string, number>>();
   for (const p of products) {
-    const l = (p.categories ?? []).flatMap((x) => (x?.is_active ? [x] : [])), top = l.find((x) => !x.parent_category_id), type = l.find((x) => x.parent_category_id)?.name ?? top?.name;
+    type Cat = { is_active?: boolean | null; parent_category_id?: string | null; name: string; handle: string };
+    const l = ((p.categories ?? []) as (Cat | null)[]).flatMap((x) => (x?.is_active ? [x] : [])), top = l.find((x: Cat) => !x.parent_category_id), type = l.find((x: Cat) => x.parent_category_id)?.name ?? top?.name;
     if (!top?.handle || !type) continue;
     const m = count.get(top.handle) ?? count.set(top.handle, new Map()).get(top.handle)!;
     m.set(type, (m.get(type) ?? 0) + 1);

@@ -57,7 +57,7 @@ export default async function importProducts({ container }: ExecArgs) {
 
   const toInput = (p: (typeof catalogue.products)[number]) => {
     const old = found.get(p.id);
-    const oldVariant = new Map((old?.variants ?? []).map((v) => [v?.metadata?.key, v?.id]));
+    const oldVariant = new Map((old?.variants ?? []).map((v: { metadata?: Record<string, unknown> | null; id?: string } | null) => [v?.metadata?.key, v?.id]));
     const thumb = p.thumbnail ? `${FILES}/${p.thumbnail}` : p.gallery[0];
     return {
       ...(old ? { id: old.id } : { options: p.options.map((o) => ({ ...o, is_exclusive: true })) }),
@@ -100,7 +100,7 @@ export default async function importProducts({ container }: ExecArgs) {
   const { data: [location] } = await query.graph({ entity: "stock_location", fields: ["id"] });
   const { data: items } = await query.graph({ entity: "inventory_item", fields: ["id", "location_levels.id", "variants.manage_inventory"] });
   const levels = items
-    .filter((i) => !i.location_levels?.length && i.variants?.some((v) => v?.manage_inventory))
+    .filter((i) => !i.location_levels?.length && i.variants?.some((v: { manage_inventory?: boolean | null } | null) => v?.manage_inventory))
     .map((i) => ({ inventory_item_id: i.id, location_id: location.id, stocked_quantity: 0 }));
   if (levels.length) {
     await createInventoryLevelsWorkflow(container).run({ input: { inventory_levels: levels } });

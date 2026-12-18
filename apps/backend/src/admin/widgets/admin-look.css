@@ -1,14 +1,14 @@
 /* Etzin colours and square corners, set through Medusa's own design settings */
 html:root {
   --radius-xs: 0; --radius-sm: 0; --radius-md: 0; --radius-lg: 0; --radius-xl: 0; --radius-2xl: 0;
-  --button-inverted: #0b2674; --button-inverted-hover: #16368f; --button-inverted-pressed: #071a52;
-  --bg-interactive: #0b2674; --border-interactive: #0b2674; --fg-interactive: #0b2674; --fg-interactive-hover: #16368f;
-  --etz-ink: #0b2674; --etz-gold: #d3a148; --etz-tint: #fbf4e4;
+  --button-inverted: var(--th-navy,#0b2674); --button-inverted-hover: color-mix(in srgb,var(--th-navy,#0b2674) 85%,#fff); --button-inverted-pressed: var(--th-navy-dark,#071a52);
+  --bg-interactive: var(--th-navy,#0b2674); --border-interactive: var(--th-navy,#0b2674); --fg-interactive: var(--th-navy,#0b2674); --fg-interactive-hover: color-mix(in srgb,var(--th-navy,#0b2674) 85%,#fff);
+  --etz-ink: var(--th-navy,#0b2674); --etz-gold: var(--th-gold,#d3a148); --etz-tint: color-mix(in srgb,var(--th-gold,#d3a148) 12%,#fff);
 }
 html.dark:root {
   --button-inverted: #2b4cae; --button-inverted-hover: #3a5cc2; --button-inverted-pressed: #20408f;
-  --bg-interactive: #5f7fdc; --border-interactive: #5f7fdc; --fg-interactive: #a3b7f2; --fg-interactive-hover: #c2d0f8;
-  --etz-ink: #c2d0f8; --etz-tint: rgba(211, 161, 72, 0.14);
+  --bg-interactive: color-mix(in srgb,var(--th-navy,#0b2674) 55%,#fff); --border-interactive: color-mix(in srgb,var(--th-navy,#0b2674) 55%,#fff); --fg-interactive: color-mix(in srgb,var(--th-navy,#0b2674) 35%,#fff); --fg-interactive-hover: color-mix(in srgb,var(--th-navy,#0b2674) 25%,#fff);
+  --etz-ink: color-mix(in srgb,var(--th-navy,#0b2674) 25%,#fff); --etz-tint: rgba(211, 161, 72, 0.14);
 }
 
 /* slightly larger text everywhere */
@@ -17,28 +17,28 @@ html.dark:root {
 
 /* side menu: Etzin navy, in light and dark */
 aside:not(.etz-side) {
-  --bg-subtle: #0b2674; --bg-subtle-hover: #1d3a8c; --bg-base: transparent; --bg-component-hover: #1d3a8c;
-  --fg-base: #fff; --fg-subtle: #d5dcf2; --fg-muted: #a9b6de; --border-base: #2c4797; --border-strong: #2c4797;
-  background: var(--bg-subtle); color: #fff; scrollbar-width: thin; scrollbar-color: #2c4797 transparent;
+  --bg-subtle: var(--th-navy,#0b2674); --bg-subtle-hover: color-mix(in srgb,var(--th-navy,#0b2674) 85%,#fff); --bg-base: transparent; --bg-component-hover: color-mix(in srgb,var(--th-navy,#0b2674) 85%,#fff);
+  --fg-base: #fff; --fg-subtle: color-mix(in srgb,var(--th-navy,#0b2674) 18%,#fff); --fg-muted: color-mix(in srgb,var(--th-navy,#0b2674) 35%,#fff); --border-base: color-mix(in srgb,var(--th-navy,#0b2674) 75%,#fff); --border-strong: color-mix(in srgb,var(--th-navy,#0b2674) 75%,#fff);
+  background: var(--bg-subtle); color: #fff; scrollbar-width: thin; scrollbar-color: color-mix(in srgb,var(--th-navy,#0b2674) 75%,#fff) transparent;
 }
 aside nav a, aside nav button { min-height: 32px; }
 aside:not(.etz-side) :focus-visible { outline: 2px solid var(--etz-gold); outline-offset: 1px; }
 aside nav a svg { color: inherit; }
 aside nav a .shadow-borders-base { box-shadow: none; }
-aside:not(.etz-side) a[aria-current="page"] { background: #1d3a8c; color: #fff; box-shadow: inset 3px 0 0 var(--etz-gold); }
+aside:not(.etz-side) a[aria-current="page"] { background: color-mix(in srgb,var(--th-navy,#0b2674) 85%,#fff); color: #fff; box-shadow: inset 3px 0 0 var(--etz-gold); }
 aside:has(a[href$="/app/home"]) .sticky.top-0 { background: #fff; border-bottom: 1px solid #e4e4e7; }
 aside:has(a[href$="/app/home"]) .sticky.top-0 > div:first-child { padding: 12px; }
 aside:has(a[href$="/app/home"]) .sticky.top-0 > div:last-child { display: none; }
 aside:has(a[href$="/app/home"]) .sticky.top-0 button { min-height: 32px; background: url("../assets/etzin-logo.png") 6px center / auto 24px no-repeat #fff; --fg-muted: #52525b; color: #52525b; }
 aside:has(a[href$="/app/home"]) .sticky.top-0 button:hover { background-color: #f4f4f5; }
 aside:has(a[href$="/app/home"]) .sticky.top-0 button > :not(svg) { opacity: 0; }
-aside nav a:is([href*="/app/quotes"], [href*="/app/messages"], [href*="/app/reviews"], [href*="/app/returns"])::after { margin-left: auto; padding: 0 6px; min-width: 20px; text-align: center; font-size: 12px; line-height: 18px; font-weight: 600; background: var(--etz-gold); color: #071a52; }
+aside nav a:is([href*="/app/quotes"], [href*="/app/messages"], [href*="/app/reviews"], [href*="/app/returns"])::after { margin-left: auto; padding: 0 6px; min-width: 20px; text-align: center; font-size: 12px; line-height: 18px; font-weight: 600; background: var(--etz-gold); color: var(--th-navy-dark,#071a52); }
 aside nav .gap-y-1 > div:has(> div > a:is([href$="/app/home"], [href*="/app/reports"])) { order: -1; }
 aside nav .gap-y-1:has(> div > div > a[href$="/app/home"]) > div:first-child { order: -2; }
 /* Group headings, added by admin-look.tsx. A click folds the group away. */
 .etz-grp { display: flex; width: 100%; align-items: center; justify-content: space-between; padding: 18px 8px 6px; font-size: 13px; line-height: 16px; font-weight: 500; color: var(--fg-muted); background: none; border: 0; cursor: pointer; text-align: left; }
 .etz-grp:hover { color: var(--fg-base); }
-.etz-grp:focus-visible { outline: 2px solid #d3a148; outline-offset: -2px; }
+.etz-grp:focus-visible { outline: 2px solid var(--th-gold,#d3a148); outline-offset: -2px; }
 .etz-grp svg { width: 14px; height: 14px; transition: transform .15s; }
 .etz-grp[aria-expanded="false"] svg { transform: rotate(-90deg); }
 .etz-shut > :not(.etz-grp) { display: none; }
@@ -56,7 +56,7 @@ main thead th { background: var(--bg-subtle); font-weight: 500; }
 .etz-tabs button:hover { color: var(--fg-base); }
 .etz-tabs button[aria-pressed="true"] { color: var(--etz-ink); box-shadow: inset 0 -3px 0 var(--etz-gold); }
 .etz-tabs button:focus-visible { outline: 2px solid var(--etz-ink); outline-offset: -2px; }
-.etz-tabs b, .etz-count { min-width: 24px; padding: 0 7px; text-align: center; font-size: 13px; line-height: 22px; font-weight: 600; background: var(--etz-gold); color: #071a52; font-variant-numeric: tabular-nums; }
+.etz-tabs b, .etz-count { min-width: 24px; padding: 0 7px; text-align: center; font-size: 13px; line-height: 22px; font-weight: 600; background: var(--etz-gold); color: var(--th-navy-dark,#071a52); font-variant-numeric: tabular-nums; }
 .etz-row { display: flex; align-items: center; gap: 12px; padding: 13px 24px; }
 .etz-row + .etz-row { border-top: 1px solid var(--border-base); }
 a.etz-row:hover { background: var(--bg-base-hover); }
@@ -282,7 +282,7 @@ main div:has(> div > .etz-only) > div:has(> .etz-only) { grid-column: 1 / -1; }
 .etz-rich h3 { font-size: 18px; line-height: 1.35; font-weight: 600; margin-top: 1em; }
 .etz-rich ul { list-style: disc; padding-left: 1.4em; }
 .etz-rich ol { list-style: decimal; padding-left: 1.4em; }
-.etz-rich blockquote { border-left: 3px solid #d3a148; padding-left: 14px; color: var(--fg-subtle); }
-.etz-rich a { color: #0b2674; text-decoration: underline; }
+.etz-rich blockquote { border-left: 3px solid var(--th-gold,#d3a148); padding-left: 14px; color: var(--fg-subtle); }
+.etz-rich a { color: var(--th-navy,#0b2674); text-decoration: underline; }
 .etz-rich img { max-width: 100%; height: auto; display: block; }
 .etz-rich:empty::before { content: "Start writing…"; color: var(--fg-muted); }

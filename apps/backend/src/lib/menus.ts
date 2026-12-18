@@ -1,4 +1,5 @@
 import { stateOf } from "./shop-offers";
+import { readTheme, ThemeBody } from "./colours";
 import type { MedusaContainer } from "@medusajs/framework/types";
 import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils";
 import { z } from "@medusajs/framework/zod";
@@ -40,6 +41,7 @@ const MENU = {
   categories: z.object({ items: z.array(item).min(1).max(100) }),
   // Photos uploaded in the admin. Empty means the built-in Etzin logo.
   brand: z.object({ logo: photo, favicon: photo }),
+  theme: ThemeBody,
 };
 export type Item = z.output<typeof item>;
 export const KEYS = Object.keys(MENU);
@@ -77,6 +79,11 @@ export async function readMenu(c: MedusaContainer, key: string, body: unknown): 
     const ids = items.flatMap((i) => i.product_id ?? []), info = await productInfo(c, ids);
     for (const id of ids) { const p = info.get(id); if (!p) throw invalid("A featured product no longer exists. Choose another one."); if (!hasPhoto(p)) throw invalid(`${p.title} has no photo on the website yet. Choose another featured product.`); }
     return { items };
+  }
+  if (key === "theme") {
+    const b = read(MENU.theme, body), { problem } = readTheme(b);
+    if (problem) throw invalid(problem);
+    return b;
   }
   if (key === "contact" || key === "main" || key === "brand" || key === "phone" || key === "footer") return read(MENU[key], body);
   throw invalid("Unknown menu.");

@@ -7,7 +7,7 @@ import { byRank, sellable, store, toCard, typesIn, typeThumb, type Catalogue } f
 export type MenuLink = { label: string; url: string };
 type Saved = MenuLink & { visible: boolean };
 type Item = { handle: string; label: string; bar: boolean; visible: boolean; type_order: string[]; hidden_types: string[]; product_id: string | null };
-type Row = { brand?: { logo: string | null; favicon: string | null }; contact: Omit<Details, "offer" | "delivery">; offer?: { code: string; text: string }; top?: { text: string; offer: string; code: string | null; links: Saved[] }; main?: { links: Saved[] }; phone?: { first: Saved[]; last: Saved[] }; footer?: { columns: { title: string; links: Saved[] }[]; legal: Saved[] }; categories?: { items: Item[] } };
+type Row = { theme?: Partial<Record<"primary" | "primary_dark" | "accent" | "tint" | "text" | "heading" | "button", string | null>>; brand?: { logo: string | null; favicon: string | null }; contact: Omit<Details, "offer" | "delivery">; offer?: { code: string; text: string }; top?: { text: string; offer: string; code: string | null; links: Saved[] }; main?: { links: Saved[] }; phone?: { first: Saved[]; last: Saved[] }; footer?: { columns: { title: string; links: Saved[] }[]; legal: Saved[] }; categories?: { items: Item[] } };
 export type HeaderMenus = { logo: string; text: string; offer: [string, string, string]; top: MenuLink[]; main: MenuLink[]; first: MenuLink[]; last: MenuLink[] };
 export type FooterMenus = { columns: { title: string; links: MenuLink[] }[]; legal: MenuLink[] };
 
@@ -15,6 +15,24 @@ const shown = (l?: Saved[]) => (l ?? []).filter((x) => x.visible).map(({ label, 
 /** Splits "Use code SAVE10 for 10% off" around its code. */
 const around = (offer: string, code: string | null): [string, string, string] => { const i = code ? offer.toUpperCase().indexOf(code) : -1; return i < 0 ? [offer, "", ""] : [offer.slice(0, i), offer.slice(i, i + code!.length), offer.slice(i + code!.length)]; };
 
+const HEX = /^#[0-9A-Fa-f]{6}$/;
+/** The colours chosen under Colours in the admin, as CSS. Empty when the built-in colours are used. */
+export async function getThemeCss() {
+  let t: Row["theme"]; try { t = (await load()).menus.theme; } catch { return ""; }
+  if (!t) return "";
+  const ok = (k: keyof NonNullable<Row["theme"]>) => { const v = t![k]; return v && HEX.test(v) ? v : null; };
+  const v: string[] = [], primary = ok("primary"), dark = ok("primary_dark"), accent = ok("accent"), tint = ok("tint"), text = ok("text"), heading = ok("heading"), button = ok("button");
+  if (primary) v.push(`--primary:${primary}`);
+  if (dark) v.push(`--primary-dark:${dark}`);
+  if (accent) v.push(`--accent:${accent}`, `--accent-hover:color-mix(in srgb,${accent} 80%,#fff)`, `--accent-light:color-mix(in srgb,${accent} 14%,#fff)`);
+  if (tint) v.push(`--tint:${tint}`, `--bg:color-mix(in srgb,${tint} 50%,#fff)`, `--line:color-mix(in srgb,${tint} 88%,#000)`);
+  if (text) v.push(`--text:${text}`, `--muted:color-mix(in srgb,${text} 72%,#fff)`);
+  if (button) v.push(`--button:${button}`, `--button-dark:color-mix(in srgb,${button} 70%,#000)`);
+  let css = v.length ? `html:root{${v.join(";")}}` : "";
+  // Headings on light backgrounds only: words on dark pictures and in the footer stay white.
+  if (heading) css += `main :is(h1,h2,.hzh):not(.hzb.light *){color:${heading}}`;
+  return css;
+}
 /** The browser icon uploaded under Logo and icon, if any. */
 export async function getFavicon() { try { return (await load()).menus.brand?.favicon ?? null; } catch { return null; } }
 const load = () => store<{ menus: Row; delivery: Details["delivery"] }>("/store/menus", 20);

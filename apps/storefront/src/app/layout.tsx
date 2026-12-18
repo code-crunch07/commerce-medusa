@@ -9,7 +9,7 @@ import { ShopProvider } from "@/components/shop";
 import { Tracking } from "@/components/tracking";
 import { getCatalogue } from "@/lib/catalogue";
 import { isHidden } from "@/lib/hidden";
-import { getDetails, getFavicon, getMenus } from "@/lib/menus";
+import { getDetails, getFavicon, getMenus, getThemeCss } from "@/lib/menus";
 import "./site.css";
 import "./next.css";
 
@@ -27,9 +27,11 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Layout({ children }: { children: React.ReactNode }) {
-  const { header, footer, cats } = await getMenus(await getCatalogue()), details = await getDetails();
+  const { header, footer, cats } = await getMenus(await getCatalogue()), details = await getDetails(), theme = await getThemeCss();
   return (
     <html lang="en" className={archivo.variable}>
+      {/* Colours chosen in the admin. Every value was checked to be a plain colour code. */}
+      {theme && <head><style id="theme" dangerouslySetInnerHTML={{ __html: theme }} /></head>}
       <body>
         <a className="skip" href="#main">Skip to content</a>
         <DetailsProvider value={details}><ShopProvider><Header cats={cats} menus={header} /><main id="main" tabIndex={-1}>{children}</main><Footer menus={footer} details={details} /><Chat /><CompareBar /><Tracking /></ShopProvider></DetailsProvider>

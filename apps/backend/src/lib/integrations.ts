@@ -53,6 +53,12 @@ export const DEFS: Def[] = [
     fields: [{ key: "brand", label: "Brand name for products without one", fallback: "Etzin" }] },
   { key: "ga4", name: "Google Analytics", group: "Marketing", about: "Shows visits, product views and sales. Loads only after a visitor accepts.", help: { label: "Open Google Analytics", url: "https://analytics.google.com/" }, steps: [],
     fields: [{ key: "id", label: "Measurement ID", pattern: /^G-[A-Z0-9]{4,20}$/, wrong: "The Measurement ID starts with G-." }] },
+  { key: "ga4", name: "Google Analytics 4", group: "Marketing", about: "Counts visitors and sales, and where they came from. Loads only after a visitor accepts cookies.", help: { label: "Open Google Analytics", url: "https://analytics.google.com/" },
+    steps: ["In Google Analytics, open Admin, then Data streams, and choose your website.", "Copy the Measurement ID. It starts with G-.", "Product views, add to cart, checkout and purchases are sent as shop events."],
+    fields: [{ key: "id", label: "Measurement ID", pattern: /^G-[A-Z0-9]{6,14}$/, wrong: "The Measurement ID starts with G-, for example G-AB12CD34EF." }] },
+  { key: "clarity", name: "Microsoft Clarity", group: "Marketing", about: "Free recordings and heatmaps of how visitors use the website. Typed details are hidden. Loads only after a visitor accepts cookies.", help: { label: "Open Microsoft Clarity", url: "https://clarity.microsoft.com/" },
+    steps: ["In Clarity, open your project, then Settings, then Overview.", "Copy the Project ID, a short code of letters and numbers.", "Order, account and email link pages are never recorded."],
+    fields: [{ key: "id", label: "Project ID", pattern: /^[a-z0-9]{8,14}$/, wrong: "The Project ID is a short code of small letters and numbers, for example ab12cd34ef." }] },
   { key: "meta", name: "Meta Pixel", group: "Marketing", about: "Measures Facebook and Instagram ads. Loads only after a visitor accepts.", help: { label: "Open Meta Events Manager", url: "https://business.facebook.com/events_manager2" }, steps: [],
     fields: [{ key: "id", label: "Pixel ID", pattern: /^\d{10,20}$/, wrong: "The Pixel ID is a long number." }] },
 ];

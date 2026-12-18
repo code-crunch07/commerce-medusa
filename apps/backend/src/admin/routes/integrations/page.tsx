@@ -1,5 +1,5 @@
 import { defineRouteConfig } from "@medusajs/admin-sdk"
-import { ArrowUpRightOnBox, Buildings, ChartBar, CreditCard, DocumentText, Envelope, Facebook, EyeSlash, Gift, Google, Phone, Puzzle, ShoppingBag, ShoppingCart, Sparkles, Star, Tag, TruckFast } from "@medusajs/icons"
+import { ArrowUpRightOnBox, Buildings, ChartBar, CursorArrowRays, CreditCard, DocumentText, Envelope, Facebook, EyeSlash, Gift, Google, Phone, Puzzle, ShoppingBag, ShoppingCart, Sparkles, Star, Tag, TruckFast } from "@medusajs/icons"
 import { Button, Container, Copy, Drawer, Heading, Input, Select, StatusBadge, Switch, Text, toast, usePrompt } from "@medusajs/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useEffect, useState } from "react"
@@ -10,7 +10,7 @@ import { request } from "../../lib/request"
 
 type F = { key: string; label: string; secret: boolean; hint: string; optional: boolean; options: string[] | null; value: string; has: boolean }
 type I = { key: string; name: string; group: string; about: string; help: { label: string; url: string } | null; steps: string[]; test: boolean; enabled: boolean; saved: boolean; broken: boolean; from_env: boolean; address: string | null; fields: F[]; mode: string | null }
-const ICONS: Record<string, typeof Puzzle> = { razorpay: CreditCard, shiprocket: TruckFast, invoice: DocumentText, brevo: Envelope, reminders: ShoppingCart, low_stock: Buildings, review_request: Star, price_drop: Tag, merchant: ShoppingBag, noindex: EyeSlash, points: Gift, google: Google, msg91: Phone, ga4: ChartBar, meta: Facebook, claude: Sparkles }
+const ICONS: Record<string, typeof Puzzle> = { razorpay: CreditCard, shiprocket: TruckFast, invoice: DocumentText, brevo: Envelope, reminders: ShoppingCart, low_stock: Buildings, review_request: Star, price_drop: Tag, merchant: ShoppingBag, noindex: EyeSlash, points: Gift, google: Google, msg91: Phone, ga4: ChartBar, clarity: CursorArrowRays, meta: Facebook, claude: Sparkles }
 const KEY = ["integrations"], GROUPS = ["Payments and orders", "Customers", "Messages", "Login", "Marketing", "AI"]
 /** Emails that are on from the start and wait until Brevo is connected. */
 const MAILS = ["low_stock", "review_request", "price_drop"]

@@ -1,6 +1,6 @@
 /* Shop events for Google Analytics and Meta Pixel. Nothing is sent unless the visitor has accepted and the service is connected. */
 type Item = { id: string; name: string; price: number; qty?: number };
-declare global { interface Window { gtag?: (...a: unknown[]) => void; fbq?: (...a: unknown[]) => void } }
+declare global { interface Window { gtag?: (...a: unknown[]) => void; fbq?: (...a: unknown[]) => void; clarity?: (...a: unknown[]) => void } }
 const META: Record<string, string> = { view_item: "ViewContent", add_to_cart: "AddToCart", begin_checkout: "InitiateCheckout", purchase: "Purchase" };
 export function track(event: "view_item" | "add_to_cart" | "begin_checkout" | "purchase", items: Item[], more: { value?: number; id?: string } = {}) {
   if (typeof window === "undefined" || (!window.gtag && !window.fbq)) return;

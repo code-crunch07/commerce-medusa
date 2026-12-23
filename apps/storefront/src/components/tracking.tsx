@@ -24,7 +24,7 @@ function clarity(id: string) {
 }
 export function Tracking() {
   const f = useFeatures(), path = usePathname(), [ok, setOk] = useState<"yes" | "no" | "ask" | null>(null), on = !!(f?.ga4 || f?.meta || f?.clarity);
-  useEffect(() => { const read = () => { try { const v = localStorage.getItem(KEY); setOk(v === "yes" || v === "no" ? v : "ask"); } catch { setOk("no"); } }; read(); addEventListener("etzin:cookies", read); return () => removeEventListener("etzin:cookies", read); }, []);
+  useEffect(() => { const read = () => { if (window.parent !== window) return setOk("no"); /* the preview in the admin */ try { const v = localStorage.getItem(KEY); setOk(v === "yes" || v === "no" ? v : "ask"); } catch { setOk("no"); } }; read(); addEventListener("etzin:cookies", read); return () => removeEventListener("etzin:cookies", read); }, []);
   useEffect(() => {
     if (window.clarity) window.clarity(PRIVATE.test(path) ? "stop" : "start");
     if (!on || ok !== "yes" || PRIVATE.test(path)) return;

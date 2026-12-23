@@ -42,11 +42,11 @@ export function FilterPanel({ groups, total, active }: { groups: Group[]; total:
   </form></div>;
 }
 export function Results({ products, total, sort, sorts, filters, children }: { products: CardProduct[]; total: number; sort: string; sorts: [string, string][]; filters: number; children?: React.ReactNode }) {
-  const { set, pending } = useFilters(), [list, setList] = useState(false), grid = useRef<HTMLDivElement>(null);
-  useEffect(() => { try { setList(localStorage.getItem("etzin_view") === "list"); } catch { /* private mode */ } }, []);
-  const view = (l: boolean) => { setList(l); try { localStorage.setItem("etzin_view", l ? "list" : "grid"); } catch { /* private mode */ } };
-  const left = total - products.length, design = useDesign(), more = useRef<HTMLDivElement>(null), first = useRef(true);
-  useEffect(() => { if (first.current && design.view === "grid") { first.current = false; return; } first.current = false; setList(design.view === "list"); }, [design.view]);
+  const { set, pending } = useFilters(), [picked, setPicked] = useState<string | null>(null), design = useDesign(), list = (picked ?? design.view) === "list", grid = useRef<HTMLDivElement>(null);
+  useEffect(() => { try { setPicked(localStorage.getItem("etzin_view")); } catch { /* private mode */ } }, []);
+  const view = (l: boolean) => { setPicked(l ? "list" : "grid"); try { localStorage.setItem("etzin_view", l ? "list" : "grid"); } catch { /* private mode */ } };
+  const left = total - products.length, more = useRef<HTMLDivElement>(null), was = useRef(design.view);
+  useEffect(() => { if (was.current !== design.view) { was.current = design.view; setPicked(null); } }, [design.view]); // trying another design beats an earlier choice
   useEffect(() => { if (design.more !== "scroll" || pending || left <= 0) return; const o = new IntersectionObserver(([e]) => { if (e.isIntersecting) set({ show: String(products.length + 24) }); }, { rootMargin: "500px" }); o.observe(more.current!); return () => o.disconnect(); }, [design.more, pending, left, products.length]); // eslint-disable-line react-hooks/exhaustive-deps
   return <>
     <div className="tl"><span role="status"><b>{total}</b> product{total === 1 ? "" : "s"}</span><button type="button" className="btn o fb" id="fo"><Icon n="tune" />Filters{filters > 0 && <b>{filters}</b>}</button>

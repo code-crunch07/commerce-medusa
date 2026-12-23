@@ -76,6 +76,8 @@ Shows your products with a **Try designs** panel, where clients change colours, 
 3. Run `docker compose up -d --build`.
 4. In CloudPanel add a reverse proxy for the demo address to `http://127.0.0.1:3062`, with a Let's Encrypt certificate.
 
+**Giving a client the design they chose:** they press **Copy this design** on the demo and send you the link. In the admin of their shop open **Design**, paste the link, check the preview and press **Save design**. The website changes in about a minute. If a saved design is on this shop, the demo starts from it too.
+
 The demo shares the shop server with the real shop: messages, sign-ups and accounts made there arrive in your real admin.
 
 ## Automatic updates (CI/CD)

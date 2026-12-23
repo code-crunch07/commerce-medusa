@@ -1,9 +1,9 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-import { DEFAULTS, encode, PARAM, type Design, type Key } from "@/lib/design";
-import { readable, setDesign, useDesign } from "@/lib/use-design";
+import { useContext, useEffect, useRef, useState } from "react";
+import { encode, PARAM, type Design, type Key } from "@/lib/design";
+import { Base, readable, setDesign, useDesign } from "@/lib/use-design";
 import { useShop } from "./shop";
 import { Icon } from "./ui";
 
@@ -43,10 +43,10 @@ const TABS: [string, Pick[]][] = [["Look", LOOK], ["Menu", MENU], ["Product list
 
 /** Lets a client try designs on the demo website. The page stays in view and changes as they choose. */
 export function DesignPanel({ sample }: { sample: string }) {
-  const d = useDesign(), { toast } = useShop(), path = usePathname(), [open, setOpen] = useState(false), [tab, setTab] = useState(0), btn = useRef<HTMLButtonElement>(null), box = useRef<HTMLDivElement>(null);
+  const d = useDesign(), base = useContext(Base), { toast } = useShop(), path = usePathname(), [open, setOpen] = useState(false), [tab, setTab] = useState(0), btn = useRef<HTMLButtonElement>(null), box = useRef<HTMLDivElement>(null);
   const close = () => { setOpen(false); requestAnimationFrame(() => btn.current?.focus()); };
   useEffect(() => { if (open) box.current?.querySelector<HTMLElement>("[aria-selected=true]")?.focus(); }, [open]);
-  const set = (c: Partial<Design>) => setDesign({ ...d, ...c }), changed = encode(d) !== "";
+  const set = (c: Partial<Design>) => setDesign({ ...d, ...c }, base), changed = encode(d) !== encode(base);
   const copy = async () => {
     const link = `${location.origin}${path}?${PARAM}=${encode(d)}`;
     try { await navigator.clipboard.writeText(link); toast("Design link copied"); } catch { prompt("Copy this link", link); }
@@ -65,6 +65,6 @@ export function DesignPanel({ sample }: { sample: string }) {
       </div></fieldset>}
       {TABS[tab][1].map(({ k, t, o }) => <fieldset key={k}><legend>{t}</legend><div className="dpg">{o.map(([v, l]) => <label key={v}><input type="radio" name={`d-${k}`} checked={d[k] === v} onChange={() => set({ [k]: v })} /><span className={k === "font" ? `f-${v}` : undefined}>{l}</span></label>)}</div></fieldset>)}
     </div>
-    <div className="dpf"><button className="btn o" disabled={!changed} onClick={() => setDesign(DEFAULTS)}>Reset</button><button className="btn p" disabled={!changed} onClick={copy}>Copy this design</button></div>
+    <div className="dpf"><button className="btn o" disabled={!changed} onClick={() => setDesign(null, base)}>Reset</button><button className="btn p" disabled={!changed} onClick={copy}>Copy this design</button></div>
   </div>;
 }

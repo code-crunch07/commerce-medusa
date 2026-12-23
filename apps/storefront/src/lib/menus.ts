@@ -1,5 +1,6 @@
 import "server-only";
 import type { NavCategory } from "@/components/header";
+import { cleanDesign, DEFAULTS } from "./design";
 import type { Details } from "./details";
 import { byRank, sellable, store, toCard, typesIn, typeThumb, type Catalogue } from "./catalogue";
 
@@ -7,7 +8,7 @@ import { byRank, sellable, store, toCard, typesIn, typeThumb, type Catalogue } f
 export type MenuLink = { label: string; url: string };
 type Saved = MenuLink & { visible: boolean };
 type Item = { handle: string; label: string; bar: boolean; visible: boolean; type_order: string[]; hidden_types: string[]; product_id: string | null };
-type Row = { theme?: Partial<Record<"primary" | "primary_dark" | "accent" | "tint" | "text" | "heading" | "button", string | null>>; brand?: { logo: string | null; favicon: string | null }; contact: Omit<Details, "offer" | "delivery">; offer?: { code: string; text: string }; top?: { text: string; offer: string; code: string | null; links: Saved[] }; main?: { links: Saved[] }; phone?: { first: Saved[]; last: Saved[] }; footer?: { columns: { title: string; links: Saved[] }[]; legal: Saved[] }; categories?: { items: Item[] } };
+type Row = { design?: unknown; theme?: Partial<Record<"primary" | "primary_dark" | "accent" | "tint" | "text" | "heading" | "button", string | null>>; brand?: { logo: string | null; favicon: string | null }; contact: Omit<Details, "offer" | "delivery">; offer?: { code: string; text: string }; top?: { text: string; offer: string; code: string | null; links: Saved[] }; main?: { links: Saved[] }; phone?: { first: Saved[]; last: Saved[] }; footer?: { columns: { title: string; links: Saved[] }[]; legal: Saved[] }; categories?: { items: Item[] } };
 export type HeaderMenus = { logo: string; text: string; offer: [string, string, string]; top: MenuLink[]; main: MenuLink[]; first: MenuLink[]; last: MenuLink[] };
 export type FooterMenus = { columns: { title: string; links: MenuLink[] }[]; legal: MenuLink[] };
 
@@ -33,6 +34,8 @@ export async function getThemeCss() {
   if (heading) css += `main :is(h1,h2,.hzh):not(.hzb.light *){color:${heading}}`;
   return css;
 }
+/** The design chosen under Design in the admin. */
+export async function getDesign() { try { return cleanDesign((await load()).menus.design); } catch { return DEFAULTS; } }
 /** The browser icon uploaded under Logo and icon, if any. */
 export async function getFavicon() { try { return (await load()).menus.brand?.favicon ?? null; } catch { return null; } }
 const load = () => store<{ menus: Row; delivery: Details["delivery"] }>("/store/menus", 20);

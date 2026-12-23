@@ -3,6 +3,8 @@ import { Swatch } from "@medusajs/icons"
 import { Button, Container, Heading, Text, toast, usePrompt } from "@medusajs/ui"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useEffect, useState } from "react"
+import { Link } from "react-router-dom"
+import { cleanDesign, SETS } from "../../../lib/design-options"
 import { adminColours, loadBrand } from "../../lib/brand"
 import { request } from "../../lib/request"
 
@@ -83,6 +85,7 @@ const ColoursPage = () => {
   const full = Object.fromEntries(Object.keys(DEFAULTS).map((k) => [k, t[k as Key] ?? DEFAULTS[k as Key]])) as Record<Key, string>
   const set = (k: Key, v: string | null) => setT({ ...t, [k]: v && v.toUpperCase() === DEFAULTS[k] ? null : v })
   const changed = JSON.stringify(t) !== JSON.stringify({ ...EMPTY, ...saved })
+  const design = cleanDesign(data?.menus.design), other = design.set !== "shop" ? SETS.find((x) => x.value === design.set)?.name : null
   const warn = [
     contrast(full.button, "#FFFFFF") < 4.5 && "White text on buttons is hard to read.",
     contrast(full.primary, "#FFFFFF") < 4.5 && "White text on the main colour is hard to read.",
@@ -117,6 +120,7 @@ const ColoursPage = () => {
             <span className="flex">{[c.primary, c.accent, c.tint].map((x) => <i key={x} className="block h-4 w-4" style={{ background: x }} />)}</span>{p.name}
           </button>) })}
       </Container>
+      {other && <Container className="px-6 py-3" role="status"><Text size="small">Your website is using “{other}”, chosen under <Link to="/design" className="underline">Design</Link>. To use the website colours on this page, pick “From the Colours page” there.</Text></Container>}
       {warn.length > 0 && <Container className="px-6 py-3" style={{ borderLeft: "3px solid var(--fg-error)" }} role="alert"><Text size="small" weight="plus">Fix these to save:</Text>{warn.map((w) => <Text key={w} size="small" className="text-ui-fg-subtle">{w}</Text>)}</Container>}
       <div className="grid gap-3 xl:grid-cols-[1fr_420px]">
         <div className="flex flex-col gap-3">

@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { Fragment, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Card } from "@/components/card";
 import { CopyCode, Finder, Popular, Ranges, RecentlyViewed, Slider } from "@/components/home-parts";
+import { HomeSections } from "@/components/home-sections";
 import { Icon, Photo } from "@/components/ui";
 import { byRank, getCatalogue, sellable, toCard, typesIn } from "@/lib/catalogue";
 import { fromPrice, GUIDES, qs, SETUPS } from "@/lib/format";
@@ -67,6 +68,6 @@ export default async function Home() {
 
   return <>
     {slides.length ? <Slider key={slides.map((s) => s.id).join()} slides={slides} /> : <h1 className="vh">HDMI, USB-C and AV accessories</h1>}
-    {sections.map((s) => <Fragment key={s.id}>{draw(s)}</Fragment>)}
+    <HomeSections items={sections.map((s) => ({ key: s.key, node: draw(s) }))} />
   </>;
 }

@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useContext, useEffect, useRef, useState } from "react";
-import { encode, PARAM, type Design, type Key } from "@/lib/design";
+import { arrange, encode, homeCode, PARAM, type Design, type Key } from "@/lib/design";
 import { Base, readable, setDesign, useDesign } from "@/lib/use-design";
 import { useShop } from "./shop";
 import { Icon } from "./ui";
@@ -39,10 +39,25 @@ const PRODUCT: Pick[] = [
   { k: "key", t: "Key features by the price", o: [["on", "Shown"], ["off", "Hidden"]] },
   { k: "rel", t: "Related products", o: [["grid", "Grid"], ["row", "Sliding row"]] },
 ];
-const TABS: [string, Pick[]][] = [["Look", LOOK], ["Menu", MENU], ["Product list", LIST], ["Product page", PRODUCT]];
+const TABS: [string, Pick[]][] = [["Look", LOOK], ["Menu", MENU], ["Homepage", []], ["Product list", LIST], ["Product page", PRODUCT]];
+
+type Section = { key: string; name: string; visible: boolean };
+/** Show, hide and reorder the homepage sections. */
+function Sections({ list, onChange }: { list: Section[]; onChange: (l: Section[]) => void }) {
+  const [said, setSaid] = useState("");
+  const move = (i: number, by: number) => {
+    const l = [...list], [x] = l.splice(i, 1); l.splice(i + by, 0, x); onChange(l); setSaid(`${x.name} is now ${i + by + 1} of ${l.length}`);
+    // Keep the keyboard on the section that moved, on the other arrow when it has reached the end.
+    requestAnimationFrame(() => { const b = [...document.querySelectorAll<HTMLButtonElement>(`#dps-${x.key} button`)]; (by < 0 ? (b[0].disabled ? b[1] : b[0]) : (b[1].disabled ? b[0] : b[1])).focus(); });
+  };
+  return <fieldset><legend>Sections below the slider</legend><ul className="dpl">{list.map((s, i) => <li key={s.key} id={`dps-${s.key}`}>
+    <label><input type="checkbox" checked={s.visible} onChange={() => onChange(list.map((x) => (x.key === s.key ? { ...x, visible: !x.visible } : x)))} /><span>{s.name}</span></label>
+    <button className="u" aria-label={`Move ${s.name} up`} disabled={!i} onClick={() => move(i, -1)}><Icon n="down" /></button><button aria-label={`Move ${s.name} down`} disabled={i === list.length - 1} onClick={() => move(i, 1)}><Icon n="down" /></button>
+  </li>)}</ul><span className="vh" role="status">{said}</span></fieldset>;
+}
 
 /** Lets a client try designs on the demo website. The page stays in view and changes as they choose. */
-export function DesignPanel({ sample }: { sample: string }) {
+export function DesignPanel({ sample, sections }: { sample: string; sections: Section[] }) {
   const d = useDesign(), base = useContext(Base), { toast } = useShop(), path = usePathname(), [open, setOpen] = useState(false), [tab, setTab] = useState(0), btn = useRef<HTMLButtonElement>(null), box = useRef<HTMLDivElement>(null);
   const close = () => { setOpen(false); requestAnimationFrame(() => btn.current?.focus()); };
   useEffect(() => { if (open) box.current?.querySelector<HTMLElement>("[aria-selected=true]")?.focus(); }, [open]);
@@ -51,7 +66,7 @@ export function DesignPanel({ sample }: { sample: string }) {
     const link = `${location.origin}${path}?${PARAM}=${encode(d)}`;
     try { await navigator.clipboard.writeText(link); toast("Design link copied"); } catch { prompt("Copy this link", link); }
   };
-  const lost = tab === 2 && !/^\/(products|categories\/.+|search|deals|new)$/.test(path) ? ["/products", "Open the product list to see these"] : tab === 3 && !/^\/products\/.+/.test(path) ? [sample, "Open a product to see these"] : null;
+  const lost = tab === 2 && path !== "/" ? ["/", "Open the homepage to see these"] : tab === 3 && !/^\/(products|categories\/.+|search|deals|new)$/.test(path) ? ["/products", "Open the product list to see these"] : tab === 4 && !/^\/products\/.+/.test(path) ? [sample, "Open a product to see these"] : null;
   const move = (e: React.KeyboardEvent) => { const s = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (!s) return; e.preventDefault(); const n = (tab + s + TABS.length) % TABS.length; setTab(n); document.getElementById(`dpt${n}`)?.focus(); };
   if (!open) return <button className="dpo" ref={btn} aria-label="Try designs" onClick={() => setOpen(true)}><Icon n="tune" /><span>Try designs</span></button>;
   return <div className="dp" ref={box} role="dialog" aria-label="Try designs" onKeyDown={(e) => { if (e.key === "Escape") close(); }}>
@@ -63,6 +78,7 @@ export function DesignPanel({ sample }: { sample: string }) {
         {SETS.map(([v, t, c]) => <label key={v}><input type="radio" name="d-set" checked={d.set === v} onChange={() => set({ set: v })} /><span><i>{c.length ? c.map((x) => <u key={x} style={{ background: x }} />) : <><u className="s1" /><u className="s2" /><u className="s3" /></>}</i>{t}</span></label>)}
         <label className="dpc"><input type="color" aria-label="Your brand colour" value={d.brand.toLowerCase()} onChange={(e) => set({ set: "brand", brand: readable(e.target.value) })} /><span data-on={d.set === "brand" || undefined}>Your brand colour</span></label>
       </div></fieldset>}
+      {tab === 2 && <Sections list={arrange(sections, d.home)} onChange={(l) => { const c = homeCode(l); set({ home: c === homeCode(sections) ? "" : c }); }} />}
       {TABS[tab][1].map(({ k, t, o }) => <fieldset key={k}><legend>{t}</legend><div className="dpg">{o.map(([v, l]) => <label key={v}><input type="radio" name={`d-${k}`} checked={d[k] === v} onChange={() => set({ [k]: v })} /><span className={k === "font" ? `f-${v}` : undefined}>{l}</span></label>)}</div></fieldset>)}
     </div>
     <div className="dpf"><button className="btn o" disabled={!changed} onClick={() => setDesign(null, base)}>Reset</button><button className="btn p" disabled={!changed} onClick={copy}>Copy this design</button></div>

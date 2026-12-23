@@ -10,6 +10,13 @@ export const homepage = (c: MedusaContainer) => c.resolve<HomepageService>(HOMEP
 /** These can be added and deleted. The others are part of the website and can only be hidden. */
 export const ADDABLE = ["products", "banners"];
 
+/** Gives each section a name that is the same in every copy of the shop: its type, numbered by age when there are several. Designs use it. */
+export function withKeys<T extends { id: string; type: string; created_at: Date | string }>(list: T[]) {
+  const n: Record<string, number> = {}, key = new Map<string, string>();
+  for (const s of [...list].sort((a, b) => +new Date(a.created_at) - +new Date(b.created_at) || a.id.localeCompare(b.id))) { n[s.type] = (n[s.type] ?? 0) + 1; key.set(s.id, s.type + (n[s.type] > 1 ? n[s.type] : "")); }
+  return list.map((s) => ({ ...s, key: key.get(s.id)! }));
+}
+
 const title = line("a heading", 80), text = words("the text", 200), ids = z.array(z.string().max(100)).max(10, "Choose up to 10 products.").default([]).transform((l) => [...new Set(l)]);
 const plain = z.object({ title, settings: z.object({}).default({}) }), withText = plain.extend({ text });
 const banner = z.object({

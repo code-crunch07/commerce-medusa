@@ -1,11 +1,11 @@
 import type { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/framework/http";
 import { invalid, productInfo } from "../../../lib/fields";
-import { ADDABLE, homepage, MAX_SECTIONS, readSection, usedProducts } from "../../../lib/homepage";
+import { ADDABLE, homepage, MAX_SECTIONS, readSection, usedProducts, withKeys } from "../../../lib/homepage";
 
 export async function GET(req: AuthenticatedMedusaRequest, res: MedusaResponse) {
   const list = await homepage(req.scope).listHomeSections({}, { take: 100, order: { position: "ASC", created_at: "ASC" } }), info = await productInfo(req.scope, [...new Set(list.flatMap(usedProducts))]);
   res.json({
-    sections: list.map((s) => ({ ...s, can_delete: ADDABLE.includes(s.type) })),
+    sections: withKeys(list).map((s) => ({ ...s, can_delete: ADDABLE.includes(s.type) })),
     products: [...info.values()].map(({ id, title, thumbnail }) => ({ id, title, thumbnail })),
   });
 }

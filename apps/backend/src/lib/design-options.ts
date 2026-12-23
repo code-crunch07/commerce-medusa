@@ -11,7 +11,7 @@ export const SETS: { value: string; name: string; colours: string[] }[] = [
   { value: "black", name: "Black and white", colours: ["#17171A", "#D6D6DA", "#F2F2F3"] },
   { value: "brand", name: "One brand colour", colours: [] },
 ];
-export const TABS: { name: string; show: "home" | "list" | "product"; choices: Choice[] }[] = [
+export const TABS: { name: string; show: "home" | "list" | "product"; sections?: boolean; choices: Choice[] }[] = [
   { name: "Look", show: "home", choices: [
     { key: "font", title: "Heading font", options: [["clean", "Clean"], ["elegant", "Elegant"], ["friendly", "Friendly"], ["bold", "Bold"]] },
     { key: "edge", title: "Corners", options: [["square", "Square"], ["round", "Rounded"]] },
@@ -24,6 +24,7 @@ export const TABS: { name: string; show: "home" | "list" | "product"; choices: C
     { key: "mega", title: "Large drop-down menus", options: [["on", "On"], ["off", "Off"]] },
     { key: "search", title: "Search box on computers", options: [["bar", "Beside the logo"], ["full", "Full width"]] },
   ] },
+  { name: "Homepage", show: "home", sections: true, choices: [] },
   { name: "Product list", show: "list", choices: [
     { key: "view", title: "Show products as", options: [["grid", "Grid"], ["list", "List"]] },
     { key: "row", title: "Products per row on computers", options: [["auto", "Automatic"], ["3", "3"], ["4", "4"], ["5", "5"]] },
@@ -51,14 +52,26 @@ export const cleanDesign = (o: unknown): Design => {
   if (typeof from.brand === "string" && HEX.test(from.brand)) d.brand = from.brand.toUpperCase();
   return d;
 };
+/** A homepage order is written as section keys from top to bottom, with a 0 before the hidden ones: "trust.0categories.popular". */
+export const HOME = /^0?[a-z]+\d*(\.0?[a-z]+\d*){0,39}$/;
+/** Puts sections in that order. Ones it does not mention keep their place at the end and stay as they are. */
+export function arrange<T extends { key: string; visible: boolean }>(list: T[], home: string): T[] {
+  const out: T[] = [];
+  for (const t of home ? home.split(".") : []) { const off = t[0] === "0", x = list.find((s) => s.key === (off ? t.slice(1) : t)); if (x && !out.some((o) => o.key === x.key)) out.push({ ...x, visible: !off }); }
+  return [...out, ...list.filter((x) => !out.some((o) => o.key === x.key))];
+}
+export const homeCode = (list: { key: string; visible: boolean }[]) => list.map((x) => (x.visible ? "" : "0") + x.key).join(".");
 /** Reads a link made with "Copy this design" on the demo website. Null when it holds no design. */
-export function readLink(text: string): Design | null {
+export function readLink(text: string): { design: Design; home: string } | null {
   let code: string | null;
   try { code = new URL(text.trim()).searchParams.get("design"); } catch { return null; }
   if (code === null) return null;
+  let home = "";
   const o: Design = {}, parts = code.split("-").filter(Boolean).map((x) => x.split("."));
-  for (const [k, v, hex] of parts) { if (!ALLOWED[k]?.includes(v)) continue; o[k] = v; if (k === "set" && hex) o.brand = `#${hex}`; }
-  return parts.length && !Object.keys(o).length ? null : cleanDesign(o);
+  for (const [k, v, hex, ...more] of parts) {
+    if (k === "home") { const h = [v, hex, ...more].filter((x) => x !== undefined).join("."); if (HOME.test(h)) home = h; continue; }
+    if (!ALLOWED[k]?.includes(v)) continue; o[k] = v; if (k === "set" && hex) o.brand = `#${hex}`; }
+  return parts.length && !home && !Object.keys(o).length ? null : { design: cleanDesign(o), home };
 }
 const lum = (h: string) => { const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
 const clear = (h: string) => 1.05 / (lum(h) + 0.05) >= 4.5;

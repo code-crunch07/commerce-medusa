@@ -1,6 +1,6 @@
 export type Banner = { kind: "link" | "code"; title: string; text: string; tone: "grey" | "cream"; button: string; link: string | null; product_id: string | null; image_url: string | null; code: string | null }
 export type Settings = { items?: { title: string; text: string }[]; product_ids?: string[]; source?: string; category?: string | null; background?: string; button?: string; link?: string | null; banners?: Banner[] }
-export type Section = { id: string; type: string; title: string; text: string; visible: boolean; can_delete: boolean; settings: Settings }
+export type Section = { id: string; key: string; type: string; title: string; text: string; visible: boolean; can_delete: boolean; settings: Settings }
 
 /** What each section is called in the admin, and what it does by itself. */
 export const TYPE: Record<string, { label: string; about: string; text?: boolean }> = {
@@ -20,5 +20,5 @@ export const TYPE: Record<string, { label: string; about: string; text?: boolean
 }
 export const SOURCES: Record<string, string> = { picked: "Products I choose", best: "Best sellers", new: "New products", savings: "Biggest savings", category: "A category" }
 export const NEW_BANNER: Banner = { kind: "link", title: "", text: "", tone: "grey", button: "Shop now", link: null, product_id: null, image_url: null, code: null }
-export const newSection = (type: string): Section => ({ id: "", type, title: "", text: "", visible: true, can_delete: true, settings: type === "banners" ? { banners: [{ ...NEW_BANNER }] } : { source: "picked", category: null, product_ids: [], background: "white", button: "", link: null } })
+export const newSection = (type: string): Section => ({ id: "", key: "", type, title: "", text: "", visible: true, can_delete: true, settings: type === "banners" ? { banners: [{ ...NEW_BANNER }] } : { source: "picked", category: null, product_ids: [], background: "white", button: "", link: null } })
 export const nameOf = (s: Section) => s.title || s.settings.banners?.map((b) => b.title).join(", ") || s.settings.items?.map((i) => i.title).join(", ") || ""

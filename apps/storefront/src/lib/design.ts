@@ -23,19 +23,30 @@ export const OPTIONS = {
   rel: ["grid", "row"],
 } as const;
 export type Key = keyof typeof OPTIONS;
-export type Design = { [K in Key]: (typeof OPTIONS)[K][number] } & { brand: string };
-export const DEFAULTS = { ...Object.fromEntries(Object.entries(OPTIONS).map(([k, v]) => [k, v[0]])), brand: "#0B2674" } as Design;
+export type Design = { [K in Key]: (typeof OPTIONS)[K][number] } & { brand: string; home: string };
+export const DEFAULTS = { ...Object.fromEntries(Object.entries(OPTIONS).map(([k, v]) => [k, v[0]])), brand: "#0B2674", home: "" } as Design;
 export const STORE = "etzin_design", EVENT = "etzin-design", PARAM = "design";
 export const isDemo = () => process.env.DEMO_MODE === "true";
 
+/** A homepage order is written as section keys from top to bottom, with a 0 before the hidden ones: "trust.0categories.popular". */
+export const HOME = /^0?[a-z]+\d*(\.0?[a-z]+\d*){0,39}$/;
+/** Puts sections in that order. Ones it does not mention keep their place at the end and stay as they are. */
+export function arrange<T extends { key: string; visible: boolean }>(list: T[], home: string): T[] {
+  const out: T[] = [];
+  for (const t of home ? home.split(".") : []) { const off = t[0] === "0", x = list.find((s) => s.key === (off ? t.slice(1) : t)); if (x && !out.some((o) => o.key === x.key)) out.push({ ...x, visible: !off }); }
+  return [...out, ...list.filter((x) => !out.some((o) => o.key === x.key))];
+}
+export const homeCode = (list: { key: string; visible: boolean }[]) => list.map((x) => (x.visible ? "" : "0") + x.key).join(".");
+
 /** Only what differs from the start: "font.elegant-row.4". */
-export const encode = (d: Design) => (Object.keys(OPTIONS) as Key[]).filter((k) => d[k] !== DEFAULTS[k]).map((k) => `${k}.${k === "set" && d.set === "brand" ? `brand.${d.brand.slice(1)}` : d[k]}`).join("-");
+export const encode = (d: Design) => [...(Object.keys(OPTIONS) as Key[]).filter((k) => d[k] !== DEFAULTS[k]).map((k) => `${k}.${k === "set" && d.set === "brand" ? `brand.${d.brand.slice(1)}` : d[k]}`), ...(d.home ? [`home.${d.home}`] : [])].join("-");
 
 /** Keeps the choices we know and fills in the rest from the normal design. */
 export function cleanDesign(o: unknown): Design {
   const from = (o && typeof o === "object" ? o : {}) as Record<string, unknown>, d: Record<string, string> = { ...DEFAULTS };
   for (const k of Object.keys(OPTIONS) as Key[]) if ((OPTIONS[k] as readonly unknown[]).includes(from[k])) d[k] = from[k] as string;
   if (typeof from.brand === "string" && /^#[0-9A-Fa-f]{6}$/.test(from.brand)) d.brand = from.brand;
+  if (typeof from.home === "string" && HOME.test(from.home)) d.home = from.home;
   return d as Design;
 }
 /** The marks for <html> that design.css reads. Normal choices need none. */
@@ -43,9 +54,9 @@ export const marks = (d: Design) => Object.fromEntries((Object.keys(OPTIONS) as 
 
 /** For the demo website only. Runs before the page is drawn, so a chosen design never flashes. Everything from the address or storage is checked against OPTIONS. */
 export const boot = (base: Design) => `(function(){var O=${JSON.stringify(OPTIONS)},D=${JSON.stringify(DEFAULTS)},B=${JSON.stringify(base)},R=document.documentElement;
-function clean(o){var d=Object.assign({},D);for(var k in O)if(o&&O[k].indexOf(o[k])>=0)d[k]=o[k];if(o&&/^#[0-9A-Fa-f]{6}$/.test(o.brand))d.brand=o.brand;return d}
+function clean(o){var d=Object.assign({},D);for(var k in O)if(o&&O[k].indexOf(o[k])>=0)d[k]=o[k];if(o&&/^#[0-9A-Fa-f]{6}$/.test(o.brand))d.brand=o.brand;if(o&&typeof o.home==="string"&&${HOME}.test(o.home))d.home=o.home;return d}
 function apply(o){var d=clean(o);for(var k in O)d[k]===D[k]?R.removeAttribute("data-d-"+k):R.setAttribute("data-d-"+k,d[k]);R.style.setProperty("--brand",d.brand);window.__design=d;return d}
 var o=null;
 try{o=JSON.parse(localStorage.getItem("${STORE}"))}catch(e){}
-try{var u=new URL(location.href),q=u.searchParams.get("${PARAM}");if(q!==null){o={};q.split("-").forEach(function(x){var p=x.split(".");o[p[0]]=p[1];if(p[0]==="set"&&p[2])o.brand="#"+p[2]});u.searchParams.delete("${PARAM}");history.replaceState(history.state,"",u.pathname+u.search+u.hash);localStorage.setItem("${STORE}",JSON.stringify(clean(o)))}}catch(e){}
+try{var u=new URL(location.href),q=u.searchParams.get("${PARAM}");if(q!==null){o={};q.split("-").forEach(function(x){var p=x.split(".");o[p[0]]=p[0]==="home"?p.slice(1).join("."):p[1];if(p[0]==="set"&&p[2])o.brand="#"+p[2]});u.searchParams.delete("${PARAM}");history.replaceState(history.state,"",u.pathname+u.search+u.hash);localStorage.setItem("${STORE}",JSON.stringify(clean(o)))}}catch(e){}
 apply(o||B)})()`;

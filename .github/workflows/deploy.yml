@@ -28,16 +28,23 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Update the server
+        id: server
         uses: appleboy/ssh-action@v1.2.0
         with:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USER }}
           key: ${{ secrets.VPS_SSH_KEY }}
-          command_timeout: 30m
+          command_timeout: 40m
+          capture_stdout: true
+          # Never fails here: the next step reads the result, so the reason shows on the run's page.
           script: |
-            set -e
-            cd "${{ secrets.VPS_PATH }}"
-            git fetch --quiet origin main && git reset --hard origin/main
-            sh scripts/backup-db.sh
-            docker compose up -d --build --remove-orphans
-            docker image prune -f --filter label=com.docker.compose.project=etzin
+            cd "${{ secrets.VPS_PATH }}" || { echo "Deploy stopped at: opening the folder in VPS_PATH"; exit 0; }
+            out=$(git fetch origin main 2>&1 && git reset --hard origin/main 2>&1) || { echo "$out"; echo "Deploy stopped at: getting the new code"; exit 0; }
+            bash scripts/deploy.sh 2>&1 || true
+      - name: Check the result
+        env: { OUT: "${{ steps.server.outputs.stdout }}" }
+        run: |
+          if grep -q "Deploy finished" <<< "$OUT"; then echo "The server is up to date."; exit 0; fi
+          why=$(grep -v '^$' <<< "$OUT" | tail -n 12 | cut -c1-300 | sed ':a;N;$!ba;s/\n/%0A/g')
+          echo "::error title=The server was not updated::${why:-No answer from the server. Check VPS_HOST, VPS_USER and VPS_SSH_KEY.}"
+          exit 1

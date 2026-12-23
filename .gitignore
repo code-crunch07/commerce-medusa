@@ -68,3 +68,7 @@ backups
 *.sql
 *.dump
 .DS_Store
+
+# Hand finding for the ring try-on: copied from node_modules by apps/storefront/next.config.ts (the .task file is ours to keep)
+apps/storefront/public/hand/1/*
+!apps/storefront/public/hand/1/hand_landmarker.task

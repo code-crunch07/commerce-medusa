@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Archivo, Cormorant_Garamond, Nunito, Syne } from "next/font/google";
+import { Archivo, Cormorant_Garamond, DM_Sans, Lora, Nunito, Plus_Jakarta_Sans, Poppins, Syne } from "next/font/google";
 import { Chat } from "@/components/chat";
 import { DetailsProvider } from "@/components/details";
 import { Footer } from "@/components/footer";
@@ -25,6 +25,11 @@ const archivo = Archivo({ subsets: ["latin"], weight: ["400", "500", "600", "700
 const elegant = Cormorant_Garamond({ subsets: ["latin"], weight: "600", variable: "--f-elegant", display: "swap", preload: false });
 const friendly = Nunito({ subsets: ["latin"], weight: ["600", "700"], variable: "--f-friendly", display: "swap", preload: false });
 const bold = Syne({ subsets: ["latin"], weight: ["600", "700"], variable: "--f-bold", display: "swap", preload: false });
+// Text fonts, fetched the same way.
+const poppins = Poppins({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--f-poppins", display: "swap", preload: false });
+const dm = DM_Sans({ subsets: ["latin"], variable: "--f-dm", display: "swap", preload: false });
+const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--f-jakarta", display: "swap", preload: false });
+const lora = Lora({ subsets: ["latin"], variable: "--f-lora", display: "swap", preload: false });
 const base: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL!),
 };
@@ -39,7 +44,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
   const catalogue = await getCatalogue(), demo = isDemo(), shops = demoShops();
   const { header, footer, cats } = await getMenus(catalogue), details = await getDetails(), theme = await getThemeCss(), design = await getDesign(), sections = demo ? (await getSections()).map((s) => ({ key: s.key, name: sectionName(s), visible: true })) : [];
   return (
-    <html lang="en" className={[archivo, elegant, friendly, bold].map((f) => f.variable).join(" ")} {...marks(design)} data-shop={details.type === "electronics" ? undefined : details.type} style={design.set === "brand" ? { "--brand": design.brand } as React.CSSProperties : undefined} suppressHydrationWarning={demo}>
+    <html lang="en" className={[archivo, elegant, friendly, bold, poppins, dm, jakarta, lora].map((f) => f.variable).join(" ")} {...marks(design)} data-shop={details.type === "electronics" ? undefined : details.type} style={design.set === "brand" ? { "--brand": design.brand } as React.CSSProperties : undefined} suppressHydrationWarning={demo}>
       {/* Colours chosen in the admin. Every value was checked to be a plain colour code. */}
       {(theme || demo) && <head>{theme && <style id="theme" dangerouslySetInnerHTML={{ __html: theme }} />}{demo && <script dangerouslySetInnerHTML={{ __html: boot(design) }} />}</head>}
       <body>

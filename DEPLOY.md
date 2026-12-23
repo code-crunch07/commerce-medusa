@@ -78,9 +78,9 @@ Shows your products with a **Try designs** panel, where clients change colours, 
 
 **Giving a client the design they chose:** they press **Copy this design** on the demo and send you the link. In the admin of their shop open **Design**, paste the link, check the preview and press **Save design**. The website changes in about a minute. The link also carries which homepage sections show and their order; saving updates the **Homepage** page to match. If a saved design is on this shop, the demo starts from it too.
 
-**What clients can try:** besides colours, fonts and layouts there are 4 header styles, 4 menu bar styles, 3 drop-down menu styles, 5 slider styles, 5 product card styles and 5 footer styles. The same choices are on the **Design** page of the admin.
+**What clients can try:** besides colours, fonts and layouts there are 7 header styles, 4 menu bar styles, 3 drop-down menu styles, 9 slider styles (with 3 ways to change slides, and dots), 9 product card styles, 9 footer styles, 6 product page layouts, 3 layouts for the description, 4 heading fonts and 5 text fonts. The same choices are on the **Design** page of the admin.
 
-**Buttons to change between Electronics, Jewellery and Fashion:** each one is its own shop, so set up the jewellery and fashion shops first (next part). Then:
+**Buttons to change between Electronics, Jewellery and Fashion:** each one is its own shop, so set up the jewellery and fashion shops first. The one command in the next part also adds these buttons. By hand it is:
 1. In `.env` of **all three** folders add the same line, with your own addresses:
 ```
 DEMO_SHOPS=Electronics=https://demo.webrik.in,Jewellery=https://jewels.webrik.in,Fashion=https://fashion.webrik.in
@@ -94,6 +94,17 @@ The demo shares the shop server with the real shop: messages, sign-ups and accou
 
 ## A jewellery or fashion shop (a new shop, or a sample to show buyers)
 Each shop is its own copy: its own folder, database, addresses and admin. The Etzin shop is not touched. Each shop needs about as much memory as the Etzin shop uses: compare `docker stats --no-stream` with `free -h` first.
+
+**The quick way, for the demo shops.** As `deploy` on the VPS, one after the other:
+```bash
+sudo mkdir -p /opt/shop-jewels /opt/shop-fashion && sudo chown deploy:deploy /opt/shop-jewels /opt/shop-fashion
+cd /opt/commerce-medusa && git pull
+bash scripts/new-shop.sh jewellery
+bash scripts/new-shop.sh fashion
+```
+Each one makes the settings with new secrets, builds the shop, fills it with sample products and adds the buttons between the demos. It stops before changing anything if memory or disk space is short. If it stops halfway, fix what it says and run the same command again. At the end it prints what is left for you: the DNS records, the two CloudPanel proxies and your admin user. Pushes to `main` then update these shops too (`ALSO_UPDATE` in the Etzin `.env`).
+
+**By hand, for a buyer's shop that sells** (no demo panel, and it is not updated by your pushes):
 
 1. Add `A` records for its two addresses, for example `jewels.webrik.in` and `jewels-api.webrik.in`.
 2. Get a second copy of the code, in its own folder:
@@ -131,10 +142,10 @@ The setup stops by itself if the shop already has other products, so it can neve
 - **Help pages** (returns, shipping, privacy, terms): they start from the Etzin texts with the shop's name. Each buyer must have them checked for their own business.
 - **Hide from search engines** is on, under Integrations. Switch it off when the shop is ready.
 
-To update this shop later: `cd /opt/shop-jewels && git pull && docker compose up -d --build`. The automatic updates below only reach the Etzin folder.
+To update this shop later: `cd /opt/shop-jewels && git pull && docker compose up -d --build`. The automatic updates below reach the Etzin folder and the folders in `ALSO_UPDATE`.
 
 ## Automatic updates (CI/CD)
-Every push to `main` on GitHub checks the code, then logs in to the VPS, takes a database backup and rebuilds only the Etzin containers.
+Every push to `main` on GitHub checks the code, then logs in to the VPS, takes a database backup, rebuilds the Etzin containers and then the shops named in `ALSO_UPDATE`. Two updates never run at the same time. If one stops, the run's page on GitHub says at which step and shows the last messages from the server.
 Add these in GitHub under **Settings > Secrets and variables > Actions**:
 
 | Secret | Value |

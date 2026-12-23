@@ -9,6 +9,7 @@ import { call } from "@/lib/cart-api";
 import { useFeatures } from "@/lib/features";
 import { track } from "@/lib/track";
 import { CompareButton } from "./compare";
+import { useDesign } from "@/lib/use-design";
 import { useShop } from "./shop";
 import { Stars } from "./stars";
 import { StockAlert } from "./stock-alert";
@@ -23,7 +24,7 @@ const COLOURS: [RegExp, string][] = [[/navy/i, "#27355A"], [/indigo/i, "#2C3F73"
 const dot = (k: string, v: string) => ({ Metal: METALS, Colour: COLOURS })[k]?.find(([r]) => r.test(v))?.[1];
 
 export function ProductView({ card: p, images, variants, start, type, typeHref, chips, warranty, amazon, hasBox, hasChart, together, keys: features0 = [] }: Props) {
-  const { add, openCart, toast } = useShop(), router = useRouter(), kind = useKind(), LABEL = kind.labels;
+  const design = useDesign(), { add, openCart, toast } = useShop(), router = useRouter(), kind = useKind(), LABEL = kind.labels;
   const [sel, setSel] = useState(start), [qty, setQty] = useState(1), [gi, setGi] = useState(0), [own, setOwn] = useState<string | null>(null), [busy, setBusy] = useState(false), [bar, setBar] = useState(false);
   const [pin, setPin] = useState(""), [pinBad, setPinBad] = useState(false), features = useFeatures();
   const checkPin = async (code: string) => {
@@ -69,12 +70,15 @@ export function ProductView({ card: p, images, variants, start, type, typeHref, 
       <div className="ga">
         {many && <div className="tv" ref={thumbs}>{images.map((g, i) => <button key={g} aria-label={`Photo ${i + 1}`} aria-pressed={!own && gi === i} onClick={() => show(i)}><Photo src={sized(g, 128)} /></button>)}</div>}
         <div className="main" id="mn" {...swipe}>{photo ? <><button id="zm" ref={zoom} className={whole ? "whole" : undefined} onLoadCapture={fit} aria-label="Enlarge photo" onClick={() => dialog.current?.showModal()}><Photo src={photo} alt={p.name} eager /><span><Icon n="zoom" /></span></button>{arrows}{many && <span className="gc">{own ? "Selected option" : `${gi + 1} of ${images.length}`}</span>}</> : <Photo src={null} />}{off > 0 && <span className="off">{off}% off</span>}</div>
+        {/* Every photo at once, on computers. A new option's own photo comes first. */}
+        {design.page === "gallery" && many && <div className="gal">{[...(own ? [own] : []), ...images].map((g, i) => <button key={g} aria-label={`Enlarge photo ${i + 1}`} onClick={() => { if (own && !i) setOwn(own); else show(i - (own ? 1 : 0)); dialog.current?.showModal(); }}><Photo src={sized(g, 828)} alt={i ? "" : p.name} eager={i < 2} /></button>)}</div>}
       </div>
-      <div className="bx">
+      <div className="bx"><div className="pva">
         <Link className="sc" href={typeHref}>{type}</Link><h1>{p.name}</h1>{p.rating && <a className="rvj" href="#rv"><Stars n={p.rating.average} count={p.rating.count} /></a>}{chips.length > 0 && <ul className="sp2">{chips.map((x) => <li key={x}>{x}</li>)}</ul>}
         <div className="pl"><span className="price">{rs(v.price)}</span>{off > 0 && <><s style={{ margin: 0 }}>{rs(v.mrp)}</s><span className="sv">Save {rs(v.mrp - v.price)}</span></>}</div><p className="mut" style={{ fontSize: 14 }}>Inclusive of all taxes</p>
         {features0.length > 1 && <ul className="kf" aria-label="Key features">{features0.map((k) => <li key={k}><Icon n="ok" />{k}</li>)}</ul>}
         <div id="op">{keys.map((k) => { const size = k === sizeKey, cur = size && noSize ? "" : v.attrs[k] || ""; return <div key={k} style={{ display: "contents" }}><span className="lb">{LABEL[k] ?? k}: <span>{cur || "Choose one"}</span></span>{size && (hasChart ? <a className="lk szg" href="#szc" onClick={jump("szc")}>Size chart</a> : k !== "Bangle size" && kind.sizeGuide && <Link className="lk szg" href={`/guides/${kind.sizeGuide}`}>Find my size</Link>)}<div className={`row${size ? " szs" : ""}`} style={{ gap: 8 }} role="group" aria-label={LABEL[k] ?? k}>{[...new Set(variants.map((x) => x.attrs[k]).filter(Boolean))].map((val) => { const ok = variants.some((x) => x.attrs[k] === val && keys.every((j) => j === k || (x.attrs[j] || "") === (v.attrs[j] || ""))), price = keys.length === 1 && variants.find((x) => x.attrs[k] === val)?.price; return <button key={val} className={`opt ${ok ? "" : "na"}`} aria-pressed={val === cur} onClick={() => choose(k, val)}>{dot(k, val) && <i className="dot" style={{ background: dot(k, val) }} />}{val}{price ? <small>{rs(price)}</small> : null}</button>; })}</div>{size && ask && <p className="err" role="alert">Choose your {k.toLowerCase()} first.</p>}</div>; })}</div>
+        </div><div className="pvb">
         <div className={`stock ${v.soldOut ? "no" : ""}`}>{v.soldOut ? "Out of stock" : "In stock"}</div>
         <div className="buy" ref={buy}><div className="qty"><button aria-label="Decrease quantity" onClick={() => setQty(Math.max(1, qty - 1))}>−</button><output>{qty}</output><button aria-label="Increase quantity" onClick={() => setQty(Math.min(99, qty + 1))}>+</button></div><button className="btn p" disabled={no} onClick={(e) => addNow(e.currentTarget)}><Icon n="cart" />{label}</button><button className="btn g" disabled={no} onClick={() => addNow(null, "/checkout")}>Buy now</button></div>
         {v.soldOut && <StockAlert variantId={v.id} name={p.name} />}
@@ -82,7 +86,7 @@ export function ProductView({ card: p, images, variants, start, type, typeHref, 
         <div className="dv"><form onSubmit={(e) => { e.preventDefault(); checkPin(String(new FormData(e.currentTarget).get("pin")).trim()); }}><label htmlFor="pin"><Icon n="truck" />Delivery to your pincode</label><div className="pin"><input id="pin" name="pin" inputMode="numeric" maxLength={6} placeholder="6-digit pincode" autoComplete="postal-code" /><button className="btn o">Check</button></div><p id="pm" role="status" style={pinBad ? { color: "var(--error)" } : undefined}>{pin || "Usually arrives in 1 to 5 business days."}</p></form>
           <ul><li><Icon n="back" /><span><b>7-day returns</b><Link href="/help/returns">How it works</Link></span></li><li><Icon n="shield" /><span><b>{warranty ? warranty[0].toUpperCase() + warranty.slice(1) : kind.noWarranty}</b>From <ShopName /></span></li><li><Icon n="bill" /><span><b>GST invoice</b>Add GSTIN at checkout</span></li><li><Icon n="lock" /><span><b>Secure payment</b>UPI, cards, net banking</span></li></ul></div>
         <AskUs ask={`I have a question about: ${p.name}`} title={kind.ask.product[0]} text={kind.ask.product[1]} />
-      </div>
+      </div></div>
     </div>
     {together.length > 0 && !v.soldOut && !noSize && <BoughtTogether main={{ id: p.id, name: p.name, image: photo, variantId: v.id, label: several ? Object.values(v.attrs).filter(Boolean).join(", ") : "", price: v.price }} items={together} />}
     <nav className={`an${bar ? " on" : ""}`} id="an" ref={anchors} aria-label="On this page"><div className="w">{[["ov", "Overview"], ["spx", kind.specs], ...(hasChart ? [["szc", "Size chart"]] : []), ...(hasBox ? [["bxx", kind.box]] : []), ["qa", "Questions"], ["rv", "Reviews"]].map(([id, t]) => <a key={id} href={`#${id}`} onClick={jump(id)}>{t}</a>)}<div className="anb"><span>{p.name}</span><b className="price">{rs(v.price)}</b><button className="btn p" disabled={no} onClick={(e) => addNow(e.currentTarget)}>{label}</button></div></div></nav>

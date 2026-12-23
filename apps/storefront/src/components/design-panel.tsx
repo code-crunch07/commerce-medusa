@@ -15,13 +15,14 @@ const SETS: [Design["set"], string, string[]][] = [
 type Pick = { k: Key; t: string; o: [string, string][] };
 const LOOK: Pick[] = [
   { k: "font", t: "Heading font", o: [["clean", "Clean"], ["elegant", "Elegant"], ["friendly", "Friendly"], ["bold", "Bold"]] },
+  { k: "body", t: "Text font", o: [["archivo", "Archivo"], ["poppins", "Poppins"], ["dm", "DM Sans"], ["jakarta", "Jakarta"], ["lora", "Lora"]] },
   { k: "edge", t: "Corners", o: [["square", "Square"], ["round", "Rounded"]] },
   { k: "mode", t: "Background", o: [["light", "Light"], ["dark", "Dark"]] },
   { k: "width", t: "Page width", o: [["wide", "Wide"], ["boxed", "Boxed"]] },
   { k: "motion", t: "Animations", o: [["on", "On"], ["off", "Off"]] },
 ];
 const HEAD: Pick[] = [
-  { k: "head", t: "Header style", o: [["classic", "Classic"], ["centre", "Logo in the middle"], ["colour", "Brand colour"], ["slim", "One row"]] },
+  { k: "head", t: "Header style", o: [["classic", "Classic"], ["centre", "Logo in the middle"], ["colour", "Brand colour"], ["slim", "One row"], ["tint", "Soft colour"], ["float", "Floating box"], ["fine", "Fine line"]] },
   { k: "menu", t: "Menu bar style", o: [["classic", "Classic"], ["centre", "Centred"], ["colour", "Brand colour"], ["buttons", "Buttons"]] },
   { k: "drop", t: "Drop-down menu style", o: [["photos", "Small photos"], ["list", "Names only"], ["tiles", "Large photos"]] },
   { k: "nav", t: "Menu bar", o: [["on", "Shown"], ["off", "Menu button only"]] },
@@ -29,13 +30,15 @@ const HEAD: Pick[] = [
   { k: "search", t: "Search box", o: [["bar", "Beside the logo"], ["full", "Full width"]] },
 ];
 const HOME: Pick[] = [
-  { k: "slide", t: "Slider style", o: [["classic", "Classic"], ["centre", "Centred"], ["half", "Half photo"], ["colour", "Brand colour"], ["boxed", "Boxed"]] },
+  { k: "slide", t: "Slider style", o: [["classic", "Classic"], ["centre", "Centred"], ["half", "Half photo"], ["colour", "Brand colour"], ["boxed", "Boxed"], ["flip", "Photo first"], ["panel", "Words in a box"], ["full", "Full screen"], ["slim", "Slim"]] },
+  { k: "move", t: "How slides change", o: [["fade", "Fade"], ["slide", "Slide across"], ["zoom", "Zoom"]] },
+  { k: "dots", t: "Dots below the slides", o: [["off", "Hidden"], ["on", "Shown"]] },
 ];
 const FOOT: Pick[] = [
-  { k: "foot", t: "Footer style", o: [["classic", "Classic"], ["dark", "Dark"], ["centre", "Centred"], ["news", "Newsletter first"], ["short", "Short"]] },
+  { k: "foot", t: "Footer style", o: [["classic", "Classic"], ["dark", "Dark"], ["centre", "Centred"], ["news", "Newsletter first"], ["short", "Short"], ["light", "White"], ["split", "Two parts"], ["boxed", "Boxed"], ["name", "Large shop name"]] },
 ];
 const LIST: Pick[] = [
-  { k: "card", t: "Product card style", o: [["classic", "Classic"], ["framed", "Framed"], ["simple", "Simple"], ["centre", "Centred"], ["raised", "Raised panel"]] },
+  { k: "card", t: "Product card style", o: [["classic", "Classic"], ["framed", "Framed"], ["simple", "Simple"], ["centre", "Centred"], ["raised", "Raised panel"], ["tall", "Tall photo"], ["soft", "Soft colour"], ["side", "Photo beside"], ["over", "Name on photo"]] },
   { k: "view", t: "Show products as", o: [["grid", "Grid"], ["list", "List"]] },
   { k: "row", t: "Products per row on computers", o: [["auto", "Automatic"], ["3", "3"], ["4", "4"], ["5", "5"]] },
   { k: "phone", t: "Products per row on phones", o: [["2", "2"], ["1", "1"]] },
@@ -44,6 +47,8 @@ const LIST: Pick[] = [
   { k: "more", t: "Loading more products", o: [["button", "Show more button"], ["scroll", "While scrolling"]] },
 ];
 const PRODUCT: Pick[] = [
+  { k: "page", t: "Page layout", o: [["classic", "Classic"], ["flip", "Details first"], ["gallery", "All photos shown"], ["buybox", "Separate buy box"], ["centre", "Large photo on top"], ["boxed", "Details in a box"]] },
+  { k: "info", t: "Description and details", o: [["side", "Side by side"], ["one", "One column"], ["cards", "In boxes"]] },
   { k: "cols", t: "Photo and details", o: [["photo", "Larger photo"], ["even", "Equal halves"]] },
   { k: "photo", t: "Photo shape", o: [["square", "Square"], ["tall", "Tall"]] },
   { k: "thumbs", t: "Small photos", o: [["left", "On the left"], ["below", "Below"]] },
@@ -53,7 +58,7 @@ const PRODUCT: Pick[] = [
 const TABS: [string, Pick[]][] = [["Look", LOOK], ["Header", HEAD], ["Home", HOME], ["Products", LIST], ["Product page", PRODUCT], ["Footer", FOOT]];
 
 /** Shown as separate boxes, since their names are longer. */
-const STYLES: Key[] = ["head", "menu", "drop", "slide", "card", "foot"];
+const STYLES: Key[] = ["head", "menu", "drop", "slide", "card", "foot", "body", "page", "info"];
 
 type Section = { key: string; name: string; visible: boolean };
 /** Show, hide and reorder the homepage sections. */
@@ -85,7 +90,7 @@ export function DesignPanel({ sample, sections, shops }: { sample: string; secti
   const pick = (k: Key, v: string) => { set({ [k]: v }); if (k === "foot") requestAnimationFrame(() => scrollTo({ top: document.documentElement.scrollHeight })); };
   const lost = tab === 2 && path !== "/" ? ["/", "Open the homepage to see these"] : tab === 3 && !/^\/(products|categories\/.+|search|deals|new)$/.test(path) ? ["/products", "Open the product list to see these"] : tab === 4 && !/^\/products\/.+/.test(path) ? [sample, "Open a product to see these"] : null;
   const move = (e: React.KeyboardEvent) => { const s = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (!s) return; e.preventDefault(); const n = (tab + s + TABS.length) % TABS.length; show(n); document.getElementById(`dpt${n}`)?.focus(); };
-  const group = ({ k, t, o }: Pick) => <fieldset key={k}><legend>{t}</legend><div className={STYLES.includes(k) ? "dps" : "dpg"}>{o.map(([v, l]) => <label key={v}><input type="radio" name={`d-${k}`} checked={d[k] === v} onChange={() => pick(k, v)} /><span className={k === "font" ? `f-${v}` : undefined}>{l}</span></label>)}</div></fieldset>;
+  const group = ({ k, t, o }: Pick) => <fieldset key={k}><legend>{t}</legend><div className={STYLES.includes(k) ? "dps" : "dpg"}>{o.map(([v, l]) => <label key={v}><input type="radio" name={`d-${k}`} checked={d[k] === v} onChange={() => pick(k, v)} /><span className={k === "font" || k === "body" ? `f-${v}` : undefined}>{l}</span></label>)}</div></fieldset>;
   if (!open) return <button className="dpo" ref={btn} aria-label="Try designs" onClick={() => setOpen(true)}><Icon n="tune" /><span>Try designs</span></button>;
   return <div className="dp" ref={box} role="dialog" aria-label="Try designs" onKeyDown={(e) => { if (e.key === "Escape") close(); }}>
     <div className="dph"><div><b>Try Designs</b><span>Only you see these changes</span></div><button className="x" aria-label="Close designs" onClick={close}><Icon n="x" /></button></div>

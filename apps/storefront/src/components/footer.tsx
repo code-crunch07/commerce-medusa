@@ -16,6 +16,7 @@ export function Footer({ menus, details: d }: { menus: FooterMenus; details: Det
       </div>
       <div className="fb2"><div className="w"><p>{d.address.join(", ")}<br />{hoursLine(d)}</p></div></div>
       <div className="fpay"><div className="w"><div className="rzb"><Icon n="lock" /><span>Secure payments by</span><Mark html={content.marks.razorpay} /></div><ul className="pms" aria-label="Payment methods">{content.marks.payments.map((h, i) => <li key={i} dangerouslySetInnerHTML={{ __html: h }} />)}</ul></div></div>
+      {/* Shown only by the "Large shop name" footer. */}<div className="fbn" aria-hidden="true"><div className="w">{d.name}</div></div>
       <div className="fb3"><div className="w"><span>© 2026 {d.name}</span><nav aria-label="Legal">{menus.legal.map((l, i) => <Go key={i} to={l.url}>{l.label}</Go>)}<CookieChoice /></nav></div></div>
     </footer>
   );

@@ -14,13 +14,14 @@ export const SETS: { value: string; name: string; colours: string[] }[] = [
 export const TABS: { name: string; show: "home" | "list" | "product"; /** The part of the page the preview scrolls to. */ at?: "foot"; sections?: boolean; choices: Choice[] }[] = [
   { name: "Look", show: "home", choices: [
     { key: "font", title: "Heading font", options: [["clean", "Clean"], ["elegant", "Elegant"], ["friendly", "Friendly"], ["bold", "Bold"]] },
+    { key: "body", title: "Text font", boxes: true, options: [["archivo", "Archivo"], ["poppins", "Poppins"], ["dm", "DM Sans"], ["jakarta", "Jakarta"], ["lora", "Lora"]] },
     { key: "edge", title: "Corners", options: [["square", "Square"], ["round", "Rounded"]] },
     { key: "mode", title: "Background", options: [["light", "Light"], ["dark", "Dark"]] },
     { key: "width", title: "Page width", options: [["wide", "Wide"], ["boxed", "Boxed"]] },
     { key: "motion", title: "Animations", options: [["on", "On"], ["off", "Off"]] },
   ] },
   { name: "Header", show: "home", choices: [
-    { key: "head", title: "Header style", boxes: true, options: [["classic", "Classic"], ["centre", "Logo in the middle"], ["colour", "Brand colour"], ["slim", "One row"]] },
+    { key: "head", title: "Header style", boxes: true, options: [["classic", "Classic"], ["centre", "Logo in the middle"], ["colour", "Brand colour"], ["slim", "One row"], ["tint", "Soft colour"], ["float", "Floating box"], ["fine", "Fine line"]] },
     { key: "menu", title: "Menu bar style", boxes: true, options: [["classic", "Classic"], ["centre", "Centred"], ["colour", "Brand colour"], ["buttons", "Buttons"]] },
     { key: "drop", title: "Drop-down menu style", boxes: true, options: [["photos", "Small photos"], ["list", "Names only"], ["tiles", "Large photos"]] },
     { key: "nav", title: "Menu bar on computers", options: [["on", "Shown"], ["off", "Menu button only"]] },
@@ -28,10 +29,12 @@ export const TABS: { name: string; show: "home" | "list" | "product"; /** The pa
     { key: "search", title: "Search box on computers", options: [["bar", "Beside the logo"], ["full", "Full width"]] },
   ] },
   { name: "Home", show: "home", sections: true, choices: [
-    { key: "slide", title: "Slider style", boxes: true, options: [["classic", "Classic"], ["centre", "Centred"], ["half", "Half photo"], ["colour", "Brand colour"], ["boxed", "Boxed"]] },
+    { key: "slide", title: "Slider style", boxes: true, options: [["classic", "Classic"], ["centre", "Centred"], ["half", "Half photo"], ["colour", "Brand colour"], ["boxed", "Boxed"], ["flip", "Photo first"], ["panel", "Words in a box"], ["full", "Full screen"], ["slim", "Slim"]] },
+    { key: "move", title: "How slides change", options: [["fade", "Fade"], ["slide", "Slide across"], ["zoom", "Zoom"]] },
+    { key: "dots", title: "Dots below the slides", options: [["off", "Hidden"], ["on", "Shown"]] },
   ] },
   { name: "Products", show: "list", choices: [
-    { key: "card", title: "Product card style", boxes: true, options: [["classic", "Classic"], ["framed", "Framed"], ["simple", "Simple"], ["centre", "Centred"], ["raised", "Raised panel"]] },
+    { key: "card", title: "Product card style", boxes: true, options: [["classic", "Classic"], ["framed", "Framed"], ["simple", "Simple"], ["centre", "Centred"], ["raised", "Raised panel"], ["tall", "Tall photo"], ["soft", "Soft colour"], ["side", "Photo beside"], ["over", "Name on photo"]] },
     { key: "view", title: "Show products as", options: [["grid", "Grid"], ["list", "List"]] },
     { key: "row", title: "Products per row on computers", options: [["auto", "Automatic"], ["3", "3"], ["4", "4"], ["5", "5"]] },
     { key: "phone", title: "Products per row on phones", options: [["2", "2"], ["1", "1"]] },
@@ -40,6 +43,8 @@ export const TABS: { name: string; show: "home" | "list" | "product"; /** The pa
     { key: "more", title: "Loading more products", options: [["button", "Show more button"], ["scroll", "While scrolling"]] },
   ] },
   { name: "Product page", show: "product", choices: [
+    { key: "page", title: "Page layout", boxes: true, options: [["classic", "Classic"], ["flip", "Details first"], ["gallery", "All photos shown"], ["buybox", "Separate buy box"], ["centre", "Large photo on top"], ["boxed", "Details in a box"]] },
+    { key: "info", title: "Description and details", boxes: true, options: [["side", "Side by side"], ["one", "One column"], ["cards", "In boxes"]] },
     { key: "cols", title: "Photo and details", options: [["photo", "Larger photo"], ["even", "Equal halves"]] },
     { key: "photo", title: "Photo shape", options: [["square", "Square"], ["tall", "Tall"]] },
     { key: "thumbs", title: "Small photos", options: [["left", "On the left"], ["below", "Below"]] },
@@ -47,7 +52,7 @@ export const TABS: { name: string; show: "home" | "list" | "product"; /** The pa
     { key: "rel", title: "Related products", options: [["grid", "Grid"], ["row", "Sliding row"]] },
   ] },
   { name: "Footer", show: "home", at: "foot", choices: [
-    { key: "foot", title: "Footer style", boxes: true, options: [["classic", "Classic"], ["dark", "Dark"], ["centre", "Centred"], ["news", "Newsletter first"], ["short", "Short"]] },
+    { key: "foot", title: "Footer style", boxes: true, options: [["classic", "Classic"], ["dark", "Dark"], ["centre", "Centred"], ["news", "Newsletter first"], ["short", "Short"], ["light", "White"], ["split", "Two parts"], ["boxed", "Boxed"], ["name", "Large shop name"]] },
   ] },
 ];
 export type Design = Record<string, string>;

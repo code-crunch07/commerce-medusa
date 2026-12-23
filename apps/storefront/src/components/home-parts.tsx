@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { qs } from "@/lib/format";
 import type { CardProduct } from "@/lib/types";
 import { Card, PriceLine } from "./card";
+import { useDesign } from "@/lib/use-design";
 import { useShop } from "./shop";
 import { Icon, Photo } from "./ui";
 
@@ -23,7 +24,7 @@ function Banner({ s, first, heading: H }: { s: Slide; first: boolean; heading: "
 
 /** Large homepage slider. It moves on by itself, and stops while someone is pointing at it, using it, or has paused it. */
 export function Slider({ slides }: { slides: Slide[] }) {
-  const { add, toast } = useShop(), [i, setI] = useState(0), [paused, setPaused] = useState(false), [held, setHeld] = useState(false), from = useRef<[number, number] | null>(null);
+  const design = useDesign(), { add, toast } = useShop(), [i, setI] = useState(0), [paused, setPaused] = useState(false), [held, setHeld] = useState(false), from = useRef<[number, number] | null>(null);
   const n = slides.length, step = (d: number) => setI((x) => (x + d + n) % n), run = !paused && !held && n > 1;
   useEffect(() => { if (matchMedia("(prefers-reduced-motion:reduce)").matches) setPaused(true); }, []);
   useEffect(() => { if (!run) return; const t = setInterval(() => { if (!document.hidden) setI((x) => (x + 1) % n); }, SHOW_MS); return () => clearInterval(t); }, [i, run, n]);
@@ -32,10 +33,11 @@ export function Slider({ slides }: { slides: Slide[] }) {
     onMouseEnter={() => setHeld(true)} onMouseLeave={() => setHeld(false)} onFocus={(e) => { if (e.target.matches(":focus-visible")) setHeld(true); }} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setHeld(false); }}
     onTouchStart={(e) => { from.current = [e.touches[0].clientX, e.touches[0].clientY]; }} onTouchEnd={(e) => { if (!from.current) return; const x = e.changedTouches[0].clientX - from.current[0], y = e.changedTouches[0].clientY - from.current[1]; from.current = null; if (Math.abs(x) > 50 && Math.abs(x) > Math.abs(y) * 1.5) step(x < 0 ? 1 : -1); }}>
     <div className="hzw">
-    <div className="hzs">{slides.map((s, j) => { const H = j ? "h2" : "h1", one = s.p && s.p.options < 2; return <div key={s.id} className={`hz1 ${s.banner ? "ban" : s.tone}`} data-on={i === j || undefined} role="group" aria-roledescription="slide" aria-label={`${j + 1} of ${n}: ${s.label}`} inert={i !== j}>
+    <div className="hzs">{slides.map((s, j) => { const H = j ? "h2" : "h1", one = s.p && s.p.options < 2; return <div key={s.id} className={`hz1 ${s.banner ? "ban" : s.tone}`} data-on={i === j || undefined} data-past={j < i || undefined} role="group" aria-roledescription="slide" aria-label={`${j + 1} of ${n}: ${s.label}`} inert={i !== j}>
       {s.banner ? <Banner s={s} first={j === 0} heading={H} /> : <div className="w"><div className="hzt"><H className="hzh">{s.title}</H>{s.text && <p>{s.text}</p>}{s.points.length > 0 && <ul className="tick">{s.points.map((x) => <li key={x}>{x}</li>)}</ul>}{s.p && <div className="price"><PriceLine p={s.p} /></div>}
         <div className="row">{one ? <><button className="btn p" onClick={async () => { if (await add(s.p!.variantId)) toast("Added to cart"); }}>Add to cart</button><Link className="btn o" href={s.href}>{s.link}</Link></> : <Link className="btn p" href={s.href}>{s.link}</Link>}</div></div>
         <Link className={`hzi n${s.images.length}`} href={s.href} tabIndex={-1} aria-hidden="true">{s.images.map((x) => <Photo key={x.src} src={x.src} alt="" eager={j === 0} />)}</Link></div>}</div>; })}</div>
+    {n > 1 && design.dots === "on" && <div className="hzd">{slides.map((s, j) => <button key={s.id} aria-label={`Slide ${j + 1}: ${s.label}`} aria-current={i === j || undefined} onClick={() => setI(j)} />)}</div>}
     {n > 1 && <><button className="hza l" aria-label="Previous slide" onClick={() => step(-1)}><Icon n="right" /></button><button className="hza" aria-label="Next slide" onClick={() => step(1)}><Icon n="right" /></button></>}
     </div>
   </section>;

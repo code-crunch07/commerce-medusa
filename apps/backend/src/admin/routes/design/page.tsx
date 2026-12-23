@@ -40,14 +40,14 @@ const Sections = ({ list, onChange }: { list: Section[]; onChange: (l: Section[]
 }
 
 /** The real website in a frame. Unsaved choices are sent to it and show only there. */
-const Preview = ({ d, show, note }: { d: Design; note?: string; show: "home" | "list" | "product" }) => {
+const Preview = ({ d, show, at, note }: { d: Design; note?: string; at?: "foot"; show: "home" | "list" | "product" }) => {
   const site = useCounts().data?.store_url, frame = useRef<HTMLIFrameElement>(null), box = useRef<HTMLDivElement>(null), now = useRef(d)
   const [phone, setPhone] = useState(false), [ready, setReady] = useState(false), [late, setLate] = useState(false), [width, setWidth] = useState(0)
   const { data } = useQuery({ queryKey: ["design-sample"], queryFn: () => request<{ products: { handle: string; images: { id: string }[] | null }[] }>("/admin/products?limit=30&status[]=published&fields=handle,*images") })
   const sample = data && (data.products.find((p) => (p.images?.length ?? 0) > 3) ?? data.products[0])?.handle
   const path = show === "home" ? "/" : show === "list" || (data && !sample) ? "/products" : sample ? `/products/${sample}` : null
   const src = site && path ? new URL(path, site).href : undefined
-  const send = useCallback(() => { if (site) frame.current?.contentWindow?.postMessage({ type: "etzin-design", design: now.current }, new URL(site).origin) }, [site])
+  const send = useCallback(() => { if (site) frame.current?.contentWindow?.postMessage({ type: "etzin-design", design: now.current, at }, new URL(site).origin) }, [site, at])
   useEffect(() => { now.current = d; send() }, [d, send])
   useEffect(() => {
     if (!site) return
@@ -139,14 +139,14 @@ const DesignPage = () => {
             </fieldset>}
             {TABS[tab].sections && (home.error ? <Text size="small">{(home.error as Error).message}</Text> : home.data ? <Sections list={list} onChange={(l) => setCode(homeCode(l))} /> : <Text size="small" className="text-ui-fg-subtle">Loading…</Text>)}
             {TABS[tab].choices.map((c) => <fieldset key={c.key}><legend className="mb-2 text-sm font-medium">{c.title}</legend>
-              <div className="flex">{c.options.map(([v, name], i) => { const on = d[c.key] === v; return (
-                <label key={v} className={`flex min-h-9 flex-1 items-center justify-center border px-2 py-1 text-center text-[13px] leading-tight ${i ? "-ml-px" : ""} ${FOCUS} ${on ? "bg-ui-button-inverted text-ui-fg-on-inverted font-medium" : ""}`}>
+              <div className={c.boxes ? "grid grid-cols-2 gap-2" : "flex"}>{c.options.map(([v, name], i) => { const on = d[c.key] === v; return (
+                <label key={v} className={`flex min-h-9 flex-1 items-center justify-center border px-2 py-1 text-center text-[13px] leading-tight ${i && !c.boxes ? "-ml-px" : ""} ${FOCUS} ${on ? "bg-ui-button-inverted text-ui-fg-on-inverted font-medium" : ""}`}>
                   <input type="radio" name={`dsg-${c.key}`} className={HIDE} checked={on} onChange={() => set({ [c.key]: v })} />{name}
                 </label>) })}</div>
             </fieldset>)}
           </div>
         </Container>
-        <Preview d={shown} show={TABS[tab].show} note={added ? "Sections you have turned on appear about a minute after you save." : undefined} />
+        <Preview d={shown} show={TABS[tab].show} at={TABS[tab].at} note={added ? "Sections you have turned on appear about a minute after you save." : undefined} />
       </div>
     </div>
   )

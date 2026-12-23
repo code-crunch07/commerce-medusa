@@ -47,6 +47,9 @@ services:
       NEXT_PUBLIC_MEDUSA_URL: https://${API_DOMAIN}
       NEXT_PUBLIC_MEDUSA_KEY: ${MEDUSA_PUBLISHABLE_KEY:?Set MEDUSA_PUBLISHABLE_KEY in .env}
       NEXT_PUBLIC_SITE_URL: https://${SHOP_DOMAIN}
+      # A sample shop made only to show clients: DEMO_MODE=true in .env turns its own website into a demo.
+      DEMO_MODE: ${DEMO_MODE:-false}
+      DEMO_SHOPS: ${DEMO_SHOPS:-}
     ports: ["127.0.0.1:${SHOP_PORT:-3060}:8000"]
 
   # The demo website for clients: same products, a "Try designs" panel, no checkout. Runs only when COMPOSE_PROFILES=demo is in .env.
@@ -58,6 +61,7 @@ services:
     depends_on: { backend: { condition: service_healthy } }
     environment:
       DEMO_MODE: "true"
+      DEMO_SHOPS: ${DEMO_SHOPS:-}
       NEXT_PUBLIC_MEDUSA_URL: https://${API_DOMAIN}
       NEXT_PUBLIC_MEDUSA_KEY: ${MEDUSA_PUBLISHABLE_KEY}
       NEXT_PUBLIC_SITE_URL: https://${DEMO_DOMAIN:-demo.invalid}

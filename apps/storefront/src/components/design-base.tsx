@@ -7,7 +7,12 @@ import { Base, tryDesign } from "@/lib/use-design";
 export function DesignBase({ base, admin, children }: { base: Design; admin: string; children: React.ReactNode }) {
   useEffect(() => {
     if (window.parent === window) return;
-    const f = (e: MessageEvent) => { if (e.origin === admin && e.source === window.parent && e.data?.type === "etzin-design") tryDesign(cleanDesign(e.data.design)); };
+    let last = "top";
+    const f = (e: MessageEvent) => { if (e.origin === admin && e.source === window.parent && e.data?.type === "etzin-design") {
+      tryDesign(cleanDesign(e.data.design));
+      // Go to the part being changed once, when its choices open, and stay put while other choices are tried.
+      const at = e.data.at === "foot" ? "foot" : "top"; if (at === last) return; last = at; requestAnimationFrame(() => scrollTo({ top: at === "foot" ? document.documentElement.scrollHeight : 0 }));
+    } };
     addEventListener("message", f); window.parent.postMessage({ type: "etzin-ready" }, admin);
     return () => removeEventListener("message", f);
   }, [admin]);

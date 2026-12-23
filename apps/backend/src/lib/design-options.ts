@@ -1,6 +1,6 @@
 /** The design choices, shared by the admin page and the check on saving. The website has the same list in apps/storefront/src/lib/design.ts: change both together.
  * The first choice of each one is the normal design. */
-export type Choice = { key: string; title: string; options: [string, string][] };
+export type Choice = { key: string; title: string; /** Shown as separate boxes. */ boxes?: boolean; options: [string, string][] };
 export const SETS: { value: string; name: string; colours: string[] }[] = [
   { value: "shop", name: "From the Colours page", colours: [] },
   { value: "forest", name: "Forest and brass", colours: ["#1F4D3A", "#C9A227", "#E8EFEA"] },
@@ -11,7 +11,7 @@ export const SETS: { value: string; name: string; colours: string[] }[] = [
   { value: "black", name: "Black and white", colours: ["#17171A", "#D6D6DA", "#F2F2F3"] },
   { value: "brand", name: "One brand colour", colours: [] },
 ];
-export const TABS: { name: string; show: "home" | "list" | "product"; sections?: boolean; choices: Choice[] }[] = [
+export const TABS: { name: string; show: "home" | "list" | "product"; /** The part of the page the preview scrolls to. */ at?: "foot"; sections?: boolean; choices: Choice[] }[] = [
   { name: "Look", show: "home", choices: [
     { key: "font", title: "Heading font", options: [["clean", "Clean"], ["elegant", "Elegant"], ["friendly", "Friendly"], ["bold", "Bold"]] },
     { key: "edge", title: "Corners", options: [["square", "Square"], ["round", "Rounded"]] },
@@ -19,13 +19,19 @@ export const TABS: { name: string; show: "home" | "list" | "product"; sections?:
     { key: "width", title: "Page width", options: [["wide", "Wide"], ["boxed", "Boxed"]] },
     { key: "motion", title: "Animations", options: [["on", "On"], ["off", "Off"]] },
   ] },
-  { name: "Menu", show: "home", choices: [
+  { name: "Header", show: "home", choices: [
+    { key: "head", title: "Header style", boxes: true, options: [["classic", "Classic"], ["centre", "Logo in the middle"], ["colour", "Brand colour"], ["slim", "One row"]] },
+    { key: "menu", title: "Menu bar style", boxes: true, options: [["classic", "Classic"], ["centre", "Centred"], ["colour", "Brand colour"], ["buttons", "Buttons"]] },
+    { key: "drop", title: "Drop-down menu style", boxes: true, options: [["photos", "Small photos"], ["list", "Names only"], ["tiles", "Large photos"]] },
     { key: "nav", title: "Menu bar on computers", options: [["on", "Shown"], ["off", "Menu button only"]] },
     { key: "mega", title: "Large drop-down menus", options: [["on", "On"], ["off", "Off"]] },
     { key: "search", title: "Search box on computers", options: [["bar", "Beside the logo"], ["full", "Full width"]] },
   ] },
-  { name: "Homepage", show: "home", sections: true, choices: [] },
-  { name: "Product list", show: "list", choices: [
+  { name: "Home", show: "home", sections: true, choices: [
+    { key: "slide", title: "Slider style", boxes: true, options: [["classic", "Classic"], ["centre", "Centred"], ["half", "Half photo"], ["colour", "Brand colour"], ["boxed", "Boxed"]] },
+  ] },
+  { name: "Products", show: "list", choices: [
+    { key: "card", title: "Product card style", boxes: true, options: [["classic", "Classic"], ["framed", "Framed"], ["simple", "Simple"], ["centre", "Centred"], ["raised", "Raised panel"]] },
     { key: "view", title: "Show products as", options: [["grid", "Grid"], ["list", "List"]] },
     { key: "row", title: "Products per row on computers", options: [["auto", "Automatic"], ["3", "3"], ["4", "4"], ["5", "5"]] },
     { key: "phone", title: "Products per row on phones", options: [["2", "2"], ["1", "1"]] },
@@ -39,6 +45,9 @@ export const TABS: { name: string; show: "home" | "list" | "product"; sections?:
     { key: "thumbs", title: "Small photos", options: [["left", "On the left"], ["below", "Below"]] },
     { key: "key", title: "Key features by the price", options: [["on", "Shown"], ["off", "Hidden"]] },
     { key: "rel", title: "Related products", options: [["grid", "Grid"], ["row", "Sliding row"]] },
+  ] },
+  { name: "Footer", show: "home", at: "foot", choices: [
+    { key: "foot", title: "Footer style", boxes: true, options: [["classic", "Classic"], ["dark", "Dark"], ["centre", "Centred"], ["news", "Newsletter first"], ["short", "Short"]] },
   ] },
 ];
 export type Design = Record<string, string>;

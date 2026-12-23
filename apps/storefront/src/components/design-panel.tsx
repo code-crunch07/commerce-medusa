@@ -2,8 +2,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useContext, useEffect, useRef, useState } from "react";
-import { arrange, encode, homeCode, PARAM, type Design, type Key } from "@/lib/design";
+import { arrange, encode, homeCode, PARAM, type DemoShop, type Design, type Key } from "@/lib/design";
 import { Base, readable, setDesign, useDesign } from "@/lib/use-design";
+import { ShopLinks } from "./demo-bar";
 import { useShop } from "./shop";
 import { Icon } from "./ui";
 
@@ -19,12 +20,22 @@ const LOOK: Pick[] = [
   { k: "width", t: "Page width", o: [["wide", "Wide"], ["boxed", "Boxed"]] },
   { k: "motion", t: "Animations", o: [["on", "On"], ["off", "Off"]] },
 ];
-const MENU: Pick[] = [
+const HEAD: Pick[] = [
+  { k: "head", t: "Header style", o: [["classic", "Classic"], ["centre", "Logo in the middle"], ["colour", "Brand colour"], ["slim", "One row"]] },
+  { k: "menu", t: "Menu bar style", o: [["classic", "Classic"], ["centre", "Centred"], ["colour", "Brand colour"], ["buttons", "Buttons"]] },
+  { k: "drop", t: "Drop-down menu style", o: [["photos", "Small photos"], ["list", "Names only"], ["tiles", "Large photos"]] },
   { k: "nav", t: "Menu bar", o: [["on", "Shown"], ["off", "Menu button only"]] },
   { k: "mega", t: "Large drop-down menus", o: [["on", "On"], ["off", "Off"]] },
   { k: "search", t: "Search box", o: [["bar", "Beside the logo"], ["full", "Full width"]] },
 ];
+const HOME: Pick[] = [
+  { k: "slide", t: "Slider style", o: [["classic", "Classic"], ["centre", "Centred"], ["half", "Half photo"], ["colour", "Brand colour"], ["boxed", "Boxed"]] },
+];
+const FOOT: Pick[] = [
+  { k: "foot", t: "Footer style", o: [["classic", "Classic"], ["dark", "Dark"], ["centre", "Centred"], ["news", "Newsletter first"], ["short", "Short"]] },
+];
 const LIST: Pick[] = [
+  { k: "card", t: "Product card style", o: [["classic", "Classic"], ["framed", "Framed"], ["simple", "Simple"], ["centre", "Centred"], ["raised", "Raised panel"]] },
   { k: "view", t: "Show products as", o: [["grid", "Grid"], ["list", "List"]] },
   { k: "row", t: "Products per row on computers", o: [["auto", "Automatic"], ["3", "3"], ["4", "4"], ["5", "5"]] },
   { k: "phone", t: "Products per row on phones", o: [["2", "2"], ["1", "1"]] },
@@ -39,7 +50,10 @@ const PRODUCT: Pick[] = [
   { k: "key", t: "Key features by the price", o: [["on", "Shown"], ["off", "Hidden"]] },
   { k: "rel", t: "Related products", o: [["grid", "Grid"], ["row", "Sliding row"]] },
 ];
-const TABS: [string, Pick[]][] = [["Look", LOOK], ["Menu", MENU], ["Homepage", []], ["Product list", LIST], ["Product page", PRODUCT]];
+const TABS: [string, Pick[]][] = [["Look", LOOK], ["Header", HEAD], ["Home", HOME], ["Products", LIST], ["Product page", PRODUCT], ["Footer", FOOT]];
+
+/** Shown as separate boxes, since their names are longer. */
+const STYLES: Key[] = ["head", "menu", "drop", "slide", "card", "foot"];
 
 type Section = { key: string; name: string; visible: boolean };
 /** Show, hide and reorder the homepage sections. */
@@ -57,7 +71,7 @@ function Sections({ list, onChange }: { list: Section[]; onChange: (l: Section[]
 }
 
 /** Lets a client try designs on the demo website. The page stays in view and changes as they choose. */
-export function DesignPanel({ sample, sections }: { sample: string; sections: Section[] }) {
+export function DesignPanel({ sample, sections, shops }: { sample: string; sections: Section[]; shops: DemoShop[] }) {
   const d = useDesign(), base = useContext(Base), { toast } = useShop(), path = usePathname(), [open, setOpen] = useState(false), [tab, setTab] = useState(0), btn = useRef<HTMLButtonElement>(null), box = useRef<HTMLDivElement>(null);
   const close = () => { setOpen(false); requestAnimationFrame(() => btn.current?.focus()); };
   useEffect(() => { if (open) box.current?.querySelector<HTMLElement>("[aria-selected=true]")?.focus(); }, [open]);
@@ -66,20 +80,26 @@ export function DesignPanel({ sample, sections }: { sample: string; sections: Se
     const link = `${location.origin}${path}?${PARAM}=${encode(d)}`;
     try { await navigator.clipboard.writeText(link); toast("Design link copied"); } catch { prompt("Copy this link", link); }
   };
+  // The header and the footer are out of view after scrolling, so go there when their choices open.
+  const show = (n: number) => { setTab(n); if (n === 1) scrollTo({ top: 0 }); if (n === 5) scrollTo({ top: document.documentElement.scrollHeight }); };
+  const pick = (k: Key, v: string) => { set({ [k]: v }); if (k === "foot") requestAnimationFrame(() => scrollTo({ top: document.documentElement.scrollHeight })); };
   const lost = tab === 2 && path !== "/" ? ["/", "Open the homepage to see these"] : tab === 3 && !/^\/(products|categories\/.+|search|deals|new)$/.test(path) ? ["/products", "Open the product list to see these"] : tab === 4 && !/^\/products\/.+/.test(path) ? [sample, "Open a product to see these"] : null;
-  const move = (e: React.KeyboardEvent) => { const s = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (!s) return; e.preventDefault(); const n = (tab + s + TABS.length) % TABS.length; setTab(n); document.getElementById(`dpt${n}`)?.focus(); };
+  const move = (e: React.KeyboardEvent) => { const s = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (!s) return; e.preventDefault(); const n = (tab + s + TABS.length) % TABS.length; show(n); document.getElementById(`dpt${n}`)?.focus(); };
+  const group = ({ k, t, o }: Pick) => <fieldset key={k}><legend>{t}</legend><div className={STYLES.includes(k) ? "dps" : "dpg"}>{o.map(([v, l]) => <label key={v}><input type="radio" name={`d-${k}`} checked={d[k] === v} onChange={() => pick(k, v)} /><span className={k === "font" ? `f-${v}` : undefined}>{l}</span></label>)}</div></fieldset>;
   if (!open) return <button className="dpo" ref={btn} aria-label="Try designs" onClick={() => setOpen(true)}><Icon n="tune" /><span>Try designs</span></button>;
   return <div className="dp" ref={box} role="dialog" aria-label="Try designs" onKeyDown={(e) => { if (e.key === "Escape") close(); }}>
     <div className="dph"><div><b>Try Designs</b><span>Only you see these changes</span></div><button className="x" aria-label="Close designs" onClick={close}><Icon n="x" /></button></div>
-    <div className="dpt" role="tablist" aria-label="What to change" onKeyDown={move}>{TABS.map(([t], i) => <button key={t} id={`dpt${i}`} role="tab" aria-selected={tab === i} aria-controls="dpp" tabIndex={tab === i ? 0 : -1} onClick={() => setTab(i)}>{t}</button>)}</div>
+    <div className="dpt" role="tablist" aria-label="What to change" onKeyDown={move}>{TABS.map(([t], i) => <button key={t} id={`dpt${i}`} role="tab" aria-selected={tab === i} aria-controls="dpp" tabIndex={tab === i ? 0 : -1} onClick={() => show(i)}>{t}</button>)}</div>
     <div className="dpb" id="dpp" role="tabpanel" aria-labelledby={`dpt${tab}`}>
       {lost && <Link className="lk" href={lost[0]}>{lost[1]}</Link>}
+      {tab === 0 && shops.length > 0 && <fieldset><legend>Demo shop</legend><ShopLinks shops={shops} /></fieldset>}
       {tab === 0 && <fieldset><legend>Colours</legend><div className="dps">
         {SETS.map(([v, t, c]) => <label key={v}><input type="radio" name="d-set" checked={d.set === v} onChange={() => set({ set: v })} /><span><i>{c.length ? c.map((x) => <u key={x} style={{ background: x }} />) : <><u className="s1" /><u className="s2" /><u className="s3" /></>}</i>{t}</span></label>)}
         <label className="dpc"><input type="color" aria-label="Your brand colour" value={d.brand.toLowerCase()} onChange={(e) => set({ set: "brand", brand: readable(e.target.value) })} /><span data-on={d.set === "brand" || undefined}>Your brand colour</span></label>
       </div></fieldset>}
+      {tab === 2 && TABS[2][1].map(group)}
       {tab === 2 && <Sections list={arrange(sections, d.home)} onChange={(l) => { const c = homeCode(l); set({ home: c === homeCode(sections) ? "" : c }); }} />}
-      {TABS[tab][1].map(({ k, t, o }) => <fieldset key={k}><legend>{t}</legend><div className="dpg">{o.map(([v, l]) => <label key={v}><input type="radio" name={`d-${k}`} checked={d[k] === v} onChange={() => set({ [k]: v })} /><span className={k === "font" ? `f-${v}` : undefined}>{l}</span></label>)}</div></fieldset>)}
+      {tab !== 2 && TABS[tab][1].map(group)}
     </div>
     <div className="dpf"><button className="btn o" disabled={!changed} onClick={() => setDesign(null, base)}>Reset</button><button className="btn p" disabled={!changed} onClick={copy}>Copy this design</button></div>
   </div>;

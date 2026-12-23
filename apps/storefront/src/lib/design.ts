@@ -7,6 +7,12 @@ export const OPTIONS = {
   mode: ["light", "dark"],
   width: ["wide", "boxed"],
   motion: ["on", "off"],
+  head: ["classic", "centre", "colour", "slim"],
+  menu: ["classic", "centre", "colour", "buttons"],
+  drop: ["photos", "list", "tiles"],
+  slide: ["classic", "centre", "half", "colour", "boxed"],
+  card: ["classic", "framed", "simple", "centre", "raised"],
+  foot: ["classic", "dark", "centre", "news", "short"],
   mega: ["on", "off"],
   nav: ["on", "off"],
   search: ["bar", "full"],
@@ -25,7 +31,7 @@ export const OPTIONS = {
 export type Key = keyof typeof OPTIONS;
 export type Design = { [K in Key]: (typeof OPTIONS)[K][number] } & { brand: string; home: string };
 export const DEFAULTS = { ...Object.fromEntries(Object.entries(OPTIONS).map(([k, v]) => [k, v[0]])), brand: "#0B2674", home: "" } as Design;
-export const STORE = "etzin_design", EVENT = "etzin-design", PARAM = "design";
+export const STORE = "etzin_design", EVENT = "etzin-design", PARAM = "design", CARRY = "look";
 export const isDemo = () => process.env.DEMO_MODE === "true";
 
 /** A homepage order is written as section keys from top to bottom, with a 0 before the hidden ones: "trust.0categories.popular". */
@@ -40,6 +46,17 @@ export const homeCode = (list: { key: string; visible: boolean }[]) => list.map(
 
 /** Only what differs from the start: "font.elegant-row.4". */
 export const encode = (d: Design) => [...(Object.keys(OPTIONS) as Key[]).filter((k) => d[k] !== DEFAULTS[k]).map((k) => `${k}.${k === "set" && d.set === "brand" ? `brand.${d.brand.slice(1)}` : d[k]}`), ...(d.home ? [`home.${d.home}`] : [])].join("-");
+
+/** What a visitor changed on this demo, to take along to another demo shop. The other shop keeps its own design for the rest. */
+export const changes = (d: Design, base: Design) => (Object.keys(OPTIONS) as Key[]).filter((k) => d[k] !== base[k] || (k === "set" && d.set === "brand" && d.brand !== base.brand)).map((k) => `${k}.${d[k]}${k === "set" && d.set === "brand" ? `.${d.brand.slice(1)}` : ""}`).join("-");
+export type DemoShop = { name: string; url: string; here: boolean };
+/** The other demo shops, from DEMO_SHOPS: "Electronics=https://demo.webrik.in,Jewellery=https://jewels.webrik.in". Empty unless there are at least two. */
+export function demoShops(): DemoShop[] {
+  if (!isDemo()) return [];
+  const at = (u: string) => { try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.origin : ""; } catch { return ""; } }, own = at(process.env.NEXT_PUBLIC_SITE_URL ?? "");
+  const l = (process.env.DEMO_SHOPS ?? "").split(",").flatMap((x) => { const i = x.indexOf("="), name = x.slice(0, i).trim(), url = at(x.slice(i + 1).trim()); return i > 0 && name && url ? [{ name, url, here: url === own }] : []; });
+  return l.length > 1 ? l : [];
+}
 
 /** Keeps the choices we know and fills in the rest from the normal design. */
 export function cleanDesign(o: unknown): Design {
@@ -58,5 +75,5 @@ function clean(o){var d=Object.assign({},D);for(var k in O)if(o&&O[k].indexOf(o[
 function apply(o){var d=clean(o);for(var k in O)d[k]===D[k]?R.removeAttribute("data-d-"+k):R.setAttribute("data-d-"+k,d[k]);R.style.setProperty("--brand",d.brand);window.__design=d;return d}
 var o=null;
 try{o=JSON.parse(localStorage.getItem("${STORE}"))}catch(e){}
-try{var u=new URL(location.href),q=u.searchParams.get("${PARAM}");if(q!==null){o={};q.split("-").forEach(function(x){var p=x.split(".");o[p[0]]=p[0]==="home"?p.slice(1).join("."):p[1];if(p[0]==="set"&&p[2])o.brand="#"+p[2]});u.searchParams.delete("${PARAM}");history.replaceState(history.state,"",u.pathname+u.search+u.hash);localStorage.setItem("${STORE}",JSON.stringify(clean(o)))}}catch(e){}
+try{var u=new URL(location.href),q=u.searchParams.get("${PARAM}"),l=u.searchParams.get("${CARRY}");if(q!==null||l!==null){o=q!==null?{}:Object.assign({},B);(q!==null?q:l).split("-").forEach(function(x){var p=x.split(".");o[p[0]]=p[0]==="home"?p.slice(1).join("."):p[1];if(p[0]==="set"&&p[2])o.brand="#"+p[2]});u.searchParams.delete("${PARAM}");u.searchParams.delete("${CARRY}");history.replaceState(history.state,"",u.pathname+u.search+u.hash);localStorage.setItem("${STORE}",JSON.stringify(clean(o)))}}catch(e){}
 apply(o||B)})()`;

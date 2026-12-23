@@ -78,6 +78,18 @@ Shows your products with a **Try designs** panel, where clients change colours, 
 
 **Giving a client the design they chose:** they press **Copy this design** on the demo and send you the link. In the admin of their shop open **Design**, paste the link, check the preview and press **Save design**. The website changes in about a minute. The link also carries which homepage sections show and their order; saving updates the **Homepage** page to match. If a saved design is on this shop, the demo starts from it too.
 
+**What clients can try:** besides colours, fonts and layouts there are 4 header styles, 4 menu bar styles, 3 drop-down menu styles, 5 slider styles, 5 product card styles and 5 footer styles. The same choices are on the **Design** page of the admin.
+
+**Buttons to change between Electronics, Jewellery and Fashion:** each one is its own shop, so set up the jewellery and fashion shops first (next part). Then:
+1. In `.env` of **all three** folders add the same line, with your own addresses:
+```
+DEMO_SHOPS=Electronics=https://demo.webrik.in,Jewellery=https://jewels.webrik.in,Fashion=https://fashion.webrik.in
+```
+2. In `.env` of the jewellery and fashion folders **only**, also add `DEMO_MODE=true`. Their websites then show the **Try designs** panel and have no checkout. Never add it to the Etzin folder or to a shop that sells.
+3. In each folder run `docker compose up -d --build`.
+
+The buttons appear above the header and in the panel. What a client changed in the design goes along to the next shop. Buttons show only when at least two shops are listed.
+
 The demo shares the shop server with the real shop: messages, sign-ups and accounts made there arrive in your real admin.
 
 ## A jewellery or fashion shop (a new shop, or a sample to show buyers)

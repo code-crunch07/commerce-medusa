@@ -4,13 +4,14 @@ import { Chat } from "@/components/chat";
 import { DetailsProvider } from "@/components/details";
 import { Footer } from "@/components/footer";
 import { CompareBar } from "@/components/compare";
+import { DemoBar } from "@/components/demo-bar";
 import { DesignBase } from "@/components/design-base";
 import { DesignPanel } from "@/components/design-panel";
 import { Header } from "@/components/header";
 import { ShopProvider } from "@/components/shop";
 import { Tracking } from "@/components/tracking";
 import { getCatalogue } from "@/lib/catalogue";
-import { boot, isDemo, marks } from "@/lib/design";
+import { boot, demoShops, isDemo, marks } from "@/lib/design";
 import { kindOf } from "@/lib/details";
 import { getSections, sectionName } from "@/lib/homepage";
 import { isHidden } from "@/lib/hidden";
@@ -35,7 +36,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Layout({ children }: { children: React.ReactNode }) {
-  const catalogue = await getCatalogue(), demo = isDemo();
+  const catalogue = await getCatalogue(), demo = isDemo(), shops = demoShops();
   const { header, footer, cats } = await getMenus(catalogue), details = await getDetails(), theme = await getThemeCss(), design = await getDesign(), sections = demo ? (await getSections()).map((s) => ({ key: s.key, name: sectionName(s), visible: true })) : [];
   return (
     <html lang="en" className={[archivo, elegant, friendly, bold].map((f) => f.variable).join(" ")} {...marks(design)} data-shop={details.type === "electronics" ? undefined : details.type} style={design.set === "brand" ? { "--brand": design.brand } as React.CSSProperties : undefined} suppressHydrationWarning={demo}>
@@ -43,7 +44,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
       {(theme || demo) && <head>{theme && <style id="theme" dangerouslySetInnerHTML={{ __html: theme }} />}{demo && <script dangerouslySetInnerHTML={{ __html: boot(design) }} />}</head>}
       <body>
         <a className="skip" href="#main">Skip to content</a>
-        <DesignBase base={design} admin={new URL(process.env.NEXT_PUBLIC_MEDUSA_URL!).origin}><DetailsProvider value={details}><ShopProvider><Header cats={cats} menus={header} /><main id="main" tabIndex={-1}>{children}</main><Footer menus={footer} details={details} /><Chat /><CompareBar /><Tracking />{demo && <DesignPanel sections={sections} sample={`/products/${(catalogue.products.find((p) => p.images.length > 3 && !p.soldOut) ?? catalogue.products[0])?.handle ?? ""}`} />}</ShopProvider></DetailsProvider></DesignBase>
+        <DesignBase base={design} admin={new URL(process.env.NEXT_PUBLIC_MEDUSA_URL!).origin}><DetailsProvider value={details}><ShopProvider>{shops.length > 0 && <DemoBar shops={shops} />}<Header cats={cats} menus={header} /><main id="main" tabIndex={-1}>{children}</main><Footer menus={footer} details={details} /><Chat /><CompareBar /><Tracking />{demo && <DesignPanel shops={shops} sections={sections} sample={`/products/${(catalogue.products.find((p) => p.images.length > 3 && !p.soldOut) ?? catalogue.products[0])?.handle ?? ""}`} />}</ShopProvider></DetailsProvider></DesignBase>
       </body>
     </html>
   );

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { fromPrice, qs, rs } from "@/lib/format";
 import type { HeaderMenus } from "@/lib/menus";
 import type { CardProduct } from "@/lib/types";
+import { useDesign } from "@/lib/use-design";
 import { useAccount } from "./account";
 import { PriceLine } from "./card";
 import { usePanel, useShop } from "./shop";
@@ -55,7 +56,7 @@ function Search() {
 
 export function Header({ cats, menus }: { cats: NavCategory[]; menus: HeaderMenus }) {
   const bar = cats.filter((c) => c.bar), [before, code, after] = menus.offer;
-  const router = useRouter(), { customer } = useAccount();
+  const design = useDesign(), router = useRouter(), { customer } = useAccount();
   const { cart, wish, openCart } = useShop(), path = usePathname(), hdr = useRef<HTMLElement>(null), t = useRef<ReturnType<typeof setTimeout>>(undefined), touch = useRef(false);
   const [mega, setMega] = useState(-1), [rail, setRail] = useState(0), [menu, setMenu] = useState(false), drawer = usePanel(menu, () => setMenu(false));
   useEffect(() => { clearTimeout(t.current); setMega(-1); setMenu(false); }, [path]);
@@ -68,7 +69,7 @@ export function Header({ cats, menus }: { cats: NavCategory[]; menus: HeaderMenu
   }, [mega]);
   const later = (f: () => void, ms: number) => { clearTimeout(t.current); t.current = setTimeout(f, ms); };
   /* Opens on hover; the first tap or Enter opens it too, the second follows the link. */
-  const trig = (i: number) => ({
+  const trig = (i: number) => design.mega === "off" ? {} : ({
     "data-m": i, "aria-expanded": mega === i,
     onPointerEnter: (e: React.PointerEvent) => { if (e.pointerType === "mouse") later(() => { setMega(i); setRail(0); }, mega < 0 ? 120 : 60); },
     onPointerDown: (e: React.PointerEvent) => { touch.current = e.pointerType !== "mouse"; },

@@ -68,6 +68,16 @@ client_max_body_size 10m;
 - Add the shop to Uptime Kuma (you already run it): watch `https://etzin.in` and `https://api.etzin.in/health`.
 - Daily backup: `crontab -e` and add `0 3 * * * cd /opt/commerce-medusa && sh scripts/backup-db.sh`.
 
+## Demo website for clients (optional)
+Shows your products with a **Try designs** panel, where clients change colours, fonts and layouts. Each visitor sees only their own changes. Checkout is switched off and search engines are kept away. It uses about as much memory as the website, so check `free -h` first.
+
+1. Add an `A` record for the demo address, for example `demo.webrik.in`.
+2. In `.env` on the VPS add `COMPOSE_PROFILES=demo` and `DEMO_DOMAIN=demo.webrik.in`.
+3. Run `docker compose up -d --build`.
+4. In CloudPanel add a reverse proxy for the demo address to `http://127.0.0.1:3062`, with a Let's Encrypt certificate.
+
+The demo shares the shop server with the real shop: messages, sign-ups and accounts made there arrive in your real admin.
+
 ## Automatic updates (CI/CD)
 Every push to `main` on GitHub checks the code, then logs in to the VPS, takes a database backup and rebuilds only the Etzin containers.
 Add these in GitHub under **Settings > Secrets and variables > Actions**:

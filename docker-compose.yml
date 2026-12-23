@@ -29,9 +29,9 @@ services:
       BACKEND_URL: https://${API_DOMAIN}
       ADMIN_URL: https://${API_DOMAIN}/app
       STORE_URL: https://${SHOP_DOMAIN}
-      STORE_CORS: https://${SHOP_DOMAIN},https://www.${SHOP_DOMAIN}
+      STORE_CORS: https://${SHOP_DOMAIN},https://www.${SHOP_DOMAIN}${DEMO_DOMAIN:+,https://${DEMO_DOMAIN}}
       ADMIN_CORS: https://${API_DOMAIN}
-      AUTH_CORS: https://${API_DOMAIN},https://${SHOP_DOMAIN},https://www.${SHOP_DOMAIN}
+      AUTH_CORS: https://${API_DOMAIN},https://${SHOP_DOMAIN},https://www.${SHOP_DOMAIN}${DEMO_DOMAIN:+,https://${DEMO_DOMAIN}}
     # Photos: a Docker volume, or a folder on the server when PHOTOS_DIR is set in .env.
     volumes: ["${PHOTOS_DIR:-uploads}:/app/server/static"]
     ports: ["127.0.0.1:${API_PORT:-3061}:9000"]
@@ -47,6 +47,20 @@ services:
       NEXT_PUBLIC_MEDUSA_KEY: ${MEDUSA_PUBLISHABLE_KEY:?Set MEDUSA_PUBLISHABLE_KEY in .env}
       NEXT_PUBLIC_SITE_URL: https://${SHOP_DOMAIN}
     ports: ["127.0.0.1:${SHOP_PORT:-3060}:8000"]
+
+  # The demo website for clients: same products, a "Try designs" panel, no checkout. Runs only when COMPOSE_PROFILES=demo is in .env.
+  demo:
+    profiles: [demo]
+    build: { context: ., dockerfile: apps/storefront/Dockerfile }
+    container_name: etzin-demo
+    restart: unless-stopped
+    depends_on: { backend: { condition: service_healthy } }
+    environment:
+      DEMO_MODE: "true"
+      NEXT_PUBLIC_MEDUSA_URL: https://${API_DOMAIN}
+      NEXT_PUBLIC_MEDUSA_KEY: ${MEDUSA_PUBLISHABLE_KEY}
+      NEXT_PUBLIC_SITE_URL: https://${DEMO_DOMAIN:-demo.invalid}
+    ports: ["127.0.0.1:${DEMO_PORT:-3062}:8000"]
 
 volumes:
   db:

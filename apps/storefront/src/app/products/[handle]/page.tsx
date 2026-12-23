@@ -67,7 +67,7 @@ export default async function Page(props: Props) {
       <aside>{p.inBox.length > 0 && <section id="bxx"><h2>In the box</h2><ul className="bxl">{p.inBox.join(", ").split(/\s*,\s*(?=\d)/).map((x, i) => <li key={i}>{x}</li>)}</ul></section>}
         <section id="spx"><h2>Specifications</h2><table><tbody>{specs.map(([a, b], i) => <tr key={i}><td>{a}</td><td>{b}</td></tr>)}</tbody></table></section>
         {guide && <Link className="gd" href={`/guides/${guide}`}><span>Buying guide</span><b>{GUIDES[guide].title}</b></Link>}</aside></div>
-    {setup.length > 2 && <section><div className="w"><div className="hd"><div><h2>Complete your setup</h2><p className="mut" style={{ marginTop: 4 }}>Popular for {p.tags[0]}</p></div></div><div className="grid">{setup.map((x) => <Card key={x.id} p={toCard(x)} />)}</div></div></section>}
-    {similar.length > 0 && <section className="tint"><div className="w"><div className="hd"><h2>Compare similar products</h2><Link className="lk" href={p.category ? `/categories/${p.category}` : "/products"}>All {p.categoryName || "products"}</Link></div><div className="grid">{similar.map((x) => <Card key={x.id} p={toCard(x)} />)}</div></div></section>}
+    {setup.length > 2 && <section className="rel"><div className="w"><div className="hd"><div><h2>Complete your setup</h2><p className="mut" style={{ marginTop: 4 }}>Popular for {p.tags[0]}</p></div></div><div className="grid">{setup.map((x) => <Card key={x.id} p={toCard(x)} />)}</div></div></section>}
+    {similar.length > 0 && <section className="tint rel"><div className="w"><div className="hd"><h2>Compare similar products</h2><Link className="lk" href={p.category ? `/categories/${p.category}` : "/products"}>All {p.categoryName || "products"}</Link></div><div className="grid">{similar.map((x) => <Card key={x.id} p={toCard(x)} />)}</div></div></section>}
   </>;
 }

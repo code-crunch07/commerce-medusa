@@ -1,5 +1,5 @@
 /* Turning a cart into a paid order, through Medusa's store API. */
-import { call, CartError } from "./cart-api";
+import { call, CartError, lineImage } from "./cart-api";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export type Details = { tel: string; email: string; name: string; a1: string; a2: string; lm: string; pin: string; city: string; state: string; gs: boolean; gst: string; biz: string };
@@ -61,7 +61,7 @@ export async function complete(cart: string): Promise<string | null> {
     throw e;
   }
 }
-export type Order = { id: string; number: number; email: string; date: string; test: boolean; paid: boolean; discount: number; shipping: number; total: number; code: string; address: string[]; phone: string; first: string; gstin: string; business: string; status: Status; lines: { id: string; variantId: string; handle: string; name: string; option: string; image: string | null; qty: number; total: number }[] };
+export type Order = { id: string; number: number; email: string; date: string; test: boolean; paid: boolean; discount: number; shipping: number; total: number; code: string; address: string[]; phone: string; first: string; gstin: string; business: string; status: Status; lines: { id: string; variantId: string; handle: string; ring?: string; name: string; option: string; image: string | null; qty: number; total: number }[] };
 /** Where an order has got to: 0 placed, 1 packed, 2 shipped, 3 delivered */
 export type Status = { stage: number; canceled: boolean; dates: (string | null)[]; tracking: { number: string; url: string }[] };
 export const STAGES = ["Order placed", "Packed", "Shipped", "Delivered"];
@@ -77,7 +77,7 @@ export const ORDER_FIELDS = "fields=+display_id,+status,+email,+created_at,+tota
 export const getOrder = async (id: string) => toOrder((await call(`/store/orders/${encodeURIComponent(id)}?${ORDER_FIELDS}`)).order);
 export function toOrder(o: any): Order {
   const a = o.shipping_address ?? {}, payments = (o.payment_collections ?? []).flatMap((p: any) => p.payments ?? []);
-  const lines = o.items.map((i: any) => ({ id: i.id, variantId: i.variant_id, handle: i.product_handle, name: i.product_title, option: i.variant_title && i.variant_title !== "Default" ? i.variant_title : "", image: i.variant?.metadata?.image ?? i.thumbnail, qty: i.quantity, total: i.unit_price * i.quantity }));
+  const lines = o.items.map((i: any) => ({ id: i.id, variantId: i.variant_id, handle: i.product_handle, name: i.product_title, option: i.variant_title && i.variant_title !== "Default" ? i.variant_title : "", image: lineImage(i), ring: i.metadata?.ring, qty: i.quantity, total: i.unit_price * i.quantity }));
   const items = lines.reduce((s: number, l: any) => s + l.total, 0);
   return {
     id: o.id, number: o.display_id, email: o.email, date: o.created_at, test: payments.some((p: any) => p.provider_id === SYSTEM), paid: o.payment_status === "captured",

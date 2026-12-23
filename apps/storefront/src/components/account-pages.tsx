@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { call } from "@/lib/cart-api";
+import { call, lineHref } from "@/lib/cart-api";
 import { ORDER_FIELDS, pinState, STATES, toMedusa, toOrder, toStatus, type Order, type Status } from "@/lib/checkout";
 import { useEmails, useFeatures } from "@/lib/features";
 import { codeName, plural, rs } from "@/lib/format";
@@ -31,12 +31,12 @@ function useOrders(id?: string) {
 }
 const Wait = ({ bad, what }: { bad: boolean; what: string }) => <p className={bad ? "cerr" : "mut"} role="status">{bad ? `We could not load your ${what}. Reload the page to try again.` : `Loading your ${what}…`}</p>;
 function BuyAgain({ o }: { o: Order }) {
-  const { add, openCart, toast } = useShop(), [busy, setBusy] = useState(false);
-  return <button className="btn p" disabled={busy} onClick={async (e) => { const el = e.currentTarget; setBusy(true); let n = 0; for (const l of o.lines) if (l.variantId && (await add(l.variantId, l.qty))) n++; setBusy(false); if (n) openCart(el, n === o.lines.length ? "Added to your cart" : `${n} of ${o.lines.length} items added. The rest are not available.`); else toast("These items are not available right now."); }}>{busy ? "Adding…" : "Buy again"}</button>;
+  const { add, addRing, openCart, toast } = useShop(), [busy, setBusy] = useState(false);
+  return <button className="btn p" disabled={busy} onClick={async (e) => { const el = e.currentTarget; setBusy(true); let n = 0; for (const l of o.lines) if (l.ring ? await addRing(l.ring) : l.variantId && (await add(l.variantId, l.qty))) n++; setBusy(false); if (n) openCart(el, n === o.lines.length ? "Added to your cart" : `${n} of ${o.lines.length} items added. The rest are not available.`); else toast("These items are not available right now."); }}>{busy ? "Adding…" : "Buy again"}</button>;
 }
 const Return = ({ o }: { o: Order }) => canReturn(o) ? <Link className="btn o" href={`/account/orders/${o.id}#return`}>Return or replace</Link> : null;
 const OrderCard = ({ o }: { o: Order }) => <article className="oc"><header><div><span>Order</span><b>{o.number}</b></div><div><span>Placed</span><b>{day(o.date)}</b></div><div><span>Total</span><b>{rs(o.total)}</b></div><Link className="lk" href={`/account/orders/${o.id}`}>View details</Link></header>
-  <div className="ob"><div><Badge s={o.status} /><p className="ow">{headline(o.status)}</p><div className="ot">{o.lines.slice(0, 4).map((i) => <Link key={i.id} href={`/products/${i.handle}`} title={i.name}><Photo src={i.image} alt={i.name} /></Link>)}<p>{o.lines[0]?.name}{o.lines.length > 1 && <span>and {o.lines.length - 1} more</span>}</p></div></div><div className="oa">{o.status.stage < 3 && !o.status.canceled ? <Link className="btn p" href={`/account/orders/${o.id}`}>Track order</Link> : <BuyAgain o={o} />}<Return o={o} /></div></div></article>;
+  <div className="ob"><div><Badge s={o.status} /><p className="ow">{headline(o.status)}</p><div className="ot">{o.lines.slice(0, 4).map((i) => <Link key={i.id} href={lineHref(i)} title={i.name}><Photo src={i.image} alt={i.name} /></Link>)}<p>{o.lines[0]?.name}{o.lines.length > 1 && <span>and {o.lines.length - 1} more</span>}</p></div></div><div className="oa">{o.status.stage < 3 && !o.status.canceled ? <Link className="btn p" href={`/account/orders/${o.id}`}>Track order</Link> : <BuyAgain o={o} />}<Return o={o} /></div></div></article>;
 const None = () => <div className="nor"><h2>No orders yet</h2><p>Orders you place while logged in appear here. Use <Link className="lk" href="/track">order tracking</Link> for guest orders.</p><Link className="btn p" href="/products">Shop all products</Link></div>;
 
 export function Overview() {

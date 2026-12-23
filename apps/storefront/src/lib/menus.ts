@@ -8,7 +8,7 @@ import { byRank, kept, sellable, toCard, typesIn, typeThumb, type Catalogue } fr
 export type MenuLink = { label: string; url: string };
 type Saved = MenuLink & { visible: boolean };
 type Item = { handle: string; label: string; bar: boolean; visible: boolean; type_order: string[]; hidden_types: string[]; product_id: string | null };
-type Row = { design?: unknown; theme?: Partial<Record<"primary" | "primary_dark" | "accent" | "tint" | "text" | "heading" | "button", string | null>>; brand?: { logo: string | null; favicon: string | null }; contact: Omit<Details, "offer" | "delivery" | "name" | "type">; shop: Pick<Details, "name" | "type">; offer?: { code: string; text: string }; top?: { text: string; offer: string; code: string | null; links: Saved[] }; main?: { links: Saved[] }; phone?: { first: Saved[]; last: Saved[] }; footer?: { columns: { title: string; links: Saved[] }[]; legal: Saved[] }; categories?: { items: Item[] } };
+type Row = { design?: unknown; theme?: Partial<Record<"primary" | "primary_dark" | "accent" | "tint" | "text" | "heading" | "button", string | null>>; brand?: { logo: string | null; favicon: string | null }; contact: Omit<Details, "offer" | "delivery" | "name" | "type" | "ring">; shop: Pick<Details, "name" | "type">; offer?: { code: string; text: string }; top?: { text: string; offer: string; code: string | null; links: Saved[] }; main?: { links: Saved[] }; phone?: { first: Saved[]; last: Saved[] }; footer?: { columns: { title: string; links: Saved[] }[]; legal: Saved[] }; categories?: { items: Item[] } };
 export type HeaderMenus = { /** Null when a shop has no logo yet: its name is written instead. */ logo: string | null; text: string; offer: [string, string, string]; top: MenuLink[]; main: MenuLink[]; first: MenuLink[]; last: MenuLink[] };
 export type FooterMenus = { columns: { title: string; links: MenuLink[] }[]; legal: MenuLink[] };
 
@@ -31,15 +31,15 @@ export async function getThemeCss() {
   if (button) v.push(`--button:${button}`, `--button-dark:color-mix(in srgb,${button} 70%,#000)`);
   let css = v.length ? `html:root{${v.join(";")}}` : "";
   // Headings on light backgrounds only: words on dark pictures and in the footer stay white.
-  if (heading) css += `main :is(h1,h2,.hzh):not(.hzb.light *){color:${heading}}`;
+  if (heading) css += `main :is(h1,h2,.hzh):not(.hzb.light *,.xs *){color:${heading}}`;
   return css;
 }
 /** The design chosen under Design in the admin. */
 export async function getDesign() { try { return cleanDesign((await load()).menus.design); } catch { return DEFAULTS; } }
 /** The browser icon uploaded under Logo and icon, if any. */
 export async function getFavicon() { try { return (await load()).menus.brand?.favicon ?? null; } catch { return null; } }
-const load = () => kept<{ menus: Row; delivery: Details["delivery"] }>("/store/menus");
-export async function getDetails(): Promise<Details> { const { menus: m, delivery } = await load(); return { ...m.contact, ...m.shop, delivery: delivery ?? { charge: null, free_over: null }, offer: m.offer ? { code: m.offer.code, text: m.offer.text } : null }; }
+const load = () => kept<{ menus: Row; ring?: boolean; delivery: Details["delivery"] }>("/store/menus");
+export async function getDetails(): Promise<Details> { const { menus: m, delivery, ring } = await load(); return { ...m.contact, ...m.shop, ring: !!ring, delivery: delivery ?? { charge: null, free_over: null }, offer: m.offer ? { code: m.offer.code, text: m.offer.text } : null }; }
 export async function getMenus({ products, categories }: Catalogue) {
   const { menus: m } = await load(), items = m.categories?.items ?? [];
   const header: HeaderMenus = { logo: m.brand?.logo ?? (m.shop.name === "Etzin" ? "/logo.png" : null), text: m.top?.text ?? "", offer: around(m.top?.offer ?? "", m.top?.code ?? null), top: shown(m.top?.links), main: shown(m.main?.links), first: shown(m.phone?.first), last: shown(m.phone?.last) };

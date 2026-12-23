@@ -2,7 +2,7 @@
 import { useKind } from "./details";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import type { Line } from "@/lib/cart-api";
+import { lineHref, type Line } from "@/lib/cart-api";
 import content from "@/lib/content.json";
 import { plural, rs } from "@/lib/format";
 import type { CardProduct } from "@/lib/types";
@@ -30,10 +30,10 @@ export function CartPage({ popular }: { popular: CardProduct[] }) {
   return <>
     <div className="w ch"><Steps n={0} /><h1>Your cart</h1></div>
     <div className="w cart"><div><FreeBar cart={cart!} />{undoBar}
-      <ul className="cl2">{cart!.lines.map((l) => { const sv = (l.mrp - l.price) * l.qty, h = `/products/${l.handle}`; return <li key={l.id}>
+      <ul className="cl2">{cart!.lines.map((l) => { const sv = (l.mrp - l.price) * l.qty, h = lineHref(l); return <li key={l.id}>
         <Link className="ci" href={h} tabIndex={-1} aria-hidden="true"><Photo src={l.image} /></Link><div className="cm"><h3><Link href={h}>{l.name}</Link></h3>{l.option && <p className="mut">{l.option}</p>}</div>
         <div className="cp2"><span className="price">{rs(l.price * l.qty)}</span>{sv > 0 && <><s>{rs(l.mrp * l.qty)}</s><span className="sv">Save {rs(sv)}</span></>}{l.qty > 1 && <span className="mut">{rs(l.price)} each</span>}</div>
-        <div className="ca2"><div className="qty"><button onClick={() => setQty(l, l.qty - 1)} aria-label={l.qty > 1 ? `Decrease quantity of ${l.name}` : `Remove ${l.name}`}>{l.qty > 1 ? "−" : <Icon n="bin" />}</button><output>{l.qty}</output><button onClick={() => setQty(l, l.qty + 1)} disabled={l.qty > 98} aria-label={`Increase quantity of ${l.name}`}>+</button></div><button className="lk" onClick={() => save(l)}>Move to wishlist</button><button className="lk q2" onClick={() => setQty(l, 0)}>Remove</button></div></li>; })}</ul>
+        <div className="ca2"><div className="qty"><button onClick={() => setQty(l, l.qty - 1)} aria-label={l.qty > 1 ? `Decrease quantity of ${l.name}` : `Remove ${l.name}`}>{l.qty > 1 ? "−" : <Icon n="bin" />}</button><output>{l.qty}</output><button onClick={() => setQty(l, l.qty + 1)} disabled={l.qty > 98} aria-label={`Increase quantity of ${l.name}`}>+</button></div>{!l.ring && <button className="lk" onClick={() => save(l)}>Move to wishlist</button>}<button className="lk q2" onClick={() => setQty(l, 0)}>Remove</button></div></li>; })}</ul>
       <Link className="lk" href="/products">Continue shopping</Link></div>
       <aside className="sum"><h2>Order summary</h2><Points /><Coupon /><Totals cart={cart!} shipping={shipping} /><Link className="btn p full" href="/checkout"><Icon n="lock" />Checkout</Link><ul className="ass"><li><Icon n="back" />7-day returns</li><li><Icon n="bill" />GST invoice available</li></ul><div className="rzc"><span>Secure payments by</span><Mark html={content.marks.razorpay} /></div></aside></div>
     {also.length > 2 && <section className="tint"><div className="w"><div className="hd"><h2>You may also need</h2></div><div className="grid">{also.map((p) => <Card key={p.id} p={p} />)}</div></div></section>}

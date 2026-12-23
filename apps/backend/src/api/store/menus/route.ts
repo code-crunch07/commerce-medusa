@@ -1,5 +1,6 @@
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http";
 import { publicDelivery } from "../../../lib/delivery";
+import { integration } from "../../../lib/integrations";
 import { activeCodes, CONTACT, menus, SHOP } from "../../../lib/menus";
 
 export async function GET(req: MedusaRequest, res: MedusaResponse) {
@@ -9,5 +10,6 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
   const on = await activeCodes(req.scope, [top?.code, offer?.code].filter((x): x is string => !!x));
   if (top?.code && !on.has(top.code)) all.top = { ...all.top, offer: "", code: null };
   if (offer && (!offer.visible || !on.has(offer.code))) delete all.offer;
-  res.json({ menus: { ...all, contact: all.contact ?? CONTACT, shop: { ...SHOP, ...all.shop } }, delivery: await publicDelivery(req.scope).catch(() => ({ charge: null, free_over: null })) });
+  const shop = { ...SHOP, ...all.shop };
+  res.json({ ring: shop.type === "jewellery" && !!(await integration("ring").catch(() => null)), menus: { ...all, contact: all.contact ?? CONTACT, shop }, delivery: await publicDelivery(req.scope).catch(() => ({ charge: null, free_over: null })) });
 }

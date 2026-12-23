@@ -1,0 +1,2 @@
+/** The diamond shapes on the homepage and what to say about each. */
+export const SHAPES: [string, string][] = [["Round", "The brightest of them all. Never looks dated."], ["Oval", "Looks larger than its weight and flatters every hand."], ["Emerald", "Long, clean steps. Quiet and very sure of itself."], ["Marquise", "Pointed at both ends, like petals around a centre."], ["Pear", "Round at one end, a point at the other."]];

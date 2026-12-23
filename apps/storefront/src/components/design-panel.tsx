@@ -13,6 +13,8 @@ const SETS: [Design["set"], string, string[]][] = [
   ["rose", "Wine and blush", ["#7A1F3D", "#EBB8A6", "#F8EDEC"]], ["plum", "Plum and gold", ["#47295E", "#D9B45B", "#F1ECF5"]], ["black", "Black and white", ["#17171A", "#D6D6DA", "#F2F2F3"]],
 ];
 type Pick = { k: Key; t: string; o: [string, string][] };
+/** A complete design of its own. The choices that only change the classic one are hidden while it is used. */
+const STYLE: Pick = { k: "style", t: "Shop design", o: [["classic", "Classic"], ["jewel", "Jewellery"], ["fashion", "Fashion"]] };
 const LOOK: Pick[] = [
   { k: "font", t: "Heading font", o: [["clean", "Clean"], ["elegant", "Elegant"], ["friendly", "Friendly"], ["bold", "Bold"]] },
   { k: "body", t: "Text font", o: [["archivo", "Archivo"], ["poppins", "Poppins"], ["dm", "DM Sans"], ["jakarta", "Jakarta"], ["lora", "Lora"]] },
@@ -55,10 +57,10 @@ const PRODUCT: Pick[] = [
   { k: "key", t: "Key features by the price", o: [["on", "Shown"], ["off", "Hidden"]] },
   { k: "rel", t: "Related products", o: [["grid", "Grid"], ["row", "Sliding row"]] },
 ];
-const TABS: [string, Pick[]][] = [["Look", LOOK], ["Header", HEAD], ["Home", HOME], ["Products", LIST], ["Product page", PRODUCT], ["Footer", FOOT]];
+const ALL: [string, Pick[]][] = [["Look", LOOK], ["Header", HEAD], ["Home", HOME], ["Products", LIST], ["Product page", PRODUCT], ["Footer", FOOT]], OWN: [string, Pick[]][] = [["Look", []]];
 
 /** Shown as separate boxes, since their names are longer. */
-const STYLES: Key[] = ["head", "menu", "drop", "slide", "card", "foot", "body", "page", "info"];
+const STYLES: Key[] = ["style", "head", "menu", "drop", "slide", "card", "foot", "body", "page", "info"];
 
 type Section = { key: string; name: string; visible: boolean };
 /** Show, hide and reorder the homepage sections. */
@@ -77,7 +79,7 @@ function Sections({ list, onChange }: { list: Section[]; onChange: (l: Section[]
 
 /** Lets a client try designs on the demo website. The page stays in view and changes as they choose. */
 export function DesignPanel({ sample, sections, shops }: { sample: string; sections: Section[]; shops: DemoShop[] }) {
-  const d = useDesign(), base = useContext(Base), { toast } = useShop(), path = usePathname(), [open, setOpen] = useState(false), [tab, setTab] = useState(0), btn = useRef<HTMLButtonElement>(null), box = useRef<HTMLDivElement>(null);
+  const d = useDesign(), base = useContext(Base), { toast } = useShop(), path = usePathname(), [open, setOpen] = useState(false), [at, setTab] = useState(0), TABS = d.style === "classic" ? ALL : OWN, tab = TABS === OWN ? 0 : at, btn = useRef<HTMLButtonElement>(null), box = useRef<HTMLDivElement>(null);
   const close = () => { setOpen(false); requestAnimationFrame(() => btn.current?.focus()); };
   useEffect(() => { if (open) box.current?.querySelector<HTMLElement>("[aria-selected=true]")?.focus(); }, [open]);
   const set = (c: Partial<Design>) => setDesign({ ...d, ...c }, base), changed = encode(d) !== encode(base);
@@ -98,7 +100,9 @@ export function DesignPanel({ sample, sections, shops }: { sample: string; secti
     <div className="dpb" id="dpp" role="tabpanel" aria-labelledby={`dpt${tab}`}>
       {lost && <Link className="lk" href={lost[0]}>{lost[1]}</Link>}
       {tab === 0 && shops.length > 0 && <fieldset><legend>Demo shop</legend><ShopLinks shops={shops} /></fieldset>}
-      {tab === 0 && <fieldset><legend>Colours</legend><div className="dps">
+      {tab === 0 && group(STYLE)}
+      {TABS === OWN && <p className="mut">This design has its own header, homepage, product pages and colours. Choose Classic to change each part.</p>}
+      {tab === 0 && TABS === ALL && <fieldset><legend>Colours</legend><div className="dps">
         {SETS.map(([v, t, c]) => <label key={v}><input type="radio" name="d-set" checked={d.set === v} onChange={() => set({ set: v })} /><span><i>{c.length ? c.map((x) => <u key={x} style={{ background: x }} />) : <><u className="s1" /><u className="s2" /><u className="s3" /></>}</i>{t}</span></label>)}
         <label className="dpc"><input type="color" aria-label="Your brand colour" value={d.brand.toLowerCase()} onChange={(e) => set({ set: "brand", brand: readable(e.target.value) })} /><span data-on={d.set === "brand" || undefined}>Your brand colour</span></label>
       </div></fieldset>}

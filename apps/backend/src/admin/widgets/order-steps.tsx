@@ -5,6 +5,7 @@ import { Check } from "@medusajs/icons"
 import { Button, Container, Heading, Text, toast, usePrompt } from "@medusajs/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Link } from "react-router-dom"
+import { useCounts } from "../lib/overview"
 import { printSlip } from "../lib/packing-slip"
 import { request } from "../lib/request"
 import { type Req, RETURN } from "../lib/returns"
@@ -18,6 +19,8 @@ const OrderSteps = ({ data }: DetailWidgetProps<AdminOrder>) => {
   const all = !["not_fulfilled", "partially_fulfilled", "partially_shipped", "partially_delivered", "canceled"].includes(o.fulfillment_status) || !(o.items ?? []).some((i: any) => Number(i.detail?.fulfilled_quantity ?? 0) < Number(i.quantity))
   const every = (k: string) => all && boxes.length > 0 && boxes.every((f) => f[k]), off = o.status === "canceled", paid = latest(pays.map((p) => p.captured_at)), collected = ["captured", "refunded", "partially_refunded"].includes(o.payment_status)
   const { data: asked } = useQuery({ queryKey: ["requests", "order", o.id], queryFn: () => request<{ requests: Req[] }>(`/admin/return-requests?order_id=${o.id}`) }), back = asked?.requests[0]
+  // Rings designed on the website: the workshop needs every choice, which Medusa's own order lines do not show.
+  const rings = ((o.items ?? []) as any[]).filter((i) => i.metadata?.ring), shop = useCounts().data
   const steps = [
     { name: "Ordered", at: o.created_at, done: true }, { name: "Paid", at: paid, done: collected }, { name: "Packed", at: latest(boxes.map((f) => f.packed_at)), done: every("packed_at") },
     { name: "Shipped", at: latest(boxes.map((f) => f.shipped_at)), done: every("shipped_at") }, { name: "Delivered", at: latest(boxes.map((f) => f.delivered_at)), done: every("delivered_at") },
@@ -48,6 +51,7 @@ const OrderSteps = ({ data }: DetailWidgetProps<AdminOrder>) => {
         </div>
       </div>
       {back && <div className="etz-check mx-6 mb-5 flex flex-wrap items-center justify-between gap-3"><Text size="small"><b className="font-medium">The customer asked for a {back.kind === "refund" ? "refund" : "replacement"}.</b> {back.reason}. {RETURN[back.status].label}.</Text><Link className="text-ui-fg-interactive text-sm font-medium" to={`/returns/${back.id}`}>Open the request</Link></div>}
+      {!off && rings.map((i) => <div key={i.id} className="etz-check mx-6 mb-5 flex flex-wrap items-center justify-between gap-3"><Text size="small" className="min-w-0 flex-1 basis-64"><b className="font-medium">{Number(i.quantity) > 1 ? `Make ${Number(i.quantity)} of this ring` : "Ring to make"}: {i.product_title}.</b> {i.variant_title}. About {i.metadata.ring_grams} g of gold.</Text>{shop?.store_url && <a className="text-ui-fg-interactive text-sm font-medium" href={`${shop.store_url}/build?ring=${encodeURIComponent(i.metadata.ring)}`} target="_blank" rel="noopener noreferrer">See it in 3D</a>}</div>)}
       {!off && <ol>{steps.map((s, i) => <li key={s.name} data-done={s.done || undefined} aria-current={!s.done && steps[i - 1]?.done ? "step" : undefined}><i aria-hidden="true">{s.done && <Check />}</i><span><b>{s.name}</b>{s.done ? s.at && <small>{when(s.at)}</small> : <small>{i === 1 && test ? "Test payment" : "Not yet"}</small>}</span></li>)}</ol>}
     </Container>
   )

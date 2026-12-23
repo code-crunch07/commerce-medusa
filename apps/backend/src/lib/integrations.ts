@@ -2,7 +2,8 @@ import { createCipheriv, createDecipheriv, createHash, randomBytes } from "crypt
 
 /* Every service the shop can connect from the admin. Keys are typed there, stored encrypted, and read again on each use, so no restart is needed. */
 export type FieldDef = { key: string; label: string; secret?: boolean; hint?: string; optional?: boolean; pattern?: RegExp; wrong?: string; options?: string[]; fallback?: string; env?: string };
-export type Def = { key: string; name: string; group: "Payments and orders" | "Customers" | "Messages" | "Login" | "Marketing" | "AI"; about: string; help: { label: string; url: string } | null; steps: string[]; fields: FieldDef[]; test?: boolean; /** On from the start, until someone switches it off. */ on?: boolean };
+export type Def = { key: string; name: string; group: "Payments and orders" | "Customers" | "Messages" | "Login" | "Marketing" | "AI" | "Jewellery"; about: string; help: { label: string; url: string } | null; steps: string[]; fields: FieldDef[]; test?: boolean; /** On from the start, until someone switches it off. */ on?: boolean };
+const NUMBER = /^\d{1,7}(\.\d{1,2})?$/;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export const DEFS: Def[] = [
@@ -61,6 +62,17 @@ export const DEFS: Def[] = [
     fields: [{ key: "id", label: "Project ID", pattern: /^[a-z0-9]{8,14}$/, wrong: "The Project ID is a short code of small letters and numbers, for example ab12cd34ef." }] },
   { key: "meta", name: "Meta Pixel", group: "Marketing", about: "Measures Facebook and Instagram ads. Loads only after a visitor accepts.", help: { label: "Open Meta Events Manager", url: "https://business.facebook.com/events_manager2" }, steps: [],
     fields: [{ key: "id", label: "Pixel ID", pattern: /^\d{10,20}$/, wrong: "The Pixel ID is a long number." }] },
+  { key: "ring", name: "Ring builder", group: "Jewellery", about: "Customers design their own ring, turn it around in 3D and order it at a price worked out from your rates.", help: null,
+    steps: ["The rates below are examples. Put in your own before you switch this on.", "Prices include 3% GST. A new rate changes new rings at once. Rings already in a cart keep their price.", "It shows in shops that sell jewellery and use the Jewellery design."],
+    fields: [{ key: "gold_18", label: "18K gold, rupees per gram", pattern: NUMBER, wrong: "18K gold, rupees per gram: type a number, without commas or the rupee sign.", fallback: "10500", hint: "Change this when the gold rate changes." },
+      { key: "gold_14", label: "14K gold, rupees per gram", pattern: NUMBER, wrong: "14K gold, rupees per gram: type a number, without commas or the rupee sign.", fallback: "8200" },
+      { key: "diamond", label: "1 carat natural diamond, in rupees", pattern: NUMBER, wrong: "1 carat natural diamond, in rupees: type a number, without commas or the rupee sign.", fallback: "235000", hint: "An oval in E,F VS. Other shapes, qualities and weights are worked out from this." },
+      { key: "lab", label: "Lab grown diamond, percent of the natural price", pattern: NUMBER, wrong: "Lab grown diamond, percent of the natural price: type a number, without commas or the rupee sign.", fallback: "16" },
+      { key: "small", label: "Small diamonds, rupees per carat", pattern: NUMBER, wrong: "Small diamonds, rupees per carat: type a number, without commas or the rupee sign.", fallback: "90000" },
+      { key: "making", label: "Making charge for every ring, in rupees", pattern: NUMBER, wrong: "Making charge for every ring, in rupees: type a number, without commas or the rupee sign.", fallback: "6500" },
+      { key: "making_percent", label: "Making charge, percent of the gold value", pattern: NUMBER, wrong: "Making charge, percent of the gold value: type a number, without commas or the rupee sign.", fallback: "16" },
+      { key: "setting", label: "Setting small diamonds, rupees per carat", pattern: NUMBER, wrong: "Setting small diamonds, rupees per carat: type a number, without commas or the rupee sign.", fallback: "9000" },
+      { key: "days", label: "Days to make a ring", optional: true, pattern: /^\d{1,3}$/, wrong: "Days to make a ring: type a whole number.", hint: "Shown to customers. Leave it empty to show nothing." }] },
 ];
 export const defOf = (key: string) => DEFS.find((d) => d.key === key);
 

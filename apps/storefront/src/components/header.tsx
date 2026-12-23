@@ -54,11 +54,23 @@ function Search() {
   );
 }
 
+/** The menu that slides in on phones, shared by every shop design. */
+export function MenuDrawer({ cats, menus, close, children }: { cats: NavCategory[]; menus: HeaderMenus; close: () => void; children?: React.ReactNode }) {
+  const drawer = usePanel(true, close);
+  return <div id="lay"><div className="veil" onClick={close} /><div className="drawer" ref={drawer} role="dialog" aria-modal="true" aria-label="Menu" onClick={(e) => (e.target as HTMLElement).closest("a") && close()}>
+      <div className="h">Menu<button className="x" aria-label="Close menu" onClick={close}><Icon n="x" /></button></div>
+      {menus.first.map((l, i) => <Go key={i} to={l.url}>{l.label}</Go>)}
+      {cats.map((c) => <details key={c.handle}><summary>{c.name}<Icon n="down" /></summary><Link href={`/categories/${c.handle}`}><b>All {c.name}</b><span>{c.count}</span></Link>{c.types.map((x) => <Link key={x.name} href={`/categories/${c.handle}${qs({ sub: x.name })}`}>{x.name}<span>{x.count}</span></Link>)}</details>)}
+      {children}
+      {menus.last.map((l, i) => <Go key={i} to={l.url}>{l.label}</Go>)}
+    </div></div>;
+}
+
 export function Header({ cats, menus }: { cats: NavCategory[]; menus: HeaderMenus }) {
   const bar = cats.filter((c) => c.bar), [before, code, after] = menus.offer;
   const design = useDesign(), router = useRouter(), { customer } = useAccount(), { name } = useDetails();
   const { cart, wish, openCart } = useShop(), path = usePathname(), hdr = useRef<HTMLElement>(null), t = useRef<ReturnType<typeof setTimeout>>(undefined), touch = useRef(false);
-  const [mega, setMega] = useState(-1), [rail, setRail] = useState(0), [menu, setMenu] = useState(false), drawer = usePanel(menu, () => setMenu(false));
+  const [mega, setMega] = useState(-1), [rail, setRail] = useState(0), [menu, setMenu] = useState(false);
   useEffect(() => { clearTimeout(t.current); setMega(-1); setMenu(false); }, [path]);
   useEffect(() => { const f = () => document.documentElement.style.setProperty("--hh", hdr.current!.offsetHeight + "px"), o = new ResizeObserver(f); o.observe(hdr.current!); return () => o.disconnect(); }, []);
   useEffect(() => {
@@ -106,12 +118,7 @@ export function Header({ cats, menus }: { cats: NavCategory[]; menus: HeaderMenu
       </nav>
     </header>
     <nav id="bot" aria-label="Quick links">{bottom.map(([h, i, l]) => h ? <Link key={l} href={h} className={cur(h)}><em><Icon n={i} />{i === "heart" && badge("wn", wish.length)}</em>{l}</Link> : <button key={l} onClick={() => setMenu(true)}><em><Icon n={i} /></em>{l}</button>)}</nav>
-    {menu && <div id="lay"><div className="veil" onClick={() => setMenu(false)} /><div className="drawer" ref={drawer} role="dialog" aria-modal="true" aria-label="Menu" onClick={(e) => (e.target as HTMLElement).closest("a") && setMenu(false)}>
-      <div className="h">Menu<button className="x" aria-label="Close menu" onClick={() => setMenu(false)}><Icon n="x" /></button></div>
-      {menus.first.map((l, i) => <Go key={i} to={l.url}>{l.label}</Go>)}
-      {cats.map((c) => <details key={c.handle}><summary>{c.name}<Icon n="down" /></summary><Link href={`/categories/${c.handle}`}><b>All {c.name}</b><span>{c.count}</span></Link>{c.types.map((x) => <Link key={x.name} href={`/categories/${c.handle}${qs({ sub: x.name })}`}>{x.name}<span>{x.count}</span></Link>)}</details>)}
-      {menus.last.map((l, i) => <Go key={i} to={l.url}>{l.label}</Go>)}
-    </div></div>}
+    {menu && <MenuDrawer cats={cats} menus={menus} close={() => setMenu(false)} />}
     <SideCart />
   </>;
 }

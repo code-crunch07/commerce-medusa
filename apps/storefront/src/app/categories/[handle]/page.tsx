@@ -15,5 +15,5 @@ export default async function Page(p: Props) {
   if (!c) notFound();
   const l = products.filter((x) => x.category === c.handle), params = await p.searchParams, sub = one(params.sub);
   // A link to a product type that was renamed or deleted opens the whole category.
-  return <Listing products={l} categories={categories} params={sub && !l.some((x) => x.type === sub) ? { ...params, sub: undefined } : params} title={c.name} text={c.description} category={c.handle} crumbs={[[c.name]]} />;
+  return <Listing products={l} all={products} categories={categories} params={sub && !l.some((x) => x.type === sub) ? { ...params, sub: undefined } : params} title={c.name} text={c.description} category={c.handle} crumbs={[[c.name]]} />;
 }

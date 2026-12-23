@@ -78,7 +78,7 @@ const Preview = ({ d, show, at, note }: { d: Design; note?: string; at?: "foot";
 const DesignPage = () => {
   const client = useQueryClient()
   const { data, error } = useQuery({ queryKey: ["menus"], queryFn: () => request<{ menus: Record<string, unknown> }>("/admin/menus") })
-  const [mine, setMine] = useState<Design | null>(null), [tab, setTab] = useState(0), [busy, setBusy] = useState(false), [link, setLink] = useState(""), [wrong, setWrong] = useState("")
+  const [mine, setMine] = useState<Design | null>(null), [open, setTab] = useState(0), [busy, setBusy] = useState(false), [link, setLink] = useState(""), [wrong, setWrong] = useState("")
   const home = useQuery({ queryKey: ["homepage"], queryFn: () => request<{ sections: Section[] }>("/admin/homepage") }), sections = home.data?.sections ?? [], [code, setCode] = useState<string | null>(null)
   const saved = cleanDesign(data?.menus.design), d = mine ?? saved, restyled = !same(d, saved), list = arrange(sections, code ?? ""), now = homeCode(list), moved = now !== homeCode(sections), changed = restyled || moved
   const added = list.some((x) => x.visible && !sections.find((s) => s.key === x.key)?.visible)
@@ -87,6 +87,8 @@ const DesignPage = () => {
   useEffect(() => { if (!changed) return; const f = (e: BeforeUnloadEvent) => e.preventDefault(); addEventListener("beforeunload", f); return () => removeEventListener("beforeunload", f) }, [changed])
   if (error) return <Container><Text>{(error as Error).message}</Text></Container>
   if (!data) return <Container><Text className="text-ui-fg-subtle">Loading…</Text></Container>
+  // The Jewellery and Fashion designs have a look, pages and colours of their own, so only the design itself can be chosen.
+  const own = d.style !== "classic", tabs = own ? TABS.slice(0, 1).map((t) => ({ ...t, choices: t.choices.filter((c) => c.key === "style") })) : TABS, tab = own ? 0 : open
   const shown = list.length ? { ...d, home: now } : d
   const set = (c: Design) => setMine({ ...d, ...c })
   const save = async () => {
@@ -102,7 +104,7 @@ const DesignPage = () => {
     if (!x) return setWrong("This link has no design in it. On the demo website, press Copy this design and paste that link here.")
     setMine({ ...x.design, brand: readable(x.design.brand) }); setCode(x.home || null); setLink(""); setWrong(""); toast.success("Design filled in. Check the preview, then save.")
   }
-  const move = (e: React.KeyboardEvent) => { const s = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (!s) return; e.preventDefault(); const n = (tab + s + TABS.length) % TABS.length; setTab(n); document.getElementById(`dsg-t${n}`)?.focus() }
+  const move = (e: React.KeyboardEvent) => { const s = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (!s) return; e.preventDefault(); const n = (tab + s + tabs.length) % tabs.length; setTab(n); document.getElementById(`dsg-t${n}`)?.focus() }
   return (
     <div className="flex flex-col gap-3">
       <Container className="flex flex-wrap items-center justify-between gap-3 px-6 py-4">
@@ -124,11 +126,11 @@ const DesignPage = () => {
       <div className="grid grid-cols-1 gap-3 xl:grid-cols-[400px_minmax(0,1fr)]">
         <Container className="p-0 xl:self-start">
           <div role="tablist" aria-label="What to change" className="flex overflow-x-auto border-b px-4" onKeyDown={move}>
-            {TABS.map((t, i) => <button key={t.name} id={`dsg-t${i}`} type="button" role="tab" aria-selected={tab === i} aria-controls="dsg-p" tabIndex={tab === i ? 0 : -1} onClick={() => setTab(i)}
+            {tabs.map((t, i) => <button key={t.name} id={`dsg-t${i}`} type="button" role="tab" aria-selected={tab === i} aria-controls="dsg-p" tabIndex={tab === i ? 0 : -1} onClick={() => setTab(i)}
               className={`focus-visible:shadow-borders-interactive-with-focus whitespace-nowrap border-b-2 px-1.5 py-3 text-[13px] font-medium outline-none ${tab === i ? "border-ui-fg-base text-ui-fg-base" : "text-ui-fg-subtle border-transparent"}`}>{t.name}</button>)}
           </div>
           <div id="dsg-p" role="tabpanel" aria-labelledby={`dsg-t${tab}`} className="flex flex-col gap-5 px-6 py-5">
-            {tab === 0 && <fieldset><legend className="mb-2 text-sm font-medium">Colours</legend>
+            {tab === 0 && !own && <fieldset><legend className="mb-2 text-sm font-medium">Colours</legend>
               <div className="grid grid-cols-2 gap-2">{SETS.map((s) => { const on = d.set === s.value; return (
                 <label key={s.value} className={`flex min-h-10 items-center gap-2 border px-2 py-1.5 text-[13px] leading-tight ${FOCUS} ${on ? "border-ui-fg-base bg-ui-bg-base-hover font-medium" : ""}`}>
                   <input type="radio" name="dsg-set" className={HIDE} checked={on} onChange={() => set({ set: s.value })} />
@@ -137,16 +139,17 @@ const DesignPage = () => {
               {d.set === "shop" && <Text size="xsmall" className="text-ui-fg-subtle mt-2">Change each colour under <Link to="/colours" className="underline">Colours</Link>.</Text>}
               {d.set === "brand" && <div className="mt-2 flex items-center gap-3"><input type="color" aria-label="Brand colour" value={d.brand.toLowerCase()} onChange={(e) => set({ brand: readable(e.target.value) })} className="h-10 w-12 shrink-0 cursor-pointer border bg-transparent p-0.5" /><Text size="xsmall" className="text-ui-fg-subtle">{d.brand}. Light colours are darkened until white text on them can be read.</Text></div>}
             </fieldset>}
-            {TABS[tab].sections && (home.error ? <Text size="small">{(home.error as Error).message}</Text> : home.data ? <Sections list={list} onChange={(l) => setCode(homeCode(l))} /> : <Text size="small" className="text-ui-fg-subtle">Loading…</Text>)}
-            {TABS[tab].choices.map((c) => <fieldset key={c.key}><legend className="mb-2 text-sm font-medium">{c.title}</legend>
+            {tabs[tab].sections && (home.error ? <Text size="small">{(home.error as Error).message}</Text> : home.data ? <Sections list={list} onChange={(l) => setCode(homeCode(l))} /> : <Text size="small" className="text-ui-fg-subtle">Loading…</Text>)}
+            {tabs[tab].choices.map((c) => <fieldset key={c.key}><legend className="mb-2 text-sm font-medium">{c.title}</legend>
               <div className={c.boxes ? "grid grid-cols-2 gap-2" : "flex"}>{c.options.map(([v, name], i) => { const on = d[c.key] === v; return (
                 <label key={v} className={`flex min-h-9 flex-1 items-center justify-center border px-2 py-1 text-center text-[13px] leading-tight ${i && !c.boxes ? "-ml-px" : ""} ${FOCUS} ${on ? "bg-ui-button-inverted text-ui-fg-on-inverted font-medium" : ""}`}>
                   <input type="radio" name={`dsg-${c.key}`} className={HIDE} checked={on} onChange={() => set({ [c.key]: v })} />{name}
                 </label>) })}</div>
             </fieldset>)}
+            {own && <Text size="small" className="text-ui-fg-subtle">This design has its own header, homepage, product pages, colours and fonts, so there is nothing else to choose here. Your products, <Link to="/slides" className="underline">slides</Link> and menus fill it.</Text>}
           </div>
         </Container>
-        <Preview d={shown} show={TABS[tab].show} at={TABS[tab].at} note={added ? "Sections you have turned on appear about a minute after you save." : undefined} />
+        <Preview d={shown} show={tabs[tab].show} at={tabs[tab].at} note={d.style !== saved.style ? "A new shop design appears here about a minute after you save." : added ? "Sections you have turned on appear about a minute after you save." : undefined} />
       </div>
     </div>
   )

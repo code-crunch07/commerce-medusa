@@ -13,6 +13,7 @@ export const SETS: { value: string; name: string; colours: string[] }[] = [
 ];
 export const TABS: { name: string; show: "home" | "list" | "product"; /** The part of the page the preview scrolls to. */ at?: "foot"; sections?: boolean; choices: Choice[] }[] = [
   { name: "Look", show: "home", choices: [
+    { key: "style", title: "Shop design", boxes: true, options: [["classic", "Classic"], ["jewel", "Jewellery"], ["fashion", "Fashion"]] },
     { key: "font", title: "Heading font", options: [["clean", "Clean"], ["elegant", "Elegant"], ["friendly", "Friendly"], ["bold", "Bold"]] },
     { key: "body", title: "Text font", boxes: true, options: [["archivo", "Archivo"], ["poppins", "Poppins"], ["dm", "DM Sans"], ["jakarta", "Jakarta"], ["lora", "Lora"]] },
     { key: "edge", title: "Corners", options: [["square", "Square"], ["round", "Rounded"]] },

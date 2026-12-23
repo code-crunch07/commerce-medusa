@@ -3,9 +3,11 @@ import Link from "next/link";
 import { useState } from "react";
 import { plural, rs, sized } from "@/lib/format";
 import type { CardProduct } from "@/lib/types";
+import { useDesign } from "@/lib/use-design";
 import { CompareButton } from "./compare";
 import { useShop } from "./shop";
 import { Stars } from "./stars";
+import { StyleCard } from "./style/card";
 import { Icon, Photo } from "./ui";
 
 export function CartButton({ p }: { p: CardProduct }) {
@@ -33,7 +35,9 @@ export function WishButton({ p, text }: { p: CardProduct; text?: boolean }) {
     ? <button className="lk" aria-pressed={on} onClick={() => toggleWish(p.id)}>{on ? "Saved to wishlist" : "Save to wishlist"}</button>
     : <button className="wish" aria-pressed={on} aria-label={`Save ${p.name}`} onClick={() => toggleWish(p.id)}><Icon n="heart" /></button>;
 }
-export function Card({ p }: { p: CardProduct }) {
+/** The product card of the shop design in use. */
+export function Card({ p }: { p: CardProduct }) { const { style } = useDesign(); return style === "classic" ? <Classic p={p} /> : <StyleCard s={style} p={p} />; }
+function Classic({ p }: { p: CardProduct }) {
   const [hover, setHover] = useState(false), [ready, setReady] = useState(false);
   return (
     <article className={`card${p.soldOut ? " oos" : ""}${ready ? " two-img" : ""}`} onPointerEnter={(e) => e.pointerType === "mouse" && setHover(true)}>

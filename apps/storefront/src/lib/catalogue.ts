@@ -27,6 +27,8 @@ export const kept = <T>(path: string, seconds = 20): Promise<T> => store<T>(path
 const FIELDS = "*variants.calculated_price,+variants.metadata,+metadata,*categories,*tags,+external_id,+variants.inventory_quantity,+variants.manage_inventory,+variants.allow_backorder";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
+/** Photos uploaded in the admin, and the free Unsplash photos of the sample shops. */
+const OURS = /\/static\/|^https:\/\/images\.unsplash\.com\//;
 type Ratings = Map<string, { average: number; count: number }>;
 /** Details typed in the admin on the product page: jewellery first, then clothes. */
 const DETAILS: [string, string][] = [["metal", "Metal"], ["purity", "Purity"], ["weight", "Metal weight"], ["stone", "Stone"], ["stone_weight", "Stone weight"], ["certificate", "Hallmark or certificate"],
@@ -53,7 +55,7 @@ function toProduct(p: any, ratings: Ratings, shop: string): Product | null {
   const top = p.categories?.find((c: any) => !c.parent_category_id), sub = top && p.categories.find((c: any) => c.parent_category_id === top.id);
   const images = [...(p.images ?? [])].sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0)).map((i) => i.url as string);
   // Products without our own photo show "Photo coming soon" rather than an unchecked one.
-  const image = p.thumbnail && p.external_id && !p.thumbnail.includes("/static/") ? null : p.thumbnail || null;
+  const image = p.thumbnail && p.external_id && !OURS.test(p.thumbnail) ? null : p.thumbnail || null;
   const type = sub?.name ?? top?.name ?? "", fullName = m.full_name || p.title, brand = m.brand || shop;
   // Metal, colour and so on can be a choice on the product, or one fixed detail. A size that is sold out is not offered in the filters.
   const typed = m.jewellery ?? m.fashion ?? {}, made = !!(m.jewellery ?? m.fashion);
@@ -63,11 +65,13 @@ function toProduct(p: any, ratings: Ratings, shop: string): Product | null {
   })) as Product["facts"];
   const details = made ? DETAILS.flatMap(([k, t]): [string, string][] => { const v = k in facts ? facts[k as FacetKey].join(", ") : typed[k]; return v ? [[t, String(v)]] : []; }) : [];
   const sizeChart = String(typed.size_chart ?? "").split("\n").map((l) => l.split(",").map((x) => x.trim())).filter((r) => r.length > 1);
+  const sizeOf = made ? Object.keys(d.attrs).find((k) => /size$/i.test(k)) : undefined, same = (v: Variant) => Object.entries(v.attrs).every(([k, x]) => k === sizeOf || x === d.attrs[k]);
+  const sizes = sizeOf ? variants.filter((v) => !v.soldOut && v.attrs[sizeOf] && same(v)).map((v): [string, string] => [v.attrs[sizeOf], v.id]) : undefined;
   const text = `${p.title} ${fullName} ${type} ${brand} ${details.map((d) => d[1]).join(" ")} ${made ? facts.colour.join(" ") : ""}`.trim().toLowerCase();
   return {
     id: p.external_id || p.id, pid: p.id, handle: p.handle, name: p.title, image, image2: image ? images[1] ?? null : null,
     badges: m.badges?.length ? m.badges : type ? [type] : [], lo, hi, mrp: d.mrp, off: lo === hi ? pct(d) : 0, best: Math.max(...variants.map(pct)),
-    isNew: !!m.is_new, soldOut: variants.every((v) => v.soldOut), options: variants.length, variantId: d.id, rating: ratings.get(p.id) ?? null,
+    isNew: !!m.is_new, soldOut: variants.every((v) => v.soldOut), options: variants.length, variantId: d.id, ...(sizes ? { sizes } : {}), rating: ratings.get(p.id) ?? null,
     fullName, description: p.description ?? "", category: top?.handle ?? "", categoryName: top?.name ?? "", type, typeHandle: sub?.handle ?? "", collection: p.collection_id ?? null, brand,
     rank: Number(m.best_seller_rank) || 0, trending: !!m.trending, listed: m.listed_on || String(p.created_at).slice(0, 10), tags: (p.tags ?? []).map((t: any) => t.value),
     worksWith: m.works_with ?? [], inBox: m.in_the_box ?? [], specs: [...details, ...(m.specs ?? [])], facts, sizeChart, certificate: typed.certificate ?? "", goesWith: Array.isArray(m.goes_with) ? m.goes_with : [], highlights: m.highlights ?? [], warranty: m.warranty ?? "", amazon: m.amazon_url ?? "",
@@ -88,7 +92,7 @@ async function load(): Promise<Catalogue> {
   const ratings: Ratings = new Map(rated.map((r) => [r.product_id, { average: r.average, count: r.count }]));
   const first = await page(0);
   const rest = await Promise.all(Array.from({ length: Math.ceil(first.count / SIZE) - 1 }, (_, i) => page((i + 1) * SIZE)));
-  const products = [first, ...rest].flatMap((r) => r.products).map((p) => toProduct(p, ratings, menus.shop.name)).filter((p): p is Product => !!p);
+  const products = [first, ...rest].flatMap((r) => r.products).filter((p) => p.external_id !== "CUSTOM-RING").map((p) => toProduct(p, ratings, menus.shop.name)).filter((p): p is Product => !!p);
   const { product_categories } = await store<{ product_categories: any[] }>("/store/product-categories?limit=200&fields=name,handle,description,parent_category_id,rank");
   // The shop must open even when collections cannot be read.
   const { collections: groups } = await store<{ collections: any[] }>("/store/collections?limit=200&fields=id,title,handle,metadata").catch(() => ({ collections: [] as any[] }));
@@ -113,7 +117,7 @@ export const byRank = (a: Product, b: Product) => (a.rank || 99) - (b.rank || 99
 export const sellable = (p: Product) => !p.soldOut && !!p.image;
 export const toCard = (p: Product): CardProduct => ({
   id: p.id, pid: p.pid, handle: p.handle, name: p.name, image: p.image, image2: p.image2, badges: p.badges, lo: p.lo, hi: p.hi, mrp: p.mrp,
-  off: p.off, best: p.best, isNew: p.isNew, soldOut: p.soldOut, options: p.options, variantId: p.variantId, rating: p.rating,
+  off: p.off, best: p.best, isNew: p.isNew, soldOut: p.soldOut, options: p.options, variantId: p.variantId, ...(p.sizes ? { sizes: p.sizes } : {}), rating: p.rating,
 });
 export const typesIn = (products: Product[]) => {
   const m = new Map<string, number>();

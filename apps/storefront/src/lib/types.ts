@@ -10,6 +10,7 @@ export type CardProduct = {
   /** discount when there is one price; best discount across variants */
   off: number; best: number;
   isNew: boolean; soldOut: boolean; options: number; variantId: string;
+  /** Jewellery and clothes in sizes: what can be bought in the first colour or metal, as [size, variant]. */ sizes?: [string, string][];
   /** from approved customer reviews */
   rating: { average: number; count: number } | null;
 };

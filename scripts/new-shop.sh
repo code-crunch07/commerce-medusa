@@ -62,7 +62,10 @@ if [ "$(value .env MEDUSA_PUBLISHABLE_KEY)" = later ]; then
   pk="$(docker compose exec -T db psql -U medusa -d etzin -Atc "select token from api_key where type='publishable' order by created_at limit 1" </dev/null)"
   [[ "$pk" == pk_* ]] || stop "the shop has no public key yet."
   put .env MEDUSA_PUBLISHABLE_KEY "$pk"
-else echo "4/5 It already has its products"; fi
+else
+  echo "4/5 Bringing its sample products up to date"
+  docker compose exec -T backend npx medusa exec "./src/scripts/setup-$1.js" "$name" </dev/null
+fi
 
 echo "5/5 Starting the website and the buttons between the demos"
 # The buttons list the main demo and every demo shop that is set up, the same in each shop.

@@ -5,6 +5,7 @@ import { waiting } from "../../../lib/overview";
 import { isTest, listOrders, toShip } from "../../../lib/shop-orders";
 import { soldOutIds } from "../../../lib/shop-products";
 import { emailsOn } from "../../../lib/send-email";
+import { RING_PRODUCT } from "../../../workflows/add-ring-to-cart";
 
 const FIELDS = ["id", "display_id", "status", "created_at", "total", "payment_status", "fulfillment_status", "shipping_address.first_name", "shipping_address.last_name", "payment_collections.payments.provider_id"];
 const ITEMS = ["items.product_id", "items.product_title", "items.thumbnail", "items.quantity", "items.unit_price"];
@@ -22,7 +23,7 @@ export async function GET(req: AuthenticatedMedusaRequest, res: MedusaResponse) 
     query.graph({ entity: "user", fields: ["first_name"], filters: { id: req.auth_context.actor_id } }),
     orders({}, 6), orders({ status: "pending" }, MAX), orders({ created_at: { $gte: new Date(since(2 * DAYS)) } }, 2 * MAX, ITEMS),
     soldOutIds(req.scope),
-    query.graph({ entity: "product", fields: ["id", "title"], filters: { thumbnail: null as never } }),
+    query.graph({ entity: "product", fields: ["id", "title", "external_id"], filters: { thumbnail: null as never } }).then(({ data }) => ({ data: data.filter((p) => p.external_id !== RING_PRODUCT).map(({ id, title }) => ({ id, title })) })),
     waiting(req.scope),
   ]);
   const month = both.filter((o) => +new Date(o.created_at) >= since(DAYS)), real = month.filter((o) => !o.test && o.status !== "canceled"), sum = (l: any[]) => l.reduce((s, o) => s + Number(o.total), 0);

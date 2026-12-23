@@ -21,11 +21,10 @@ type Props = { card: CardProduct; images: string[]; variants: Variant[]; start: 
 /** Colours of the dots beside metal and colour names. The first match wins. */
 const METALS: [RegExp, string][] = [[/rose/i, "#E0A08A"], [/white|silver|platinum/i, "#D9DADD"], [/gold/i, "#DDAE4E"]];
 const COLOURS: [RegExp, string][] = [[/navy/i, "#27355A"], [/indigo/i, "#2C3F73"], [/teal/i, "#17686B"], [/maroon|wine|burgundy/i, "#74253A"], [/rust|brick/i, "#B4512F"], [/mustard/i, "#D09A35"], [/olive/i, "#7B7F55"], [/sage|mint/i, "#9DB19A"], [/coral|peach/i, "#DF7B63"], [/khaki|beige|sand|natural/i, "#C9B38C"], [/cream|ivory|off.?white/i, "#F1E8D6"], [/white/i, "#FFFFFF"], [/black/i, "#26262A"], [/gr[ea]y/i, "#A9AAAD"], [/pink/i, "#D9688F"], [/red/i, "#A3172B"], [/yellow/i, "#EFC04F"], [/orange/i, "#E08A3C"], [/purple|lavender/i, "#7A5A9A"], [/brown|tan/i, "#7A5236"], [/green/i, "#4C6B54"], [/blue/i, "#6F96BF"]];
-const dot = (k: string, v: string) => ({ Metal: METALS, Colour: COLOURS })[k]?.find(([r]) => r.test(v))?.[1];
+export const dot = (k: string, v: string) => ({ Metal: METALS, Colour: COLOURS })[k]?.find(([r]) => r.test(v))?.[1];
 
-export function ProductView({ card: p, images, variants, start, type, typeHref, chips, warranty, amazon, hasBox, hasChart, together, keys: features0 = [] }: Props) {
-  const design = useDesign(), { add, openCart, toast } = useShop(), router = useRouter(), kind = useKind(), LABEL = kind.labels;
-  const [sel, setSel] = useState(start), [qty, setQty] = useState(1), [gi, setGi] = useState(0), [own, setOwn] = useState<string | null>(null), [busy, setBusy] = useState(false), [bar, setBar] = useState(false);
+/** Asks the courier about a pincode, when one is connected. */
+export function usePin() {
   const [pin, setPin] = useState(""), [pinBad, setPinBad] = useState(false), features = useFeatures();
   const checkPin = async (code: string) => {
     const usual = "Usually arrives in 1 to 5 business days.";
@@ -34,7 +33,21 @@ export function ProductView({ card: p, images, variants, start, type, typeHref, 
     setPin("Checking…"); const { delivery: d } = await call(`/store/delivery?pin=${code}`).catch(() => ({ delivery: null }));
     setPinBad(d?.served === false); setPin(!d ? `${usual} We could not check this pincode just now.` : !d.served ? `Our courier does not deliver to ${code}. Message us and we will look for another way.` : d.days ? `We deliver to ${code}. The courier takes about ${d.days} day${d.days === 1 ? "" : "s"} after we ship.` : `We deliver to ${code}. ${usual}`);
   };
-  const v = variants[sel], keys = [...new Set(variants.flatMap((x) => Object.keys(x.attrs)))].filter((k) => new Set(variants.map((x) => x.attrs[k]).filter(Boolean)).size > 1);
+  return { pin, pinBad, checkPin };
+}
+/** The option names a customer can choose from, and the closest variant when one of them changes. */
+export const choices = (variants: Variant[]) => [...new Set(variants.flatMap((x) => Object.keys(x.attrs)))].filter((k) => new Set(variants.map((x) => x.attrs[k]).filter(Boolean)).size > 1);
+export function closest(variants: Variant[], keys: string[], sel: number, k: string, val: string) {
+  let best = sel, score = -1;
+  variants.forEach((x, i) => { if (x.attrs[k] !== val) return; const s = keys.filter((j) => j !== k && (x.attrs[j] || "") === (variants[sel].attrs[j] || "")).length; if (s > score) { score = s; best = i; } });
+  return best;
+}
+
+export function ProductView({ card: p, images, variants, start, type, typeHref, chips, warranty, amazon, hasBox, hasChart, together, keys: features0 = [] }: Props) {
+  const design = useDesign(), { add, openCart, toast } = useShop(), router = useRouter(), kind = useKind(), LABEL = kind.labels;
+  const [sel, setSel] = useState(start), [qty, setQty] = useState(1), [gi, setGi] = useState(0), [own, setOwn] = useState<string | null>(null), [busy, setBusy] = useState(false), [bar, setBar] = useState(false);
+  const { pin, pinBad, checkPin } = usePin();
+  const v = variants[sel], keys = choices(variants);
   // A ring or a shirt in the wrong size comes back, so the customer picks the size: it is never chosen for them.
   const sizeKey = keys.find((k) => kind.sizes.includes(k)), [sized0, setSized] = useState(false), [ask, setAsk] = useState(false), noSize = !!sizeKey && !sized0;
   const off = v.mrp > v.price ? Math.round((1 - v.price / v.mrp) * 100) : 0, photo = own ?? images[gi] ?? null, many = images.length > 1, several = variants.length > 1;
@@ -50,8 +63,7 @@ export function ProductView({ card: p, images, variants, start, type, typeHref, 
   useEffect(() => { const o = new IntersectionObserver(([e]) => setBar(!e.isIntersecting && e.boundingClientRect.top < 0)); o.observe(buy.current!); return () => o.disconnect(); }, []);
   const choose = (k: string, val: string) => {
     if (k === sizeKey) { setSized(true); setAsk(false); }
-    let best = sel, score = -1;
-    variants.forEach((x, i) => { if (x.attrs[k] !== val) return; const s = keys.filter((j) => j !== k && (x.attrs[j] || "") === (v.attrs[j] || "")).length; if (s > score) { score = s; best = i; } });
+    const best = closest(variants, keys, sel, k, val);
     setSel(best); const im = variants[best].image; if (im) { const i = images.indexOf(im); if (i >= 0) show(i); else setOwn(im); }
   };
   const addNow = async (from: HTMLElement | null, then?: string) => {

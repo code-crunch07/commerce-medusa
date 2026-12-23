@@ -10,8 +10,8 @@ import { request } from "../../lib/request"
 
 type F = { key: string; label: string; secret: boolean; hint: string; optional: boolean; options: string[] | null; value: string; has: boolean }
 type I = { key: string; name: string; group: string; about: string; help: { label: string; url: string } | null; steps: string[]; test: boolean; enabled: boolean; saved: boolean; broken: boolean; from_env: boolean; address: string | null; fields: F[]; mode: string | null }
-const ICONS: Record<string, typeof Puzzle> = { razorpay: CreditCard, shiprocket: TruckFast, invoice: DocumentText, brevo: Envelope, reminders: ShoppingCart, low_stock: Buildings, review_request: Star, price_drop: Tag, merchant: ShoppingBag, noindex: EyeSlash, points: Gift, google: Google, msg91: Phone, ga4: ChartBar, clarity: CursorArrowRays, meta: Facebook, claude: Sparkles }
-const KEY = ["integrations"], GROUPS = ["Payments and orders", "Customers", "Messages", "Login", "Marketing", "AI"]
+const ICONS: Record<string, typeof Puzzle> = { razorpay: CreditCard, shiprocket: TruckFast, invoice: DocumentText, brevo: Envelope, reminders: ShoppingCart, low_stock: Buildings, review_request: Star, price_drop: Tag, merchant: ShoppingBag, noindex: EyeSlash, points: Gift, google: Google, msg91: Phone, ga4: ChartBar, clarity: CursorArrowRays, meta: Facebook, claude: Sparkles, ring: Sparkles }
+const KEY = ["integrations"], GROUPS = ["Payments and orders", "Customers", "Messages", "Login", "Marketing", "AI", "Jewellery"]
 /** Emails that are on from the start and wait until Brevo is connected. */
 const MAILS = ["low_stock", "review_request", "price_drop"]
 const state = (i: I, brevo: boolean): { label: string; color: "green" | "orange" | "grey" | "red" } => i.broken ? { label: "Enter keys again", color: "red" } : i.enabled && MAILS.includes(i.key) && !brevo ? { label: "Waits for Brevo", color: "orange" } : i.enabled ? { label: i.mode === "Test mode" ? "On, test mode" : "On", color: i.mode === "Test mode" ? "orange" : "green" } : { label: i.saved ? "Off" : "Not connected", color: "grey" }

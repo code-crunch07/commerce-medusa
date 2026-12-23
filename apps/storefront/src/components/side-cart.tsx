@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { lineHref } from "@/lib/cart-api";
 import { plural, rs } from "@/lib/format";
 import type { CardProduct } from "@/lib/types";
 import { useDetails, useKind } from "./details";
@@ -32,8 +33,8 @@ export function SideCart() {
           <div className="scb" tabIndex={-1}>
             <ul>{cart.lines.map((l) => (
               <li key={l.id}>
-                <Link href={go(l.handle)} tabIndex={-1} aria-hidden="true"><Photo src={l.image} /></Link>
-                <div><h3><Link href={go(l.handle)}>{l.name}</Link></h3>{l.option && <p>{l.option}</p>}
+                <Link href={lineHref(l)} tabIndex={-1} aria-hidden="true"><Photo src={l.image} /></Link>
+                <div><h3><Link href={lineHref(l)}>{l.name}</Link></h3>{l.option && <p>{l.option}</p>}
                   <div className="scq"><div className="qty">
                     <button onClick={() => setQty(l, l.qty - 1)} aria-label={l.qty > 1 ? `Decrease quantity of ${l.name}` : `Remove ${l.name}`}>{l.qty > 1 ? "−" : <Icon n="bin" />}</button>
                     <output>{l.qty}</output>

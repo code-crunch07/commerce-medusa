@@ -1,6 +1,7 @@
 /** Design choices. The shop's own design is saved under Design in the admin. On the demo website a visitor can also try others, kept in their own browser or carried in a "Copy this design" link.
  * The admin has the same list in apps/backend/src/lib/design-options.ts: change both together. */
 export const OPTIONS = {
+  style: ["classic", "jewel", "fashion"],
   set: ["shop", "forest", "charcoal", "teal", "rose", "plum", "black", "brand"],
   font: ["clean", "elegant", "friendly", "bold"],
   body: ["archivo", "poppins", "dm", "jakarta", "lora"],
@@ -71,13 +72,13 @@ export function cleanDesign(o: unknown): Design {
   if (typeof from.home === "string" && HOME.test(from.home)) d.home = from.home;
   return d as Design;
 }
-/** The marks for <html> that design.css reads. Normal choices need none. */
-export const marks = (d: Design) => Object.fromEntries((Object.keys(OPTIONS) as Key[]).filter((k) => d[k] !== DEFAULTS[k]).map((k) => [`data-d-${k}`, d[k] as string]));
+/** The marks for <html> that design.css reads. Normal choices need none. The Jewellery and Fashion designs are complete, so the other choices do not apply to them. */
+export const marks = (d: Design) => Object.fromEntries((Object.keys(OPTIONS) as Key[]).filter((k) => d[k] !== DEFAULTS[k] && (d.style === "classic" || k === "style")).map((k) => [`data-d-${k}`, d[k] as string]));
 
 /** For the demo website only. Runs before the page is drawn, so a chosen design never flashes. Everything from the address or storage is checked against OPTIONS. */
 export const boot = (base: Design) => `(function(){var O=${JSON.stringify(OPTIONS)},D=${JSON.stringify(DEFAULTS)},B=${JSON.stringify(base)},R=document.documentElement;
 function clean(o){var d=Object.assign({},D);for(var k in O)if(o&&O[k].indexOf(o[k])>=0)d[k]=o[k];if(o&&/^#[0-9A-Fa-f]{6}$/.test(o.brand))d.brand=o.brand;if(o&&typeof o.home==="string"&&${HOME}.test(o.home))d.home=o.home;return d}
-function apply(o){var d=clean(o);for(var k in O)d[k]===D[k]?R.removeAttribute("data-d-"+k):R.setAttribute("data-d-"+k,d[k]);R.style.setProperty("--brand",d.brand);window.__design=d;return d}
+function apply(o){var d=clean(o);for(var k in O)d[k]===D[k]||d.style!=="classic"&&k!=="style"?R.removeAttribute("data-d-"+k):R.setAttribute("data-d-"+k,d[k]);R.style.setProperty("--brand",d.brand);window.__design=d;return d}
 var o=null;
 try{o=JSON.parse(localStorage.getItem("${STORE}"))}catch(e){}
 try{var u=new URL(location.href),q=u.searchParams.get("${PARAM}"),l=u.searchParams.get("${CARRY}");if(q!==null||l!==null){o=q!==null?{}:Object.assign({},B);(q!==null?q:l).split("-").forEach(function(x){var p=x.split(".");o[p[0]]=p[0]==="home"?p.slice(1).join("."):p[1];if(p[0]==="set"&&p[2])o.brand="#"+p[2]});u.searchParams.delete("${PARAM}");u.searchParams.delete("${CARRY}");history.replaceState(history.state,"",u.pathname+u.search+u.hash);localStorage.setItem("${STORE}",JSON.stringify(clean(o)))}}catch(e){}

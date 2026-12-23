@@ -25,4 +25,4 @@ export async function productInfo(c: MedusaContainer, ids: string[]) {
   return new Map((data as Info[]).map((p) => [p.id, p]));
 }
 /** The website shows "Photo coming soon" for products without our own photo. */
-export const hasPhoto = (p: Info) => !!p.thumbnail && (!p.external_id || p.thumbnail.includes("/static/"));
+export const hasPhoto = (p: Info) => !!p.thumbnail && (!p.external_id || /\/static\/|^https:\/\/images\.unsplash\.com\//.test(p.thumbnail));

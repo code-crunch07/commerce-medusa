@@ -8,7 +8,7 @@ import type { Cart, Line } from "@/lib/cart-api";
 
 type Shop = {
   cart: Cart | null; ready: boolean; busy: boolean; wish: string[]; open: boolean; message: string; removed: Line | null;
-  add: (variantId: string, qty?: number) => Promise<boolean>; setQty: (line: Line, qty: number) => Promise<boolean>; undo: () => void;
+  add: (variantId: string, qty?: number) => Promise<boolean>; /** A ring from the ring builder */ addRing: (ring: string) => Promise<boolean>; setQty: (line: Line, qty: number) => Promise<boolean>; undo: () => void;
   code: (code: string, on: boolean) => Promise<boolean>; /** Does something to the cart on the server, then shows the cart again. */ act: (f: (id: string) => Promise<unknown>) => Promise<boolean>; toggleWish: (id: string) => void; replaceWish: (ids: string[]) => void; toast: (n: React.ReactNode) => void;
   openCart: (from?: HTMLElement | null, message?: string) => void; closeCart: () => void;
   /** forget the cart once it has become an order */ finish: () => void; 
@@ -82,12 +82,13 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
   const value = useMemo<Shop>(() => ({
     cart, ready, busy: pending > 0, wish, open, message, removed, toast,
     add: (v, q = 1) => { setRemoved(null); return change((id) => api.addLine(id, v, q), true); },
+    addRing: (r) => { setRemoved(null); return change((id) => api.addRing(id, r), true); },
     setQty: (l, q) => {
       setMessage(""); setRemoved(q < 1 ? l : null);
       setCart((c) => c && withQty(c, l.id, Math.min(99, q)));
       return change((id) => (q < 1 ? api.removeLine(id, l.id) : api.setLine(id, l.id, Math.min(99, q))));
     },
-    undo: () => { const l = removed; setRemoved(null); if (l) change((id) => api.addLine(id, l.variantId, l.qty), true); },
+    undo: () => { const l = removed; setRemoved(null); if (l) change((id) => (l.ring ? api.addRing(id, l.ring) : api.addLine(id, l.variantId, l.qty)), true); },
     code: async (code, on) => {
       let ok = false;
       await change(async (id) => { const c = await api.setCode(id, code, on); ok = on ? c.code === code : !c.code; return c; });

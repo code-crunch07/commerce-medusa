@@ -1,9 +1,12 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { Card } from "@/components/card";
 import { CopyCode, Finder, Popular, Ranges, RecentlyViewed, Slider } from "@/components/home-parts";
 import { HomeSections } from "@/components/home-sections";
+import { FashionHome } from "@/components/style/fashion-home";
+import { JewelHome } from "@/components/style/jewel-home";
 import { Icon, Photo } from "@/components/ui";
+import { byStyle } from "@/lib/by-style";
 import { byRank, getCatalogue, sellable, toCard, typesIn } from "@/lib/catalogue";
 import { fromPrice, guidesOf, qs } from "@/lib/format";
 import { guideChecks } from "@/lib/guide-checks";
@@ -71,8 +74,10 @@ export default async function Home() {
     }
   };
 
-  return <>
+  // The Jewellery and Fashion designs have a homepage of their own. Sections added in the admin are shown on it too.
+  const extra = sections.filter((s) => s.type === "banners" || s.type === "products").map((s) => <Fragment key={s.key}>{draw(s)}</Fragment>), own = { products: P, categories, slides, kind };
+  return byStyle({ jewel: () => <JewelHome {...own} ring={shop.ring} extra={extra} />, fashion: () => <FashionHome {...own} extra={extra} />, classic: () => <>
     {slides.length ? <Slider key={slides.map((s) => s.id).join()} slides={slides} /> : <h1 className="vh">{kind.title}</h1>}
     <HomeSections items={sections.map((s) => ({ key: s.key, node: draw(s) }))} />
-  </>;
+  </> });
 }

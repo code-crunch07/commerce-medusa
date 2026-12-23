@@ -1,0 +1,145 @@
+/* Shared by the Jewellery and Fashion designs. Every rule works only inside .xs, so the classic design never sees it. */
+.xs{color:var(--x-ink);font:400 16px/1.5 var(--x-text)}
+.xs:has(>#hdr){display:contents}
+.xs :is(section,header,footer){padding:0;border:0;background:none;box-shadow:none}
+.xs :is(h1,h2,h3){color:inherit}
+.xs input[type=range]{border:0;padding:0;min-height:0;background:none}
+.xs input:not([type=checkbox],[type=radio]){background:#fff}
+@keyframes x-in{from{opacity:0;scale:1.06}}
+.xs img{display:block;width:100%;height:100%;object-fit:cover}
+.xs button,.xs input,.xs select{font:inherit;color:inherit;border-radius:0}
+.xs button{background:none;border:0;padding:0;cursor:pointer}
+.xs a{color:inherit;text-decoration:none}
+.xs ul{list-style:none;padding:0}
+.xs h1,.xs h2,.xs h3{font-weight:var(--x-dw);font-family:var(--x-disp);line-height:1.12;text-wrap:balance}
+.xs h3{font:500 15px/1.4 var(--x-text)}
+.xs :focus-visible{outline:2px solid var(--x-ink);outline-offset:3px}
+.xs [hidden]{display:none!important}
+.xs .x-wrap{padding-inline:var(--x-g)}
+.xs .x-pg{display:none}
+.xs .x-pg.x-on{display:block}
+.xs .x-btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 30px;background:var(--x-ink);color:#fff;font-weight:500;transition:background .2s,color .2s;white-space:nowrap}
+.xs .x-btn:hover{background:var(--x-acc)}
+.xs .x-btn.x-lt{background:#fff;color:var(--x-ink)}
+.xs .x-btn.x-lt:hover{background:var(--x-soft)}
+.xs .x-btn.x-ol{background:none;color:inherit;box-shadow:inset 0 0 0 1px currentColor}
+.xs .x-btn.x-ol:hover{background:var(--x-ink);color:#fff}
+.xs .x-lk{border-bottom:1px solid;padding-bottom:3px;font-weight:500}
+.xs .x-lk:hover{border-color:transparent}
+.xs .x-ic{position:relative;width:44px;height:44px;display:grid;place-items:center}
+.xs .x-ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5}
+.xs .x-ic b{position:absolute;top:4px;right:2px;min-width:17px;height:17px;padding:0 4px;background:var(--x-acc);color:#fff;font:600 11px/17px var(--x-text);text-align:center}
+.xs .x-ic b:empty{display:none}
+.xs .x-hd{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:32px}
+.xs .x-hd p{color:var(--x-mut);margin-top:8px;max-width:56ch}
+.xs .x-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:40px var(--x-gg)}
+.xs .x-c{position:relative;min-width:0}
+.xs .x-c .x-ph{position:relative;display:block;overflow:hidden;background:var(--x-tile)}
+.xs .x-c .x-ph img{position:absolute;inset:0;transition:opacity .45s,scale .9s cubic-bezier(.2,.7,.2,1)}
+.xs .x-c .x-ph .x-two{opacity:0}
+.xs .x-c h3{margin-top:14px}
+.xs .x-c p{color:var(--x-mut);font-size:14px}
+.xs .x-c .x-pr{color:var(--x-ink);font-weight:500;font-size:15px;margin-top:2px}
+.xs .x-like{position:absolute;top:8px;right:8px;z-index:2;width:44px;height:44px;display:grid;place-items:center}
+.xs .x-like svg{width:21px;fill:none;stroke:var(--x-ink);stroke-width:1.5}
+.xs .x-like[aria-pressed=true] svg{fill:var(--x-acc);stroke:var(--x-acc)}
+@media(hover:hover){.xs .x-c:hover .x-two{opacity:1}}
+.xs .x-none{padding:28px 24px;color:var(--x-mut)}
+.xs .x-crumb{padding:20px 0;font-size:14px;color:var(--x-mut)}
+.xs .x-crumb a:hover{color:var(--x-ink);text-decoration:underline}
+.xs .x-crumb a::after{content:"/";margin:0 8px;display:inline-block}
+.xs .x-bar{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding:14px 0;border-block:1px solid var(--x-line);margin:24px 0 32px;background:#fff;position:sticky;top:var(--hh);z-index:20}
+.xs .x-bar select{border:0;background:none;min-height:40px;font-weight:500;cursor:pointer}
+.xs .x-chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.xs .x-chip{min-height:40px;padding:0 16px;box-shadow:inset 0 0 0 1px var(--x-line);white-space:nowrap;transition:background .2s}
+.xs .x-chip:hover{background:var(--x-soft)}
+.xs .x-chip[aria-pressed=true]{background:var(--x-ink);color:#fff}
+.xs .x-pd{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(360px,1fr);gap:56px;align-items:start;padding-bottom:88px}
+.xs .x-gal{display:grid;grid-template-columns:1fr 1fr;gap:var(--x-gg)}
+.xs .x-gal>*{background:var(--x-tile);overflow:hidden}
+.xs .x-info{position:sticky;top:calc(var(--hh) + 24px)}
+.xs .x-info h1{font-size:clamp(30px,2.7vw,40px)}
+.xs .x-info .x-big{font-size:24px;font-weight:500;margin:12px 0 2px}
+.xs .x-tax{color:var(--x-mut);font-size:14px}
+.xs .x-opt{border:0;padding:0;margin-top:24px}
+.xs .x-opt legend,.xs .x-opt .x-lg{display:flex;justify-content:space-between;width:100%;padding:0 0 10px;font-weight:500}
+.xs .x-opt legend span,.xs .x-opt .x-lg span{color:var(--x-mut);font-weight:400}
+.xs .x-ops{display:flex;flex-wrap:wrap;gap:8px}
+.xs .x-ops button{min-width:52px;min-height:46px;padding:0 14px;box-shadow:inset 0 0 0 1px var(--x-line)}
+.xs .x-ops button:hover{box-shadow:inset 0 0 0 1px var(--x-ink)}
+.xs .x-ops [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--x-ink);font-weight:500}
+.xs .x-buy{display:flex;gap:8px;margin-top:28px}
+.xs .x-buy .x-btn:first-child{flex:1;min-height:56px}
+.xs .x-buy .x-sv{position:static;width:56px;height:56px;box-shadow:inset 0 0 0 1px var(--x-line)}
+.xs details{border-bottom:1px solid var(--x-line)}
+.xs summary{cursor:pointer;padding:17px 0;font-weight:500;list-style:none;display:flex;justify-content:space-between}
+.xs summary::-webkit-details-marker{display:none}
+.xs summary::after{content:"+";font-size:20px;line-height:1.1;font-weight:400}
+.xs [open]>summary::after{content:"\2212"}
+.xs details>div{padding:0 0 20px;color:var(--x-mut);max-width:60ch}
+.xs details dl{display:grid;grid-template-columns:1fr auto;gap:8px}
+.xs details dd{margin:0;color:var(--x-ink)}
+.xs .x-pin{display:flex;margin-top:10px}
+.xs .x-pin input{flex:1;min-width:0;height:48px;border:1px solid var(--x-line);padding:0 14px}
+.xs .x-pin button{padding:0 20px;background:var(--x-soft);font-weight:500}
+.xs .x-rail{display:flex;gap:var(--x-gg);overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none}
+.xs .x-rail>*{flex:none;scroll-snap-align:start}
+@media(max-width:1000px){.xs .x-grid{grid-template-columns:repeat(3,1fr)}.xs .x-pd{grid-template-columns:1fr;gap:28px}.xs .x-info{position:static}}
+@media(max-width:700px){.xs .x-grid{grid-template-columns:1fr 1fr;gap:28px var(--x-gg)}.xs .x-hd{align-items:start;flex-direction:column;gap:16px;margin-bottom:22px}.xs .x-c h3{font-size:14px;margin-top:10px}.xs .x-gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(var(--x-g)*-1);scrollbar-width:none}.xs .x-gal>*{flex:0 0 88%;scroll-snap-align:center}.xs .x-bar{position:static}.xs .x-bar .x-chips{width:100%}}
+.xs .x-chip[aria-current]{background:var(--x-ink);color:#fff}
+@media(max-width:700px){.xs .x-bar>div{min-width:0;max-width:100%;flex-wrap:wrap;gap:8px 12px!important}.xs .x-bar>.x-chips{flex-wrap:nowrap}.xs .x-bar select{max-width:170px}.xs .x-sw2 button{width:28px!important;height:28px!important}}
+.xs :is(.x-seek,.x-foot) input:not([type=range]){min-height:0}
+.xs .x-noim{position:absolute;inset:0;display:grid;place-items:center;font-size:14px;color:var(--x-mut)}
+.xs .noim{display:grid;place-items:center;width:100%;height:100%;min-height:60px;font-size:14px;color:var(--x-mut);background:var(--x-tile)}
+.xs .x-tag{position:absolute;left:0;top:0;padding:4px 10px;background:var(--x-ink);color:#fff;font-size:13px;pointer-events:none}
+.xs .x-pr s{margin-left:8px;color:var(--x-mut);font-weight:400}
+.xs .x-logo img{width:auto;height:auto;max-height:44px;max-width:180px;object-fit:contain}
+.xs .x-soc{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:22px}.xs .x-foot .x-f2{display:flex;flex-wrap:wrap;gap:24px 56px;margin-top:48px;padding-top:28px;border-top:1px solid #ffffff26;font-size:15px}.xs .x-foot a:hover{color:#fff;text-decoration:underline}
+.xs .x-pay{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto;align-content:start}.xs .x-pay li{display:grid;place-items:center;min-width:50px;height:32px;padding:0 8px;background:#fff;color:#222}.xs .x-pay :is(svg,img){width:auto;height:18px;max-width:52px}
+.xs .x-foot .x-f3{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 32px;margin-top:28px;font-size:14px}.xs .x-f3 nav{display:flex;flex-wrap:wrap;gap:8px 22px}.xs .x-f3 button{text-decoration:underline}
+.xs .x-btn:disabled{opacity:.55;cursor:default}
+.xs .x-sel{min-height:40px;border:1px solid var(--x-line);padding:0 10px;background:#fff;color:var(--x-ink);width:auto}
+.xs .x-sel.x-bad{border:2px solid #c3221b}
+.xs .x-err{color:#b3261e;font-size:15px;margin-top:8px}
+.xs .x-more{text-align:center;padding:40px 0 0;color:var(--x-mut)}.xs .x-more .x-btn{margin-top:14px;color:var(--x-ink)}.xs .x-more .x-btn:hover{color:#fff}
+.xs .x-af{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}.xs .x-af svg{width:14px;margin-left:8px}.xs .x-af button{display:flex;align-items:center}
+.xs .x-tb{display:flex;gap:12px 28px;align-items:center;flex-wrap:wrap}
+.xs .x-fb{display:flex;align-items:center;gap:8px;min-height:40px;font-weight:500}.xs .x-fb svg{width:20px;height:20px}
+.xs [aria-busy=true]{opacity:.5;transition:opacity .2s}
+.xs .flt{display:none}.xs .flt.open{display:block;position:fixed;inset:0 0 0 auto;width:min(400px,100vw);max-height:none;z-index:70;overflow:auto;padding:12px 24px 100px;background:#fff;box-shadow:0 0 0 100vmax #0006;overscroll-behavior:contain}
+.xs .flt.open .fclose{display:flex;justify-content:space-between;align-items:center;font-size:20px;font-weight:500}.xs .flt.open .fap{display:grid;grid-template-columns:1fr 1.6fr;gap:10px;position:fixed;inset:auto 0 0 auto;width:min(400px,100vw);background:#fff;padding:12px 24px;border-top:1px solid var(--x-line)}
+.xs .flt summary::after{content:none}.xs .flt .fgo{color:var(--x-ink)}.xs .fclose .x{width:44px;height:44px;display:grid;place-items:center}
+.xs dialog.x-zoom{width:100vw;height:100dvh;max-width:none;max-height:none;border:0;padding:0;background:#fff}.xs .x-zoom img{object-fit:contain}.xs .x-zoom .x-ic{position:absolute;right:16px;top:16px;z-index:1;background:#fff}
+.xs .x-lines{display:grid;grid-template-columns:auto 1fr;gap:8px 24px}.xs .x-lines dt{color:var(--x-mut)}.xs .x-lines dd{margin:0;text-align:right;overflow-wrap:anywhere}
+.xs .x-chart{overflow-x:auto}.xs .x-chart table{width:100%;border-collapse:collapse;font-size:15px}.xs .x-chart :is(td,th){padding:9px 8px;text-align:left;border-bottom:1px solid var(--x-line);font-weight:400}.xs .x-chart th{font-weight:500}
+.xs .x-dotc{display:inline-block;width:16px;height:16px;margin-right:8px;vertical-align:-3px;box-shadow:inset 0 0 0 1px #0002}
+.xs .x-na{opacity:.45}
+.xs .x-coin{border-radius:50%!important}
+.xs .x-after{padding:0 var(--x-g)}
+/* The rest of the shop (cart, checkout, account, guides) takes the colours and fonts of the design. */
+html[data-d-style=jewel]:root:root:root{--primary:#8c1a0c;--primary-dark:#2b0a06;--accent:#d9a552;--accent-hover:#c08a35;--accent-light:#fbeed8;--tint:#fbf4ea;--text:#2b0a06;--ink:#2b0a06;--button:#2b0a06;--button-dark:#8c1a0c;--line:#eadfd6;--bg:#faf6f2;--font:var(--f-figtree),system-ui,sans-serif}
+html[data-d-style=jewel] body :is(h1,h2){font-family:var(--f-bodoni),serif;font-weight:400;font-variation-settings:"opsz" 24;letter-spacing:-.02em}
+html[data-d-style=fashion]:root:root:root{--primary:#17181c;--primary-dark:#17181c;--accent:#d6246e;--accent-hover:#b3175a;--accent-light:#fbe6ef;--tint:#f1f2f4;--text:#17181c;--ink:#17181c;--button:#17181c;--button-dark:#d6246e;--line:#dfe1e5;--bg:#f1f2f4;--font:var(--f-wide),system-ui,sans-serif}
+html[data-d-style=fashion] body :is(h1,h2){font-stretch:118%;letter-spacing:-.02em}
+
+.xs .x-bar .x-tb select{width:auto;max-width:200px}
+.xs .x-c .x-like{background:#fffffff0}
+.xs .x-c .x-like svg{stroke:#17181c!important}
+@media(min-width:1101px){.xs .x-foot .x-f1{grid-template-columns:1.6fr;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}}
+/* The chat button stays above the bar with the buy button. */
+body:has(.x-stk.x-on) #chat{translate:0 -76px}
+body:has(.x-bw) #chat{display:none}
+/* Headings on the cart, checkout and account pages follow the design, not the colours chosen for the classic one. */
+html[data-d-style]:root:root:root main :is(h1,h2,.hzh):not(.hzb.light *,.xs *){color:var(--ink)}
+.xs .btn.p{background:var(--button);color:#fff}
+.xs .btn.p:hover{background:var(--button-dark)}
+.x-seek input::-webkit-search-cancel-button{display:none}
+.xs .x-crumb a:last-child::after{content:none}
+.xs a.x-chip{display:inline-flex;align-items:center}
+/* Homepage sections shared with the classic design. */
+html[data-d-style=fashion] .pbn.cpb,html[data-d-style=fashion] .pbn.cpb :is(h2,p,.row b){color:#fff!important}
+html[data-d-style] .cpb .row{gap:10px}
+html[data-d-style] .cpb .row .btn{padding:0 18px}
+@media(min-width:1101px){html[data-d-style] main .grid.g5:not(:has(>:nth-child(5))){grid-template-columns:repeat(4,1fr)}}
+/* The design panel of the demo narrows the page, so the header's links make room for the name. */
+@media(min-width:1100px){body:has(.dp) .xs .x-r1{grid-template-columns:auto 1fr auto;column-gap:28px}body:has(.dp) .xs .x-r1 .x-logo{justify-self:center}}

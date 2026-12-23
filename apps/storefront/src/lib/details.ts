@@ -6,6 +6,7 @@ export type Details = {
   whatsapp: string; phone: string; email: string; address: string[]; landmark: string; map: string | null;
   hours: Record<"weekdays" | "saturday" | "sunday", Span>; social: Record<"instagram" | "youtube" | "facebook", string | null>;
   offer: { code: string; text: string } | null;
+  /** Customers can design their own ring. Switched on under Integrations in the admin, for jewellery shops. */ ring: boolean;
   /** Set under Settings, Delivery in the admin. Free above this order total; null when nothing is free. */
   delivery: { charge: number | null; free_over: number | null };
 };

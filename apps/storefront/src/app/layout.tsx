@@ -24,6 +24,7 @@ import "./design.css";
 import "./style-base.css";
 import "./style-jewel.css";
 import "./style-fashion.css";
+import "./style-options.css";
 
 const archivo = Archivo({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--archivo", display: "swap" });
 // Heading fonts that can be chosen under Design. Not preloaded: a browser fetches one only when it is chosen.
@@ -54,7 +55,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
   const { header, footer, cats } = await getMenus(catalogue), details = await getDetails(), theme = await getThemeCss(), design = await getDesign(), sections = demo ? (await getSections()).map((s) => ({ key: s.key, name: sectionName(s), visible: true })) : [];
   const foot = await byStyle({ classic: () => <Footer menus={footer} details={details} />, jewel: () => <StyleFooter s="jewel" menus={footer} details={details} />, fashion: () => <StyleFooter s="fashion" menus={footer} details={details} /> });
   return (
-    <html lang="en" className={[archivo, elegant, friendly, bold, poppins, dm, jakarta, lora, bodoni, figtree, wide].map((f) => f.variable).join(" ")} {...marks(design)} data-shop={details.type === "electronics" ? undefined : details.type} style={design.set === "brand" ? { "--brand": design.brand } as React.CSSProperties : undefined} suppressHydrationWarning={demo}>
+    <html lang="en" className={[archivo, elegant, friendly, bold, poppins, dm, jakarta, lora, bodoni, figtree, wide].map((f) => f.variable).join(" ")} {...marks(design)} data-shop={details.type === "electronics" ? undefined : details.type} style={design.set === "brand" || design.xset === "brand" ? { "--brand": design.brand } as React.CSSProperties : undefined} suppressHydrationWarning={demo}>
       {/* Colours chosen in the admin. Every value was checked to be a plain colour code. */}
       {(theme || demo) && <head>{theme && <style id="theme" dangerouslySetInnerHTML={{ __html: theme }} />}{demo && <script dangerouslySetInnerHTML={{ __html: boot(design) }} />}</head>}
       <body>

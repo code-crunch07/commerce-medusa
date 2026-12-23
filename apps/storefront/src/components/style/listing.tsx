@@ -36,7 +36,7 @@ export function StyleListing({ s, title, text, photo, head, tabs, types, sub, co
       <FilterPanel groups={groups} total={total} active={active.length} />
       {active.length > 0 && <div className="x-af">{active.map((a) => <SetButton key={a.label} className="x-chip" set={a.set} aria-label={`Remove filter ${a.label}`}>{a.label}<Icon n="x" /></SetButton>)}<SetButton className="x-chip" clear>Clear all</SetButton></div>}
       <p role="status" style={{ marginBottom: 18, color: "var(--x-mut)" }}>{total ? pieces(total) : "Nothing fits those choices. Remove one to see more."}</p>
-      <div className={`x-grid${worn ? " x-model" : ""}${jewel && products.length === 3 ? " x-g3" : jewel && products.length < 3 ? " x-g2" : ""}`} aria-busy={pending}>{list.map((p, i) => <Piece key={p.id} s={s} p={p} big={i === 0 && typeof big === "number" && big >= 0} eager={i < 4} />)}</div>
+      <div className={`x-grid x-row${worn ? " x-model" : ""}${jewel && products.length === 3 ? " x-g3" : jewel && products.length < 3 ? " x-g2" : ""}`} aria-busy={pending}>{list.map((p, i) => <Piece key={p.id} s={s} p={p} big={i === 0 && typeof big === "number" && big >= 0} eager={i < 4} />)}</div>
       {left > 0 && <div className="x-more"><p>You have seen {products.length} of {total}</p><button type="button" className="x-btn x-ol" disabled={pending} onClick={() => set({ show: String(products.length + 24) })}>{pending ? "Loading…" : `Show ${Math.min(24, left)} more`}</button></div>}
     </div></Styled><div className="w" style={{ padding: "56px 0 64px" }}>{help}</div></>;
 }

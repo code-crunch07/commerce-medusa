@@ -7,7 +7,7 @@ import type { Slide } from "../home-parts";
 import { Photo } from "../ui";
 import { Piece } from "./card";
 import { Dyes, Looks, Panels, type Look, type Panel } from "./fashion-parts";
-import { Styled } from "./shared";
+import { Part, Styled } from "./shared";
 
 /* eslint-disable @next/next/no-img-element */
 /** Colour families: the words that belong to each, its background and the colour of text on it. */
@@ -26,13 +26,13 @@ export function FashionHome({ products: P, categories, slides, kind, extra }: { 
   const cloth = Object.entries(ranked.reduce<Record<string, Product[]>>((m, p) => { for (const f of p.facts.fabric) (m[f] ??= []).push(p); return m; }, {})).sort((a, b) => b[1].length - a[1].length).slice(0, 3), street = ranked.slice(0, 12).map((p) => ({ p, src: p.image2 ?? p.image! }));
   return <Styled s="fashion">
     {panels.length > 1 ? <Panels list={panels} /> : <h1 className="vh">{kind.title}</h1>}
-    {types.length > 3 && <section className="x-wrap"><div className="x-hd"><h2>Start With A Shape</h2><Link className="x-lk" href="/products">Shop everything</Link></div><nav className="x-cats" aria-label="Kinds of clothes" style={{ gridTemplateColumns: `repeat(${types.length},1fr)` }}>{types.map(({ t, n, p }) => <Link key={t} href={`/categories/${p.category}${qs({ sub: t })}`}><div className="x-im"><Photo src={sized(p.image!, 520)} /></div><span>{t}<small>{n}</small></span></Link>)}</nav></section>}
-    {fresh.length > 4 && <section className="x-wrap"><div className="x-hd"><h2>Just Landed</h2><Link className="x-lk" href="/new">See all new pieces</Link></div><div className="x-mix">{fresh.map((p, i) => <Piece key={p.id} s="fashion" p={toCard(p)} big={!i} />)}</div></section>}
-    {looks.length > 0 && <Looks looks={looks} />}
-    {dyes.length > 2 && <section className="x-wrap"><div className="x-hd"><div><h2>Shop By Colour</h2><p>Know the colour but not the outfit? Start here.</p></div></div><Dyes list={dyes} /></section>}
-    {two.length > 1 && <section className="x-who">{two.map(({ c, p }) => <Link key={c.handle} href={`/categories/${c.handle}`}><img src={sized((p!.image2 ?? p!.image)!, 1200)} alt="" loading="lazy" /><div><h2>{c.name}</h2><p>{c.description}</p></div></Link>)}</section>}
-    {cloth.length > 2 && <section className="x-wrap"><div className="x-hd"><h2>What It Is Made Of</h2></div><div className="x-cloth">{cloth.map(([f, l]) => <Link key={f} href={`/products${qs({ fabric: f })}`}><div className="x-im"><img src={sized(l[0].image!, 900)} alt="" loading="lazy" /></div><h3>{f}</h3><p>{Object.entries(CLOTH).find(([k]) => f.includes(k))?.[1]} {plural(l.length, "piece")}.</p></Link>)}</div></section>}
-    {extra}
-    {street.length > 5 && <section className="x-st" style={{ marginBottom: 0 }}><div className="x-wrap x-hd"><h2>Out On The Street</h2></div><div className="x-rail">{street.map(({ p, src }) => <Link key={p.id} href={`/products/${p.handle}`}><img src={sized(src, 640)} alt={p.name} loading="lazy" /></Link>)}</div></section>}
+    <Part k="types">{types.length > 3 && <section className="x-wrap"><div className="x-hd"><h2>Start With A Shape</h2><Link className="x-lk" href="/products">Shop everything</Link></div><nav className="x-cats" aria-label="Kinds of clothes" style={{ gridTemplateColumns: `repeat(${types.length},1fr)` }}>{types.map(({ t, n, p }) => <Link key={t} href={`/categories/${p.category}${qs({ sub: t })}`}><div className="x-im"><Photo src={sized(p.image!, 520)} /></div><span>{t}<small>{n}</small></span></Link>)}</nav></section>}</Part>
+    <Part k="fresh">{fresh.length > 4 && <section className="x-wrap"><div className="x-hd"><h2>Just Landed</h2><Link className="x-lk" href="/new">See all new pieces</Link></div><div className="x-mix">{fresh.map((p, i) => <Piece key={p.id} s="fashion" p={toCard(p)} big={!i} />)}</div></section>}</Part>
+    <Part k="looks">{looks.length > 0 && <Looks looks={looks} />}</Part>
+    <Part k="dyes">{dyes.length > 2 && <section className="x-wrap"><div className="x-hd"><div><h2>Shop By Colour</h2><p>Know the colour but not the outfit? Start here.</p></div></div><Dyes list={dyes} /></section>}</Part>
+    <Part k="who">{two.length > 1 && <section className="x-who">{two.map(({ c, p }) => <Link key={c.handle} href={`/categories/${c.handle}`}><img src={sized((p!.image2 ?? p!.image)!, 1200)} alt="" loading="lazy" /><div><h2>{c.name}</h2><p>{c.description}</p></div></Link>)}</section>}</Part>
+    <Part k="cloth">{cloth.length > 2 && <section className="x-wrap"><div className="x-hd"><h2>What It Is Made Of</h2></div><div className="x-cloth">{cloth.map(([f, l]) => <Link key={f} href={`/products${qs({ fabric: f })}`}><div className="x-im"><img src={sized(l[0].image!, 900)} alt="" loading="lazy" /></div><h3>{f}</h3><p>{Object.entries(CLOTH).find(([k]) => f.includes(k))?.[1]} {plural(l.length, "piece")}.</p></Link>)}</div></section>}</Part>
+    <Part k="extra">{extra}</Part>
+    <Part k="street">{street.length > 5 && <section className="x-st" style={{ marginBottom: 0 }}><div className="x-wrap x-hd"><h2>Out On The Street</h2></div><div className="x-rail">{street.map(({ p, src }) => <Link key={p.id} href={`/products/${p.handle}`}><img src={sized(src, 640)} alt={p.name} loading="lazy" /></Link>)}</div></section>}</Part>
   </Styled>;
 }

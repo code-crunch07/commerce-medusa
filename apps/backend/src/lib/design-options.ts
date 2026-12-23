@@ -56,15 +56,48 @@ export const TABS: { name: string; show: "home" | "list" | "product"; /** The pa
     { key: "foot", title: "Footer style", boxes: true, options: [["classic", "Classic"], ["dark", "Dark"], ["centre", "Centred"], ["news", "Newsletter first"], ["short", "Short"], ["light", "White"], ["split", "Two parts"], ["boxed", "Boxed"], ["name", "Large shop name"]] },
   ] },
 ];
+/** The colours of the Jewellery and Fashion designs. */
+export const OWN_SETS: typeof SETS = [
+  { value: "own", name: "Design colours", colours: [] },
+  { value: "black", name: "Black and stone", colours: ["#141414", "#3D3D3D", "#D8D4CC"] },
+  { value: "emerald", name: "Emerald", colours: ["#0C2A20", "#17603F", "#E6CF95"] },
+  { value: "navy", name: "Navy", colours: ["#0F1C3A", "#27458F", "#ECD9AE"] },
+  { value: "plum", name: "Plum", colours: ["#2A1436", "#6B2C86", "#F0CFC2"] },
+  { value: "clay", name: "Clay", colours: ["#3A1D12", "#A8431C", "#F5CF9E"] },
+  { value: "brand", name: "One brand colour", colours: [] },
+];
+/** The choices of the Jewellery and Fashion designs. */
+export const OWN_TABS: typeof TABS = [
+  { name: "Look", show: "home", choices: [
+    TABS[0].choices[0],
+    { key: "xfont", title: "Heading font", boxes: true, options: [["own", "Design font"], ["elegant", "Elegant"], ["serif", "Book"], ["clean", "Clean"], ["friendly", "Friendly"], ["bold", "Bold"]] },
+    { key: "xbody", title: "Text font", boxes: true, options: [["own", "Design font"], ["poppins", "Poppins"], ["dm", "DM Sans"], ["jakarta", "Jakarta"], ["lora", "Lora"]] },
+  ] },
+  { name: "Header", show: "home", choices: [{ key: "xhead", title: "Header and menu", boxes: true, options: [["own", "Logo in the middle"], ["left", "Logo on the left"], ["two", "Menu below the logo"], ["colour", "Dark bar"]] }] },
+  { name: "Home", show: "home", sections: true, choices: [{ key: "xslide", title: "Main slider", boxes: true, options: [["own", "Full photo"], ["split", "Half photo"], ["card", "Words in a box"]] }] },
+  { name: "Products", show: "list", choices: [
+    { key: "xcard", title: "Product card style", boxes: true, options: [["own", "Simple"], ["frame", "Framed"], ["centre", "Centred"], ["over", "Name on photo"]] },
+    { key: "xrow", title: "Products per row on computers", options: [["3", "3"], ["4", "4"], ["5", "5"]] },
+  ] },
+  { name: "Product page", show: "product", choices: [{ key: "xpage", title: "Page layout", boxes: true, options: [["own", "Photos first"], ["flip", "Details first"], ["centre", "Large photo on top"]] }] },
+  { name: "Footer", show: "home", at: "foot", choices: [{ key: "xfoot", title: "Footer style", boxes: true, options: [["own", "Dark"], ["light", "Light"], ["centre", "Centred"]] }] },
+];
+/** The homepage parts of the Jewellery and Fashion designs, from top to bottom. */
+export const PARTS: Record<string, [string, string][]> = {
+  jewel: [["wear", "Categories"], ["build", "Ring builder"], ["set", "Put a set together"], ["loved", "Most loved"], ["moment", "What is the occasion?"], ["mangal", "Mangalsutra"], ["budget", "Shop by budget"], ["shape", "Diamond shapes"], ["extra", "Your banners and product rows"], ["call", "Not sure? Ask us"]],
+  fashion: [["types", "Kinds of clothes"], ["fresh", "Just landed"], ["looks", "One look, one tap"], ["dyes", "Shop by colour"], ["who", "Women and men"], ["cloth", "What it is made of"], ["extra", "Your banners and product rows"], ["street", "Out on the street"]],
+};
+export const OFF = /^[a-z]+(\.[a-z]+){0,19}$/;
 export type Design = Record<string, string>;
-export const ALLOWED: Record<string, string[]> = { set: SETS.map((s) => s.value), ...Object.fromEntries(TABS.flatMap((t) => t.choices.map((c) => [c.key, c.options.map(([v]) => v)]))) };
-export const NORMAL: Design = { ...Object.fromEntries(Object.entries(ALLOWED).map(([k, v]) => [k, v[0]])), brand: "#0B2674" };
+export const ALLOWED: Record<string, string[]> = { set: SETS.map((s) => s.value), xset: OWN_SETS.map((s) => s.value), ...Object.fromEntries([...TABS, ...OWN_TABS].flatMap((t) => t.choices.map((c) => [c.key, c.options.map(([v]) => v)]))) };
+export const NORMAL: Design = { ...Object.fromEntries(Object.entries(ALLOWED).map(([k, v]) => [k, v[0]])), xrow: "4", brand: "#0B2674", off: "" };
 const HEX = /^#[0-9A-Fa-f]{6}$/;
 /** Keeps the choices we know and fills in the rest from the normal design. */
 export const cleanDesign = (o: unknown): Design => {
   const from = (o && typeof o === "object" ? o : {}) as Record<string, unknown>, d = { ...NORMAL };
   for (const k of Object.keys(ALLOWED)) if (typeof from[k] === "string" && ALLOWED[k].includes(from[k] as string)) d[k] = from[k] as string;
   if (typeof from.brand === "string" && HEX.test(from.brand)) d.brand = from.brand.toUpperCase();
+  if (typeof from.off === "string" && OFF.test(from.off)) d.off = from.off;
   return d;
 };
 /** A homepage order is written as section keys from top to bottom, with a 0 before the hidden ones: "trust.0categories.popular". */
@@ -85,7 +118,8 @@ export function readLink(text: string): { design: Design; home: string } | null 
   const o: Design = {}, parts = code.split("-").filter(Boolean).map((x) => x.split("."));
   for (const [k, v, hex, ...more] of parts) {
     if (k === "home") { const h = [v, hex, ...more].filter((x) => x !== undefined).join("."); if (HOME.test(h)) home = h; continue; }
-    if (!ALLOWED[k]?.includes(v)) continue; o[k] = v; if (k === "set" && hex) o.brand = `#${hex}`; }
+    if (k === "off") { o.off = [v, hex, ...more].filter((x) => x !== undefined).join("."); continue; }
+    if (!ALLOWED[k]?.includes(v)) continue; o[k] = v; if ((k === "set" || k === "xset") && hex) o.brand = `#${hex}`; }
   return parts.length && !home && !Object.keys(o).length ? null : { design: cleanDesign(o), home };
 }
 const lum = (h: string) => { const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };

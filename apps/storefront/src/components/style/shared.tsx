@@ -49,3 +49,5 @@ export function useSet(list: CardProduct[]) {
   const buy = (el: HTMLElement) => { if (check()) return; void addAll(list.map((p) => itemOf(p, p.sizes ? size[p.id] : p.variantId)), el); };
   return { buy, check, busy, ask: ask && list.some(missing), total: list.reduce((a, p) => a + p.lo, 0), select: (p: CardProduct) => <SizeSelect p={p} value={size[p.id] ?? ""} set={(v) => setSize({ ...size, [p.id]: v })} bad={ask && missing(p)} /> };
 }
+/** A homepage part that can be hidden under Design. */
+export function Part({ k, children }: { k: string; children: React.ReactNode }) { return useDesign().off.split(".").includes(k) ? null : children; }

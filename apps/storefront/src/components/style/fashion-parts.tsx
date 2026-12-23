@@ -13,7 +13,8 @@ export function Panels({ list }: { list: Panel[] }) {
   const { i, setI, box } = useTurns(list.length, 5000);
   return <section className="x-hero" ref={box} aria-label="New collection">{list.map((p, j) => { const H = j ? "h2" : "h1"; return <Link key={p.id} href={p.href} className={i === j ? "x-on" : undefined} style={{ "--b": p.colour } as React.CSSProperties} aria-label={`${p.title}. ${p.link}`}
     onPointerEnter={(e) => { if (e.pointerType === "mouse") setI(j); }} onFocus={(e) => { if (e.target.matches(":focus-visible")) setI(j); }} onClick={(e) => { if (i !== j) { e.preventDefault(); setI(j); } }}>
-    <img src={sized(p.image, 1100)} alt="" loading={j ? "lazy" : "eager"} fetchPriority={j ? undefined : "high"} /><div><H>{p.title}</H>{p.text && <p>{p.text}</p>}<span className="x-btn x-lt">{p.link}</span></div></Link>; })}</section>;
+    <img src={sized(p.image, 1100)} alt="" loading={j ? "lazy" : "eager"} fetchPriority={j ? undefined : "high"} /><div><H>{p.title}</H>{p.text && <p>{p.text}</p>}<span className="x-btn x-lt">{p.link}</span></div></Link>; })}
+    <span className="x-turn" role="group" aria-label="Slides">{list.map((p, j) => <button key={p.id} {...press(i === j)} aria-label={p.title} onClick={() => setI(j)} />)}</span></section>;
 }
 export type Look = { name: string; image: string; list: CardProduct[] };
 export function Looks({ looks }: { looks: Look[] }) {

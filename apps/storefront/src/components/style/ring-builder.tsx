@@ -6,6 +6,7 @@ import type { Cam, Live } from "@/lib/ring3d";
 import { useShop } from "../shop";
 import { PinCheck, Split } from "./buy-parts";
 import { Cut } from "./ring-parts";
+import { RingTry } from "./ring-try";
 import { calm, press, Styled } from "./shared";
 
 /* eslint-disable @next/next/no-img-element */
@@ -34,7 +35,7 @@ class Stage {
 }
 export function RingBuilder({ start }: { start: Partial<Ring> | null }) {
   const { addRing, openCart, toast } = useShop(), [r, setR] = useState<Ring>({ ...START, ...start }), [step, setStep] = useState(start && Object.keys(start).length === 1 ? 1 : 0), [look, setLook] = useState(""), [hint, setHint] = useState(true), [flat, setFlat] = useState(false), [ready, setReady] = useState(false);
-  const [sum, setSum] = useState<Quote | null>(null), [err, setErr] = useState(""), [pics, setPics] = useState<Record<string, string>>({}), [busy, setBusy] = useState(false);
+  const [sum, setSum] = useState<Quote | null>(null), [err, setErr] = useState(""), [pics, setPics] = useState<Record<string, string>>({}), [busy, setBusy] = useState(false), [worn, setWorn] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null), stage = useRef<Stage | null>(null), drag = useRef<{ x: number; y: number; yaw: number; pitch: number } | null>(null), panel = useRef<HTMLDivElement>(null), now = useRef(r); now.current = r;
   const code = ringCode(r), set = (c: Partial<Ring>) => setR((x) => ({ ...x, ...c }));
   useEffect(() => {
@@ -62,8 +63,8 @@ export function RingBuilder({ start }: { start: Partial<Ring> | null }) {
       onPointerDown={(e) => { const s = stage.current!; drag.current = { x: e.clientX, y: e.clientY, yaw: s.cam.yaw, pitch: s.cam.pitch }; e.currentTarget.setPointerCapture(e.pointerId); s.to = null; s.idle = false; setLook(""); setHint(false); }}
       onPointerMove={(e) => { const d = drag.current, s = stage.current; if (!d || !s) return; s.cam.yaw = d.yaw - (e.clientX - d.x) * 0.009; if (e.pointerType !== "touch") s.cam.pitch = tilt(d.pitch + (e.clientY - d.y) * 0.007); s.wake(); }} onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }}
       onKeyDown={(e) => { const m = ({ ArrowLeft: [-0.15, 0], ArrowRight: [0.15, 0], ArrowUp: [0, 0.12], ArrowDown: [0, -0.12] } as Record<string, number[]>)[e.key], s = stage.current; if (!m || !s) return; e.preventDefault(); s.idle = false; s.to = { ...s.cam, yaw: s.cam.yaw + m[0], pitch: tilt(s.cam.pitch + m[1]) }; s.wake(); }} />
-      {flat ? <p className="x-none">Your browser cannot show the live ring. You can still choose every detail and see the price.</p> : <><p className={`x-bh${hint ? "" : " x-off"}`}>Drag to turn</p><div className="x-bk" role="group" aria-label="View">{Object.keys(LOOK).map((x) => <button key={x} {...press(look === x)} onClick={() => { setLook(x); view(LOOK[x], false); }}>{x}</button>)}</div></>}</div>
-    <div className="x-bn" ref={panel}><h1>Build Your Ring</h1><nav className="x-bst" aria-label="Steps">{STEPS.map((x, i) => <button key={x} type="button" aria-current={i === step ? "step" : undefined} className={i < step ? "x-dn" : undefined} onClick={() => go(i)}>{x}</button>)}</nav>
+      {flat ? <p className="x-none">Your browser cannot show the live ring. You can still choose every detail and see the price.</p> : <><p className={`x-bh${hint ? "" : " x-off"}`}>Drag to turn</p><button type="button" className="x-btn x-bo" onClick={() => setWorn(true)}>Try it on your hand</button><div className="x-bk" role="group" aria-label="View">{Object.keys(LOOK).map((x) => <button key={x} {...press(look === x)} onClick={() => { setLook(x); view(LOOK[x], false); }}>{x}</button>)}</div></>}</div>
+    <div className="x-bn" ref={panel}><h1>Build Your Ring</h1>{!flat && <button type="button" className="x-btn x-ol x-bo2" onClick={() => setWorn(true)}>Try it on your hand</button>}<nav className="x-bst" aria-label="Steps">{STEPS.map((x, i) => <button key={x} type="button" aria-current={i === step ? "step" : undefined} className={i < step ? "x-dn" : undefined} onClick={() => go(i)}>{x}</button>)}</nav>
       <div>{step === 0 && <><Box t="Style">{Picks({ k: "style" })}</Box><Box t="Band">{Picks({ k: "band" })}</Box></>}
         {step === 1 && <><Box t="Shape"><div className="x-bs">{LIST.shape.map((x) => <button key={x} {...press(r.shape === x)} onClick={() => set({ shape: x })}><Cut k={x} />{x}</button>)}</div><p className="x-tax" style={{ marginTop: 10 }}>{SAY[r.shape]}</p></Box>
           <Box t="Carat" r={<output className="x-bco">{r.ct.toFixed(2)} ct</output>}><input className="x-bc" type="range" min={0.3} max={3} step={0.05} value={r.ct} aria-label="Carat weight" style={{ "--p": `${((r.ct - 0.3) / 2.7) * 100}%` } as React.CSSProperties} onChange={(e) => set({ ct: +e.target.value })} /><div className="x-bl"><span>0.30</span><span className="x-bmm">{mm(r)}</span><span>3.00</span></div></Box>
@@ -75,5 +76,5 @@ export function RingBuilder({ start }: { start: Partial<Ring> | null }) {
           {sum && <Box t="Where your money goes"><Split parts={["Gold", "Diamonds", "Making", "GST"].map((t, i) => [t, sum.parts[i]])} /></Box>}<PinCheck /></>}</div>
       <div className="x-bx"><button type="button" onClick={() => navigator.clipboard?.writeText(location.href).then(() => toast("Link copied"), () => toast("Copy the address from the top of your browser"))}>Copy a link to this ring</button><button type="button" onClick={() => { setR({ ...START }); go(0); }}>Start again</button></div>
       <div className="x-bf"><div><b>{sum?.title ?? "Your ring"}</b><small>{err || (sum ? sum.text : "Working out the price…")}</small></div><div className="x-bq"><output>{sum ? rs(sum.price) : ""}</output><button className="x-btn" type="button" disabled={busy || (step === 3 && (!sum || !!err))} onClick={(e) => (step < 3 ? go(step + 1) : buy(e.currentTarget))}>{step < 3 ? `Next: ${STEPS[step + 1].toLowerCase()}` : busy ? "Adding…" : "Add to cart"}</button></div></div>
-    </div></div></Styled>;
+    </div></div>{worn && <RingTry ring={r} set={set} close={() => setWorn(false)} />}</Styled>;
 }

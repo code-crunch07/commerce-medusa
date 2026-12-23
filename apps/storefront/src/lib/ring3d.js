@@ -75,21 +75,23 @@ vec3 tone(vec3 c){c=c*(1.+c*.12)/(1.+c*.42);return pow(clamp(c,0.,1.),vec3(1./2.
 const HD="#version 300 es\nprecision highp float;precision highp int;\n";
 const SRC={
 metal:[`in vec3 p,n;uniform mat4 M;out vec3 w,v;void main(){w=p;v=n;gl_Position=M*vec4(p,1.);}`,
-`in vec3 w,v;out vec4 o;uniform vec3 E,C;uniform float Ri,yG,gw;${ENV}
+`in vec3 w,v;out vec4 o;uniform vec3 E,C;uniform float Ri,yG,gw,L;${ENV}
 void main(){vec3 d=normalize(w-E),n=normalize(v);if(dot(d,n)>0.)n=-n;vec3 r=reflect(d,n);float f=pow(1.-max(0.,-dot(d,n)),5.);vec3 e=studio(r)*.72+studio(normalize(r+n*.7))*.28;
 float R=length(w.xy);float in_=smoothstep(Ri+.45,Ri+.05,R)*step(w.y,Ri);float q=clamp(e.g*.95,0.,1.);vec3 c=e*mix(mix(C*C*1.05,C,q),vec3(1.),f*.55+.18*smoothstep(1.1,2.,e.g));c*=mix(1.,.62+.25*n.y,in_);
 float under=smoothstep(gw*1.1,gw*.3,length(w.xz))*smoothstep(yG,yG-gw*.7,w.y)*step(Ri+1.,w.y);c*=1.-.45*under;
-o=vec4(tone(c*1.55),1.);}`],
+o=vec4(tone(c*1.55)*L,1.);}`],
 gem:[`in vec3 p,n;uniform mat4 M;uniform mat3 Q;uniform vec3 T;uniform float s;out vec3 l;flat out vec3 fn;void main(){l=p;fn=n;gl_Position=M*vec4(Q*(p*s)+T,1.);}`,
-`in vec3 l;flat in vec3 fn;out vec4 o;uniform mat3 Q;uniform vec3 T,E,C;uniform float s;uniform vec4 F[82];uniform int nf,nb;${ENV}
+`in vec3 l;flat in vec3 fn;out vec4 o;uniform mat3 Q;uniform vec3 T,E,C;uniform float s,L;uniform vec4 F[82];uniform int nf,nb;${ENV}
 float fr(float c){float x=1.-clamp(c,0.,1.);return .172+.828*x*x*x*x*x;}
 vec3 look(vec3 d){vec3 w=Q*d;vec3 c=spark(w);float sh=smoothstep(.965,.99,dot(w,normalize(E-T)));c*=1.-.75*sh;float dn=smoothstep(.0,-.5,w.y);return mix(c,C*(.30+.6*c),dn*.6);}
 void main(){vec3 e=transpose(Q)*(E-T)/s,d=normalize(l-e),n=fn;float c=-dot(d,n);if(c<=0.)discard;float f=fr(c);vec3 col=f*look(reflect(d,n))*1.1;vec3 r=refract(d,n,1./2.42),p=l,w=vec3(1.-f);
 for(int b=0;b<nb;b++){float t=1e9;int k=0;for(int i=0;i<nf;i++){float a=dot(F[i].xyz,r);if(a>1e-4){float q=(F[i].w-dot(F[i].xyz,p))/a;if(q<t){t=q;k=i;}}}
 p+=r*max(t,0.);vec3 m=F[k].xyz;vec3 g=refract(r,-m,2.42);if(dot(g,g)>.5){float x=fr(dot(g,m));vec3 a1=refract(r,-m,2.385),a3=refract(r,-m,2.465);if(dot(a1,a1)<.5)a1=g;if(dot(a3,a3)<.5)a3=g;col+=w*(1.-x)*vec3(look(a1).r,look(g).g,look(a3).b);w*=x;if(w.r<.03)break;}r=reflect(r,m);}
-col+=w*.45;o=vec4(tone(col*1.45),1.);}`],
+col+=w*.45;o=vec4(tone(col*1.45)*L,1.);}`],
 text:[`in vec3 p,n;uniform mat4 M;out vec2 u;void main(){u=n.xy;gl_Position=M*vec4(p,1.);}`,`in vec2 u;out vec4 o;uniform sampler2D X;uniform vec3 C;void main(){float a=texture(X,u).a*.82;o=vec4(C*C*.16*a,a);}`],
 shade:[`in vec3 p,n;uniform mat4 M;out vec2 u;void main(){u=n.xy;gl_Position=M*vec4(p,1.);}`,`in vec2 u;out vec4 o;void main(){float a=.34*exp(-dot(u*u,vec2(9.,30.)))+.13*exp(-dot(u*u,vec2(3.2,5.)));a*=smoothstep(1.,.6,max(abs(u.x),abs(u.y)));o=vec4(vec3(.24,.10,.05)*a,a);}`]};
+/* the finger inside a worn ring: it hides the back of the band and takes its shadow */
+SRC.skin=[`in vec3 p,n;uniform mat4 M;out vec3 w;void main(){w=p;gl_Position=M*vec4(p,1.);}`,`in vec3 w;out vec4 o;uniform float gw,L;void main(){float z=max(0.,abs(w.z)-.9),a=.42*exp(-z*z/1.6)+.12*exp(-z*z/14.);a=max(a,.34*smoothstep(gw*1.5,gw*.55,length(w.xz))*step(0.,w.y));o=vec4(vec3(.22,.08,.04)*a*L,a);}`];
 const COL={Yellow:[1,.72,.36],Rose:[1,.66,.52],White:[.90,.895,.88]};
 function create(cv){const gl=cv.getContext("webgl2",{antialias:true,alpha:true,premultipliedAlpha:true});if(!gl)return null;
 const pg={};for(const k in SRC){const p=gl.createProgram();[gl.VERTEX_SHADER,gl.FRAGMENT_SHADER].forEach((t,i)=>{const s=gl.createShader(t);gl.shaderSource(s,HD+SRC[k][i]);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(k+": "+gl.getShaderInfoLog(s));gl.attachShader(p,s)});gl.bindAttribLocation(p,0,"p");gl.bindAttribLocation(p,1,"n");gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));const u={};pg[k]={p,u:n=>u[n]??(u[n]=gl.getUniformLocation(p,n))}}
@@ -97,18 +99,23 @@ const mesh=(v,i)=>{const a=gl.createVertexArray();gl.bindVertexArray(a);const b=
 const draw=m=>{gl.bindVertexArray(m.a);m.i?gl.drawElements(gl.TRIANGLES,m.n,gl.UNSIGNED_INT,0):gl.drawArrays(gl.TRIANGLES,0,m.n)};
 const stones={},stone=k=>stones[k]||(stones[k]=(()=>{const f=k==="melee"?planes("Round",true):planes(k);return{m:mesh(solid(f)),f:new Float32Array(f.flat()),n:f.length}})());
 const tx=gl.createTexture(),tc=document.createElement("canvas");tc.width=1024;tc.height=96;
-let S,D,metal,txt,floor;
-function set(s){S=s;D=model(s);metal?.del();metal=mesh(D.g.v,D.g.i);txt?.del();txt=null;floor?.del();const y=-D.Ro-.1,a=13,b=9;floor=mesh(new Float32Array([[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]].flatMap(([x,z])=>[x*a,y,z*b,x,z,0])));
+let S,D,metal,txt,floor,skin;
+function set(s){S=s;D=model(s);metal?.del();metal=mesh(D.g.v,D.g.i);txt?.del();txt=null;floor?.del();skin?.del();skin=null;const y=-D.Ro-.1,a=13,b=9;floor=mesh(new Float32Array([[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]].flatMap(([x,z])=>[x*a,y,z*b,x,z,0])));
 if(s.text&&s.band!=="Twist"){const c=tc.getContext("2d");c.clearRect(0,0,1024,96);c.font=`italic 62px ${getComputedStyle(document.documentElement).getPropertyValue("--f-bodoni")||"Bodoni Moda"},serif`;c.textAlign="center";c.textBaseline="middle";c.fillText(s.text,512,50);gl.bindTexture(gl.TEXTURE_2D,tx);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,tc);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
 const h=1.75,sp=h*1024/96/D.Ri,o=[],n=48,q=(i,t)=>{const a=-PI/2+(i/n-.5)*sp,r=D.Ri-.02;return[r*cos(a),r*sin(a),(t-.5)*h,i/n,t,0]};for(let i=0;i<n;i++)o.push(...q(i,0),...q(i+1,0),...q(i+1,1),...q(i,0),...q(i+1,1),...q(i,1));txt=mesh(new Float32Array(o))}return D}
 function render(cam,W=cv.width,H=cv.height,shadow=true){if(!D)return;const as=W/H,fv=.42,mid=(D.top-D.Ro)/2,half=(D.top+D.Ro)/2*1.13,hw=max(D.Ro,D.reach)*1.18,fit=max(half,hw/as)/Math.tan(fv/2),ds=fit/(cam.zoom||1)+D.Ro*.35,ty=mid+(cam.ty||0),cp=cos(cam.pitch),E=[ds*cp*sin(cam.yaw),ty+ds*sin(cam.pitch),ds*cp*cos(cam.yaw)],z=nor(sub(E,[0,ty,0])),x=nor(cross([0,1,0],z)),y=cross(z,x),t=1/Math.tan(fv/2),n=ds*.2,f=ds*3;
 const pr=[t/as,0,0,0,0,t,0,0,0,0,(f+n)/(n-f),-1,0,0,2*f*n/(n-f),0],vw=[x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,E),-dot(y,E),-dot(z,E),1],M=[];for(let c=0;c<4;c++)for(let r=0;r<4;r++)M.push([0,1,2,3].reduce((s,k)=>s+pr[k*4+r]*vw[c*4+k],0));
-gl.viewport(0,0,W,H);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);const C=COL[S.col],use=k=>{const g=pg[k];gl.useProgram(g.p);gl.uniformMatrix4fv(g.u("M"),false,M);return g.u};let u;
-if(shadow&&cam.pitch>.02){u=use("shade");gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);draw(floor);gl.depthMask(true);gl.disable(gl.BLEND)}
-u=use("metal");gl.uniform3fv(u("E"),E);gl.uniform3fv(u("C"),C);gl.uniform1f(u("Ri"),D.Ri);gl.uniform1f(u("yG"),D.yG);gl.uniform1f(u("gw"),D.w);draw(metal);
-if(txt){u=use("text");gl.uniform3fv(u("C"),C);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);draw(txt);gl.depthMask(true);gl.disable(gl.BLEND)}
-u=use("gem");gl.uniform3fv(u("E"),E);gl.uniform3fv(u("C"),C);let last;for(const g of D.gems){const s=stone(g.k);if(last!==g.k){gl.uniform4fv(u("F"),s.f);gl.uniform1i(u("nf"),s.n);gl.uniform1i(u("nb"),g.k==="melee"?4:7);last=g.k}gl.uniformMatrix3fv(u("Q"),false,g.r);gl.uniform3fv(u("T"),g.t);gl.uniform1f(u("s"),g.s);draw(s.m)}}
+paint(M,E,W,H,1,shadow&&cam.pitch>.02?()=>{use("shade",M);over(()=>draw(floor))}:null)}
+const use=(k,M)=>{const g=pg[k];gl.useProgram(g.p);gl.uniformMatrix4fv(g.u("M"),false,M);return g.u},over=f=>{gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);f();gl.depthMask(true);gl.disable(gl.BLEND)};
+function paint(M,E,W,H,L,under){gl.viewport(0,0,W,H);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);const C=COL[S.col];let u;under?.();
+u=use("metal",M);gl.uniform3fv(u("E"),E);gl.uniform3fv(u("C"),C);gl.uniform1f(u("L"),L);gl.uniform1f(u("Ri"),D.Ri);gl.uniform1f(u("yG"),D.yG);gl.uniform1f(u("gw"),D.w);draw(metal);
+if(txt){u=use("text",M);gl.uniform3fv(u("C"),C);over(()=>draw(txt))}
+u=use("gem",M);gl.uniform1f(u("L"),L);gl.uniform3fv(u("E"),E);gl.uniform3fv(u("C"),C);let last;for(const g of D.gems){const s=stone(g.k);if(last!==g.k){gl.uniform4fv(u("F"),s.f);gl.uniform1i(u("nf"),s.n);gl.uniform1i(u("nb"),g.k==="melee"?4:7);last=g.k}gl.uniformMatrix3fv(u("Q"),false,g.r);gl.uniform3fv(u("T"),g.t);gl.uniform1f(u("s"),g.s);draw(s.m)}}
+/* A ring on a finger in a photo. x, y: middle of the finger in pixels; r: half its width; X, Y, Z: the ring's own directions as the camera sees them (Z along the finger, Y towards the stone); L: light. */
+function wear(p,W=cv.width,H=cv.height){if(!D)return;const {X,Y,Z}=p,f=1.4*max(W,H),s=p.r/D.Ri,d=f/s,t=[(p.x-W/2)/s,(H/2-p.y)/s,-d],n=d*.15,q=d*3,E=[-dot(X,t),-dot(Y,t),-dot(Z,t)],a=2*f/W,b=2*f/H,c=(q+n)/(n-q),e=2*q*n/(n-q),M=[X,Y,Z,t].flatMap((v,i)=>[a*v[0],b*v[1],c*v[2]+(i===3?e:0),-v[2]]);
+if(!skin){const o=[],N=48,R=D.Ri*.985,l=26,g=(i,z)=>[R*cos(i/N*2*PI),R*sin(i/N*2*PI),z,0,0,0];for(let i=0;i<N;i++)for(let j=0;j<8;j++){const z=-l+j*l/4,y=z+l/4;o.push(...g(i,z),...g(i+1,z),...g(i+1,y),...g(i,z),...g(i+1,y),...g(i,y))}skin=mesh(new Float32Array(o))}
+paint(M,E,W,H,p.L??1,()=>{const u=use("skin",M);gl.uniform1f(u("gw"),D.w);gl.uniform1f(u("L"),p.L??1);gl.colorMask(false,false,false,false);draw(skin);gl.colorMask(true,true,true,true);gl.depthFunc(gl.LEQUAL);over(()=>draw(skin));gl.depthFunc(gl.LESS)})}
 /* small still picture of any ring, for buttons and the bag */
 function still(s,cam,size=240){const keep=S,w=cv.width,h=cv.height;cv.width=cv.height=size*2;set(s);render(cam,size*2,size*2,false);const u=cv.toDataURL("image/webp",.9);cv.width=w;cv.height=h;if(keep)set(keep);return u}
-return{set,render,still,get d(){return D},gl}}
+return{set,render,wear,still,get d(){return D},gl}}
 return{create,O,inner}})();

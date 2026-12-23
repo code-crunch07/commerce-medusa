@@ -11,7 +11,7 @@ export async function GET(req: AuthenticatedMedusaRequest, res: MedusaResponse) 
   const l = await extras(req.scope).listReturnRequests({ customer_id: req.auth_context.actor_id }, { take: 100, order: { created_at: "DESC" } });
   res.json({ requests: l.map((r) => ({ id: r.id, order_id: r.order_id, status: r.status, kind: r.kind, reply: r.reply })) });
 }
-const Body = z.object({ order_id: z.string().max(60), kind: z.enum(["refund", "replace"]), reason: z.enum(["Does not fit my device", "Faulty or damaged", "Wrong item received", "No longer needed", "Something else"], { message: "Choose a reason." }), note: words("the note", 1000),
+const Body = z.object({ order_id: z.string().max(60), kind: z.enum(["refund", "replace"]), reason: z.enum(["Does not fit my device", "Wrong size", "Faulty or damaged", "Wrong item received", "No longer needed", "Something else"], { message: "Choose a reason." }), note: words("the note", 1000),
   items: z.array(z.object({ id: z.string().max(60), quantity: z.number().int().min(1).max(999) })).min(1, "Choose at least one item.").max(100) });
 const DAYS = 7;
 export async function POST(req: AuthenticatedMedusaRequest, res: MedusaResponse) {

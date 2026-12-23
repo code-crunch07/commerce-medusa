@@ -1,13 +1,15 @@
+import { ShopName } from "@/components/details";
+import { getDetails } from "@/lib/menus";
 import Link from "next/link";
 import { Photo } from "@/components/ui";
 import { day, posts } from "@/lib/blog";
-export const metadata = { title: "Blog", description: "Setup ideas, buying advice and news from Etzin.", alternates: { canonical: "/blog" } };
+export const generateMetadata = async () => ({ title: "Blog", description: `Ideas, buying advice and news from ${(await getDetails()).name}.`, alternates: { canonical: "/blog" } });
 export const revalidate = 60;
 
 export default async function Page() {
   const list = await posts(), [first, ...rest] = list;
   return <>
-    <section className="ghr"><div className="w"><h1>Etzin Blog</h1><p>Setup ideas, buying advice and shop news.</p></div></section>
+    <section className="ghr"><div className="w"><h1><ShopName /> Blog</h1><p>Ideas, buying advice and shop news.</p></div></section>
     <div className="w blg">
       {!first ? <p className="mut blg-none">No posts yet. Our first one is on its way.</p> : <>
         <Link className="blg-top" href={`/blog/${first.handle}`}>

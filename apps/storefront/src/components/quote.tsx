@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { call, CartError } from "@/lib/cart-api";
-import { waLink } from "@/lib/details";
+import { kindOf, waLink } from "@/lib/details";
 import { useEmails } from "@/lib/features";
 import { plural, rs } from "@/lib/format";
 import type { CardProduct, QuoteProduct } from "@/lib/types";
@@ -54,7 +54,7 @@ export function Quote({ start }: { start: Start[] }) {
   const inCart = (cart?.lines ?? []).filter((l) => !list.some((x) => x.variantId === l.variantId)), units = list.reduce((s, x) => s + x.qty, 0);
   const change = (id: string, x: Partial<Item>) => setList((l) => l.map((i) => (i.variantId === id ? { ...i, ...x } : i)));
   const label = (x: Item) => x.options.find((o) => o.id === x.variantId)?.label ?? "", price = (x: Item) => x.options.find((o) => o.id === x.variantId)?.price ?? 0;
-  const message = () => ["Hi Etzin, I would like a quote.", ...list.map((x) => `${x.qty} x ${x.name}${label(x) ? ` (${label(x)})` : ""}`), f.v.co && `Company: ${f.v.co.trim()}`, f.v.pin && `Pincode: ${f.v.pin}`, f.v.m.trim()].filter(Boolean).join("\n");
+  const message = () => [`Hi ${shop.name}, I would like a quote.`, ...list.map((x) => `${x.qty} x ${x.name}${label(x) ? ` (${label(x)})` : ""}`), f.v.co && `Company: ${f.v.co.trim()}`, f.v.pin && `Pincode: ${f.v.pin}`, f.v.m.trim()].filter(Boolean).join("\n");
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault(); if (busy) return; setErr("");
@@ -73,7 +73,7 @@ export function Quote({ start }: { start: Start[] }) {
     setBusy(false);
   };
 
-  if (done) return <div className="bx1 qdone" role="status"><h2>We have your request</h2><p>Request number: <b>{done.number}</b></p><p>We will check your list and reply with a price and delivery date.{emails && ` We are also sending a copy to ${done.email}.`}</p><div className="row"><Link className="btn p" href="/products">Keep shopping</Link><button className="btn o" onClick={() => { setDone(null); f.set("m", ""); }}>Start another quote</button><WaLink className="btn o" text={`Hi Etzin, I have a question about quote request ${done.number}.`}><Icon n="chat" />WhatsApp us</WaLink></div></div>;
+  if (done) return <div className="bx1 qdone" role="status"><h2>We have your request</h2><p>Request number: <b>{done.number}</b></p><p>We will check your list and reply with a price and delivery date.{emails && ` We are also sending a copy to ${done.email}.`}</p><div className="row"><Link className="btn p" href="/products">Keep shopping</Link><button className="btn o" onClick={() => { setDone(null); f.set("m", ""); }}>Start another quote</button><WaLink className="btn o" text={`I have a question about quote request ${done.number}.`}><Icon n="chat" />WhatsApp us</WaLink></div></div>;
   return <div className="qb" ref={box}><div className="bx1"><h3>1. What do you need?</h3><Find onAdd={(h) => add([[h, 10]], true)} />
     <div id="ql">{list.length ? <><ul className="qu">{list.map((x) => <li key={x.variantId}><Photo src={x.image} /><span><Link href={`/products/${x.handle}`}>{x.name}</Link><small>Online price {rs(price(x))} each</small>
       {x.options.length > 1 && <select aria-label={`Option of ${x.name}`} value={x.variantId} onChange={(e) => { if (list.some((i) => i.variantId === e.target.value)) toast("That option is already on your list."); else change(x.variantId, { variantId: e.target.value }); }}>{x.options.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}</select>}</span>
@@ -82,7 +82,7 @@ export function Quote({ start }: { start: Start[] }) {
       : <div className="qn"><p>{ready ? "Your list is empty. Search above, or start with one of these." : "Loading your list…"}</p>{ready && <div className="tabs">{start.map((x) => <button type="button" key={x.handle} className="chip" onClick={() => add([[x.handle, 10]], true)}>+ {x.name.length > 34 ? x.name.slice(0, 32) + "…" : x.name}</button>)}</div>}</div>}
       {inCart.length > 0 && <button type="button" className="lk" onClick={() => add(inCart.map((l) => [l.variantId, l.qty]))}>Add {plural(inCart.length, "item")} from your cart</button>}</div></div>
     <form className="bx1 form" noValidate ref={f.ref} onSubmit={submit}><h3 className="f2">2. Where should we send the quote?</h3>{f.field("Name", "name", { autoComplete: "name", maxLength: 120 })}{f.field("Company", "co", { autoComplete: "organization", maxLength: 160 })}{f.field("Email", "email", { type: "email", autoComplete: "email" })}{f.field("Mobile number", "tel", { type: "tel", inputMode: "numeric", autoComplete: "tel-national" })}{f.field("Delivery pincode", "pin", { inputMode: "numeric", autoComplete: "postal-code" })}{f.field("GSTIN (optional)", "gst", { autoCapitalize: "characters" })}
-      <label className="f2">Anything else? (optional)<textarea name="m" rows={3} maxLength={2000} value={f.v.m} onChange={(e) => f.set("m", e.target.value)} placeholder="Cable lengths, installation date or a product we do not list" /></label>
+      <label className="f2">Anything else? (optional)<textarea name="m" rows={3} maxLength={2000} value={f.v.m} onChange={(e) => f.set("m", e.target.value)} placeholder={kindOf(shop).quoteHint} /></label>
       <div className="vh" aria-hidden="true"><label>Leave this empty<input ref={trap} name="extra_field" tabIndex={-1} autoComplete="off" /></label></div>
       {err && <p className="cerr f2" role="alert" style={{ margin: 0 }}>{err}</p>}<div className="row f2"><button className="btn p" disabled={busy}>{busy ? "Sending…" : "Request quote"}</button><button type="button" className="btn o" onClick={() => window.open(waLink(shop, message()), "_blank", "noopener")}><Icon n="chat" />Send on WhatsApp</button></div></form></div>;
 }

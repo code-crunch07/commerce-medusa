@@ -8,8 +8,8 @@ import { byRank, sellable, store, toCard, typesIn, typeThumb, type Catalogue } f
 export type MenuLink = { label: string; url: string };
 type Saved = MenuLink & { visible: boolean };
 type Item = { handle: string; label: string; bar: boolean; visible: boolean; type_order: string[]; hidden_types: string[]; product_id: string | null };
-type Row = { design?: unknown; theme?: Partial<Record<"primary" | "primary_dark" | "accent" | "tint" | "text" | "heading" | "button", string | null>>; brand?: { logo: string | null; favicon: string | null }; contact: Omit<Details, "offer" | "delivery">; offer?: { code: string; text: string }; top?: { text: string; offer: string; code: string | null; links: Saved[] }; main?: { links: Saved[] }; phone?: { first: Saved[]; last: Saved[] }; footer?: { columns: { title: string; links: Saved[] }[]; legal: Saved[] }; categories?: { items: Item[] } };
-export type HeaderMenus = { logo: string; text: string; offer: [string, string, string]; top: MenuLink[]; main: MenuLink[]; first: MenuLink[]; last: MenuLink[] };
+type Row = { design?: unknown; theme?: Partial<Record<"primary" | "primary_dark" | "accent" | "tint" | "text" | "heading" | "button", string | null>>; brand?: { logo: string | null; favicon: string | null }; contact: Omit<Details, "offer" | "delivery" | "name" | "type">; shop: Pick<Details, "name" | "type">; offer?: { code: string; text: string }; top?: { text: string; offer: string; code: string | null; links: Saved[] }; main?: { links: Saved[] }; phone?: { first: Saved[]; last: Saved[] }; footer?: { columns: { title: string; links: Saved[] }[]; legal: Saved[] }; categories?: { items: Item[] } };
+export type HeaderMenus = { /** Null when a shop has no logo yet: its name is written instead. */ logo: string | null; text: string; offer: [string, string, string]; top: MenuLink[]; main: MenuLink[]; first: MenuLink[]; last: MenuLink[] };
 export type FooterMenus = { columns: { title: string; links: MenuLink[] }[]; legal: MenuLink[] };
 
 const shown = (l?: Saved[]) => (l ?? []).filter((x) => x.visible).map(({ label, url }) => ({ label, url }));
@@ -39,10 +39,10 @@ export async function getDesign() { try { return cleanDesign((await load()).menu
 /** The browser icon uploaded under Logo and icon, if any. */
 export async function getFavicon() { try { return (await load()).menus.brand?.favicon ?? null; } catch { return null; } }
 const load = () => store<{ menus: Row; delivery: Details["delivery"] }>("/store/menus", 20);
-export async function getDetails(): Promise<Details> { const { menus: m, delivery } = await load(); return { ...m.contact, delivery: delivery ?? { charge: null, free_over: null }, offer: m.offer ? { code: m.offer.code, text: m.offer.text } : null }; }
+export async function getDetails(): Promise<Details> { const { menus: m, delivery } = await load(); return { ...m.contact, ...m.shop, delivery: delivery ?? { charge: null, free_over: null }, offer: m.offer ? { code: m.offer.code, text: m.offer.text } : null }; }
 export async function getMenus({ products, categories }: Catalogue) {
   const { menus: m } = await load(), items = m.categories?.items ?? [];
-  const header: HeaderMenus = { logo: m.brand?.logo ?? "/logo.png", text: m.top?.text ?? "", offer: around(m.top?.offer ?? "", m.top?.code ?? null), top: shown(m.top?.links), main: shown(m.main?.links), first: shown(m.phone?.first), last: shown(m.phone?.last) };
+  const header: HeaderMenus = { logo: m.brand?.logo ?? (m.shop.name === "Etzin" ? "/logo.png" : null), text: m.top?.text ?? "", offer: around(m.top?.offer ?? "", m.top?.code ?? null), top: shown(m.top?.links), main: shown(m.main?.links), first: shown(m.phone?.first), last: shown(m.phone?.last) };
   const footer: FooterMenus = { columns: (m.footer?.columns ?? []).map((c) => ({ title: c.title, links: shown(c.links) })).filter((c) => c.links.length), legal: shown(m.footer?.legal) };
   /* new categories join at the end until they are arranged in the admin */
   const order = [...items.flatMap((i) => { const c = categories.find((x) => x.handle === i.handle); return c ? [{ c, i }] : []; }), ...categories.filter((c) => !items.some((i) => i.handle === c.handle)).map((c) => ({ c, i: undefined }))];

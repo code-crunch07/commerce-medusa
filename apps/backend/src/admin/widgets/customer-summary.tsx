@@ -1,3 +1,4 @@
+import { shopName } from "../lib/brand"
 import { defineWidgetConfig } from "@medusajs/admin-sdk"
 import type { AdminCustomer, DetailWidgetProps } from "@medusajs/framework/types"
 import { Photo } from "@medusajs/icons"
@@ -19,7 +20,7 @@ const CustomerSummary = ({ data: { id } }: DetailWidgetProps<AdminCustomer>) => 
     <Container className="etz-first etz-person divide-y p-0">
       <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-5">
         <div className="min-w-0"><Heading level="h2" className="!text-lg">{c.name || "No name yet"}</Heading><Text size="small" className="text-ui-fg-subtle">{[c.company, c.city, `${c.account ? "Account made" : "First seen"} on ${day(c.since)}`].filter(Boolean).join(", ")}</Text>{c.gstin && <Text size="small" className="text-ui-fg-subtle">GSTIN {c.gstin}</Text>}</div>
-        <ContactButtons phone={c.phone} email={c.email} name={c.name.split(" ")[0]} about="" subject="Message from Etzin" />
+        <ContactButtons phone={c.phone} email={c.email} name={c.name.split(" ")[0]} about="" subject={`Message from ${shopName()}`} />
       </div>
       <dl className="etz-facts">{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
       {c.tests > 0 && <Text size="small" className="text-ui-fg-subtle px-6 py-3">{c.tests} test order{c.tests === 1 ? "" : "s"} not counted.</Text>}

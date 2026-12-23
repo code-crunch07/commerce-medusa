@@ -8,7 +8,7 @@ import { send, useAccount } from "./account";
 import { useForm } from "./form";
 import { LoginMore } from "./login-more";
 import { Icon } from "./ui";
-import { WaLink } from "./details";
+import { WaLink, ShopName } from "./details";
 
 export function Login() {
   const [mode, setMode] = useState<"login" | "signup" | "forgot">("login");
@@ -24,7 +24,7 @@ function Enter({ mode, go }: { mode: "login" | "signup"; go: (m: "login" | "sign
     e.preventDefault(); if (busy || !f.valid()) return; setBusy(true); setErr("");
     try { await enter(mode, f.v); if (new URLSearchParams(location.search).get("next") === "/checkout") router.push("/checkout"); } catch (x) { setErr((x as Error).message); setBusy(false); }
   };
-  return <><h1>{up ? "Create an account" : "Log in"}</h1><p className="mut">{up ? "Already have one?" : "New to Etzin?"} <button className="lk" onClick={() => go(up ? "login" : "signup")}>{up ? "Log in" : "Create an account"}</button></p>
+  return <><h1>{up ? "Create an account" : "Log in"}</h1><p className="mut">{up ? "Already have one?" : <>New to <ShopName />?</>} <button className="lk" onClick={() => go(up ? "login" : "signup")}>{up ? "Log in" : "Create an account"}</button></p>
     <form className="form one" noValidate ref={f.ref} onSubmit={submit}>{up && f.field("Full name", "name", { autoComplete: "name" })}{f.field("Email", "email", { type: "email", autoComplete: "email" })}{f.field("Password", "password", { type: show ? "text" : "password", autoComplete: up ? "new-password" : "current-password" }, "", up ? "At least 8 characters" : "")}
       <div className="pwr"><label className="ck"><input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} />Show password</label>{!up && <button type="button" className="lk" onClick={() => go("forgot")}>Forgot password?</button>}</div>
       {err && <p className="cerr" role="alert" style={{ margin: 0 }}>{err}</p>}<button className="btn p" disabled={busy}>{busy ? "Please wait…" : up ? "Create account" : "Log in"}</button></form>
@@ -38,7 +38,7 @@ function Forgot({ back }: { back: () => void }) {
   };
   const toLogin = <button type="button" className="btn o" onClick={back}>Back to log in</button>;
   if (emails === null) return <><h1>Forgot your password?</h1><p className="mut" role="status">One moment…</p></>;
-  if (!emails) return <><h1>Forgot your password?</h1><p className="mut">Message us from your registered mobile number or email and we will help you get back in.</p><div className="row"><WaLink className="btn p" text="Hi Etzin, I forgot my account password."><Icon n="chat" />WhatsApp us</WaLink>{toLogin}</div></>;
+  if (!emails) return <><h1>Forgot your password?</h1><p className="mut">Message us from your registered mobile number or email and we will help you get back in.</p><div className="row"><WaLink className="btn p" text="I forgot my account password."><Icon n="chat" />WhatsApp us</WaLink>{toLogin}</div></>;
   if (sent) return <><h1>Check your email</h1><p className="mut" role="status">If there is an account for {sent}, we have sent a link to choose a new password. It works for 15 minutes. Check your spam folder if you do not see it.</p><div className="row">{toLogin}<button type="button" className="lk" onClick={() => setSent("")}>Use another email</button></div></>;
   return <><h1>Forgot your password?</h1><p className="mut">Enter your email and we will send you a link to choose a new one.</p><form className="form one" noValidate ref={f.ref} onSubmit={submit}>{f.field("Email", "email", { type: "email", autoComplete: "email" })}{err && <p className="cerr" role="alert" style={{ margin: 0 }}>{err}</p>}<div className="row" style={{ margin: 0 }}><button className="btn p" disabled={busy}>{busy ? "Sending…" : "Send link"}</button>{toLogin}</div></form></>;
 }

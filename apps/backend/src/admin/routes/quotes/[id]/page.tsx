@@ -1,3 +1,4 @@
+import { shopName } from "../../../lib/brand"
 import { Button, Container, Heading, Label, Select, StatusBadge, Table, Text, Textarea, toast } from "@medusajs/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useEffect, useState } from "react"
@@ -17,8 +18,8 @@ const QuotePage = () => {
   if (error) return <Container><Text>{error.message}</Text></Container>
   if (!q) return <Container><Text className="text-ui-fg-subtle">Loading…</Text></Container>
   const total = q.items.reduce((s, i) => s + (i.price ?? 0) * i.quantity, 0)
-  const mail = `mailto:${encodeURIComponent(q.email)}?subject=${encodeURIComponent(`Your Etzin quote request ${q.number}`)}`
-  const wa = `https://wa.me/91${q.phone}?text=${encodeURIComponent(`Hello, this is Etzin about your quote request ${q.number}.`)}`
+  const mail = `mailto:${encodeURIComponent(q.email)}?subject=${encodeURIComponent(`Your ${shopName()} quote request ${q.number}`)}`
+  const wa = `https://wa.me/91${q.phone}?text=${encodeURIComponent(`Hello, this is ${shopName()} about your quote request ${q.number}.`)}`
   const facts: [string, string][] = [["Name", q.name], ["Company", q.company], ["Email", q.email], ["Mobile", `+91 ${q.phone}`], ["Delivery pincode", q.pincode], ["GSTIN", q.gstin || "Not given"]]
   return (
     <div className="flex flex-col gap-3">

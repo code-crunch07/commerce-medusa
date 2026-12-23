@@ -1,4 +1,5 @@
 "use client";
+import { useDetails, useKind } from "./details";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -13,7 +14,6 @@ import { SideCart } from "./side-cart";
 import { Go, Icon, Photo } from "./ui";
 
 export type NavCategory = { handle: string; name: string; short: string; bar: boolean; count: number; types: { name: string; count: number; image: string | null }[]; feature: CardProduct | null; best: boolean };
-const POPULAR = ["HDMI splitter", "USB-C hub", "KVM switch", "Capture card", "Wireless HDMI", "Optical cable"];
 
 const Panel = ({ c }: { c: NavCategory }) => <>
   <div className="mh"><h3>{c.name}</h3><Link className="lk" href={`/categories/${c.handle}`}>Shop all {c.count}</Link></div>
@@ -24,7 +24,7 @@ const Panel = ({ c }: { c: NavCategory }) => <>
 </>;
 
 function Search() {
-  const router = useRouter(), path = usePathname(), box = useRef<HTMLDivElement>(null);
+  const words = useKind().search, POPULAR = words.popular, router = useRouter(), path = usePathname(), box = useRef<HTMLDivElement>(null);
   const [v, setV] = useState(""), [open, setOpen] = useState(false), [on, setOn] = useState(-1), [res, setRes] = useState<{ q: string; count: number; items: CardProduct[] } | null>(null);
   const q = v.trim();
   useEffect(() => { setOpen(false); if (path !== "/search") setV(""); else setV(new URLSearchParams(location.search).get("q") ?? ""); }, [path]);
@@ -40,7 +40,7 @@ function Search() {
     <div className="search" ref={box}>
       <form role="search" onSubmit={(e) => { e.preventDefault(); if (on >= 0 && links[on]) go(links[on]); else if (q) go(`/search${qs({ q })}`); }}>
         <Icon n="search" />
-        <input id="s" type="search" aria-label="Search products" placeholder="Search HDMI, USB-C, KVM" autoComplete="off" role="combobox" aria-expanded={open} aria-controls="sg" value={v}
+        <input id="s" type="search" aria-label="Search products" placeholder={words.hint} autoComplete="off" role="combobox" aria-expanded={open} aria-controls="sg" value={v}
           onChange={(e) => { setV(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)}
           onKeyDown={(e) => { if (e.key === "Escape") setOpen(false); if ((e.key === "ArrowDown" || e.key === "ArrowUp") && links.length) { e.preventDefault(); setOn((on + (e.key === "ArrowDown" ? 1 : -1) + links.length) % links.length); } }} />
         <button className="go">Search</button>
@@ -48,7 +48,7 @@ function Search() {
       <div className="sug" id="sg" hidden={!open || (q.length > 1 && !res)} onClick={(e) => (e.target as HTMLElement).closest("a") && setOpen(false)}>
         {q.length < 2 ? <><p className="sh">Popular searches</p><div className="tabs">{POPULAR.map((t, i) => <Link key={t} className={`chip${on === i ? " on" : ""}`} href={links[i]}>{t}</Link>)}</div></>
           : res?.items.length ? <>{res.items.map((p, i) => <Link key={p.id} className={on === i ? "on" : ""} href={`/products/${p.handle}`}>{p.image && <Photo src={p.image} />}<span>{p.name}</span><b>{fromPrice(p)}</b></Link>)}<Link className={`all${on === res.items.length ? " on" : ""}`} href={`/search${qs({ q })}`}>See all {res.count} results</Link></>
-            : <p style={{ padding: 10 }}>No matches for “{q}”. Try a port name such as HDMI or USB-C.</p>}
+            : <p style={{ padding: 10 }}>No matches for “{q}”. {words.none}</p>}
       </div>
     </div>
   );
@@ -56,7 +56,7 @@ function Search() {
 
 export function Header({ cats, menus }: { cats: NavCategory[]; menus: HeaderMenus }) {
   const bar = cats.filter((c) => c.bar), [before, code, after] = menus.offer;
-  const design = useDesign(), router = useRouter(), { customer } = useAccount();
+  const design = useDesign(), router = useRouter(), { customer } = useAccount(), { name } = useDetails();
   const { cart, wish, openCart } = useShop(), path = usePathname(), hdr = useRef<HTMLElement>(null), t = useRef<ReturnType<typeof setTimeout>>(undefined), touch = useRef(false);
   const [mega, setMega] = useState(-1), [rail, setRail] = useState(0), [menu, setMenu] = useState(false), drawer = usePanel(menu, () => setMenu(false));
   useEffect(() => { clearTimeout(t.current); setMega(-1); setMenu(false); }, [path]);
@@ -85,7 +85,7 @@ export function Header({ cats, menus }: { cats: NavCategory[]; menus: HeaderMenu
       <div className="w bar">
         <button className="burger" aria-label="Open menu" onClick={() => setMenu(true)}><Icon n="menu" /></button>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <Link className="logo" href="/"><img src={menus.logo} width={400} height={119} alt="Etzin home" /></Link>
+        <Link className="logo" href="/">{menus.logo ? <img src={menus.logo} width={400} height={119} alt={`${name} home`} /> : <b>{name}</b>}</Link>
         <Search />
         <div className="acts">
           <Link className="dk" href="/account"><Icon n="user" /><span>{customer?.name.split(" ")[0].slice(0, 12) || "Account"}</span></Link>

@@ -1,3 +1,4 @@
+import { shopName } from "../../../lib/brand"
 import { Button, Container, Heading, Input, Label, StatusBadge, Switch, Text, Textarea, toast, usePrompt } from "@medusajs/ui"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useEffect, useRef, useState } from "react"
@@ -67,7 +68,7 @@ const PostPage = () => {
           <Container className="flex flex-col gap-4 px-6 py-5">
             <div className="flex flex-col gap-1.5"><Label htmlFor="ps">Summary</Label><Textarea id="ps" rows={3} maxLength={300} value={f.summary} onChange={(e) => set({ summary: e.target.value })} placeholder="Shown on the blog page and on Google. Leave empty to use the start of the post." /></div>
             <div className="flex flex-col gap-1.5"><Label htmlFor="ph">Web address</Label><div className="flex items-center gap-1"><Text size="small" className="text-ui-fg-muted">/blog/</Text><Input id="ph" size="small" value={f.handle} onChange={(e) => set({ handle: e.target.value.toLowerCase().replace(/\s+/g, "-") })} placeholder="made from the title" /></div></div>
-            <div className="flex flex-col gap-1.5"><Label htmlFor="pa">Written by <span className="text-ui-fg-muted font-normal">(optional)</span></Label><Input id="pa" maxLength={60} value={f.author} onChange={(e) => set({ author: e.target.value })} placeholder="Etzin team" /></div>
+            <div className="flex flex-col gap-1.5"><Label htmlFor="pa">Written by <span className="text-ui-fg-muted font-normal">(optional)</span></Label><Input id="pa" maxLength={60} value={f.author} onChange={(e) => set({ author: e.target.value })} placeholder={`${shopName()} team`} /></div>
           </Container>
         </div>
       </div>

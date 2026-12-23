@@ -2,9 +2,9 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import content from "@/lib/content.json";
-import { fromPrice, plural, qs, rs, SETUPS } from "@/lib/format";
+import { fromPrice, plural, qs, rs } from "@/lib/format";
 import type { CardProduct } from "@/lib/types";
-import { useDetails, WaLink } from "./details";
+import { useDetails, WaLink, useKind } from "./details";
 import { Icon, Mark, Photo } from "./ui";
 
 const Wa = ({ children }: { children: React.ReactNode }) => <WaLink>{children}</WaLink>;
@@ -23,12 +23,13 @@ const FAQ: [RegExp, React.ReactNode | null, Act?][] = [
   [/gst|invoice/i, <>We provide GST invoices. <Link href="/help/payments">How to get one</Link></>],
   [/coupon|discount|code\b/i, <Offer />],
   [/warrant/i, "Warranty is shown on each product page. If a product develops a fault, message us on WhatsApp with your order number."],
+  [/ring size|my size|which size/i, <>Measure a ring that already fits, then use the <Link href="/guides/ring-size">ring size guide</Link>.</>],
   [/cancel/i, <>You can ask to cancel before your order ships. <Link href="/help/cancellation">Cancellation policy</Link></>],
   [/bulk|wholesale|quote/i, null, "bulk"], [/human|person|agent|talk|call\b/i, null, "wa"],
   [/^(hi|hello|hey|namaste)\b/i, "Hello! Choose an option below or tell me what you are looking for."],
 ];
 export function Chat() {
-  const { whatsapp, email } = useDetails();
+  const { whatsapp, email, name } = useDetails(), kind = useKind();
   const [open, setOpen] = useState(false), [log, setLog] = useState<{ me?: boolean; n: React.ReactNode }[]>([]);
   const box = useRef<HTMLDivElement>(null), btn = useRef<HTMLButtonElement>(null), input = useRef<HTMLInputElement>(null), close = useRef<HTMLButtonElement>(null);
   const say = (n: React.ReactNode, me = false) => setLog((l) => [...l, { n, me }]);
@@ -36,13 +37,13 @@ export function Chat() {
   useEffect(() => { const b = box.current, l = b?.lastElementChild as HTMLElement | null; if (b && l) b.scrollTop = log.at(-1)?.me ? b.scrollHeight : Math.max(0, l.offsetTop - 12); }, [log]);
   const toggle = (o: boolean) => {
     setOpen(o); document.body.classList.toggle("chon", o);
-    if (o && !log.length) say("Hi! Welcome to Etzin. Choose an option below or tell us what you need.");
+    if (o && !log.length) say(`Hi! Welcome to ${name}. Choose an option below or tell us what you need.`);
     setTimeout(() => (o ? (innerWidth > 720 ? input.current : close.current) : btn.current)?.focus());
   };
   const setup = async (t: string) => { say(t, true); const r = await fetch(`/api/suggest${qs({ setup: t })}`).then((x) => x.json()).catch(() => null); say(<>Popular for {t}:{r && <Picks l={r.items} />}<Link href={`/products${qs({ setup: t })}`}>See all</Link></>); };
   const act = (a: Act) => say({
     track: <>Have your order number ready, with the email or mobile number you used. <Link href="/track">Track your order</Link></>,
-    ideas: <>What are you setting up?<div className="tabs">{SETUPS.slice(0, 6).map(([x]) => <button key={x} className="chip" onClick={() => setup(x)}>{x}</button>)}</div></>,
+    ideas: <>{kind.setupAsk}<div className="tabs">{kind.setups.slice(0, 6).map(([x]) => <button key={x} className="chip" onClick={() => setup(x)}>{x}</button>)}</div></>,
     wa: <>Message us on WhatsApp at {whatsapp}. We usually reply within 24 hours. <Wa>Open WhatsApp</Wa></>,
     mail: <>Email us at <a href={`mailto:${email}`}>{email}</a>. Include your order number if you have one.</>,
     bulk: <>Tell us what you need and how many. We will reply with a price and delivery date. <Link href="/business">Request a quote</Link></>,
@@ -57,8 +58,8 @@ export function Chat() {
   return (
     <div id="chat">
       <button id="cbt" ref={btn} aria-label={open ? "Close support chat" : "Open support chat"} aria-expanded={open} aria-controls="cpn" onClick={() => toggle(!open)}><i className="co1"><Mark html={content.marks.bot} /></i><i className="cx1"><Icon n="x" /></i><span>Chat with us</span></button>
-      <div id="cpn" role="dialog" aria-label="Etzin support chat" hidden={!open} onKeyDown={(e) => e.key === "Escape" && toggle(false)} onClick={(e) => { if (innerWidth <= 720 && (e.target as HTMLElement).closest('a[href^="/"]')) toggle(false); }}>
-        <header><span style={{ width: 40, flex: "none" }} dangerouslySetInnerHTML={{ __html: content.marks.bot.replace("<svg", '<svg width="40" height="40" style="width:40px;height:40px;stroke:none"') }} /><div><b>Etzin Support</b><span>Automated answers. WhatsApp us for a person.</span></div><button className="x" ref={close} aria-label="Close chat" onClick={() => toggle(false)}><Icon n="x" /></button></header>
+      <div id="cpn" role="dialog" aria-label={`${name} support chat`} hidden={!open} onKeyDown={(e) => e.key === "Escape" && toggle(false)} onClick={(e) => { if (innerWidth <= 720 && (e.target as HTMLElement).closest('a[href^="/"]')) toggle(false); }}>
+        <header><span style={{ width: 40, flex: "none" }} dangerouslySetInnerHTML={{ __html: content.marks.bot.replace("<svg", '<svg width="40" height="40" style="width:40px;height:40px;stroke:none"') }} /><div><b>{name} Support</b><span>Automated answers. WhatsApp us for a person.</span></div><button className="x" ref={close} aria-label="Close chat" onClick={() => toggle(false)}><Icon n="x" /></button></header>
         <div id="clg" ref={box} role="log" aria-live="polite" tabIndex={0} aria-label="Messages">{log.map((m, i) => <div key={i} className={m.me ? "me" : "bo"}>{m.n}</div>)}</div>
         <div className="cqs">{ACTS.map(([k, i, t]) => <button key={k} onClick={() => { say(t, true); act(k); }}><Icon n={i} />{t}</button>)}</div>
         <form id="cfm" onSubmit={(e) => { e.preventDefault(); const v = input.current!.value.trim(); input.current!.value = ""; if (v) ask(v); }}><input ref={input} aria-label="Your message" placeholder="Ask about an order or product" autoComplete="off" maxLength={200} /><button className="btn p" aria-label="Send"><Icon n="right" /></button></form>

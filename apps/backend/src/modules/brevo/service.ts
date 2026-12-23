@@ -14,7 +14,7 @@ export default class BrevoProvider extends AbstractNotificationProviderService {
     const { api_key: apiKey, from, from_name: fromName } = v, replyTo = (n.provider_data?.reply_to as string | undefined) || v.reply_to;
     if (!n.content?.subject || !n.content.html) throw new MedusaError(MedusaError.Types.INVALID_DATA, "This email has no subject or content.");
     const body = JSON.stringify({
-      sender: { email: from, name: (fromName || "Etzin").slice(0, 70) }, to: [{ email: n.to }], ...(replyTo ? { replyTo: { email: replyTo } } : {}),
+      sender: { email: from, name: (fromName || (n.provider_data?.shop as string | undefined) || "Etzin").slice(0, 70) }, to: [{ email: n.to }], ...(replyTo ? { replyTo: { email: replyTo } } : {}),
       subject: n.content.subject, htmlContent: n.content.html, textContent: n.content.text, tags: [n.template],
     });
     for (let tries = 1; ; tries++) {

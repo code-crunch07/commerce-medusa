@@ -1,3 +1,4 @@
+import { getDetails } from "@/lib/menus";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -17,7 +18,7 @@ export default async function Page({ params }: Props) {
   const p = await post((await params).handle);
   if (!p) notFound();
   const more = (await posts()).filter((x) => x.id !== p.id).slice(0, 3), site = process.env.NEXT_PUBLIC_SITE_URL;
-  const data = { "@context": "https://schema.org", "@type": "BlogPosting", headline: p.title, description: p.summary, datePublished: p.published_at, image: p.cover ?? undefined, author: { "@type": p.author ? "Person" : "Organization", name: p.author ?? "Etzin" }, publisher: { "@type": "Organization", name: "Etzin" }, mainEntityOfPage: `${site}/blog/${p.handle}` };
+  const { name: shop } = await getDetails(), data = { "@context": "https://schema.org", "@type": "BlogPosting", headline: p.title, description: p.summary, datePublished: p.published_at, image: p.cover ?? undefined, author: { "@type": p.author ? "Person" : "Organization", name: p.author ?? shop }, publisher: { "@type": "Organization", name: shop }, mainEntityOfPage: `${site}/blog/${p.handle}` };
   return <>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }} />
     <Crumb items={[["Blog", "/blog"], [p.title]]} />

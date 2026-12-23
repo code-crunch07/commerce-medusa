@@ -1,3 +1,4 @@
+import { getShop } from "../../../lib/menus";
 import type { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/framework/http";
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils";
 import { z } from "@medusajs/framework/zod";
@@ -12,5 +13,5 @@ const BODY = z.object({ photos: z.array(z.object({ type: z.enum(["image/jpeg", "
 export async function POST(req: AuthenticatedMedusaRequest, res: MedusaResponse) {
   const b = read(BODY, req.body), { data } = await req.scope.resolve(ContainerRegistrationKeys.QUERY).graph({ entity: "product_category", fields: ["id", "name", "parent_category.name"] });
   const categories = (data as any[]).map((c) => ({ id: c.id as string, name: c.parent_category ? `${c.parent_category.name} > ${c.name}` : c.name })).sort((a, z) => a.name.localeCompare(z.name));
-  res.json(await writeProduct(b.photos, b.name, b.note, categories));
+  res.json(await writeProduct(b.photos, b.name, b.note, categories, await getShop(req.scope)));
 }

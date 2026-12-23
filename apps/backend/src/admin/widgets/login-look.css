@@ -87,3 +87,4 @@
   .etz-scene * { animation: none !important; }
   .etz-scene .etz-t2, .etz-scene .etz-t3 { opacity: 0; }
 }
+.etz-scene .etz-dev > .etz-line { fill: none; }

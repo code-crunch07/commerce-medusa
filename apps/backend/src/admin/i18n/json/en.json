@@ -1,7 +1,7 @@
 {
   "login": {
     "title": "Log in",
-    "hint": "Use your Etzin admin email and password.",
+    "hint": "Use your admin email and password.",
     "forgotPassword": "Forgot password? <0>Reset it</0>"
   },
   "actions": {

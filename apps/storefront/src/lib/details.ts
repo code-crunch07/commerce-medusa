@@ -1,6 +1,8 @@
+import { KINDS, type KindName } from "./kind";
 /** Contact details and the offer code, set under "Contact and offer" in the admin. */
 export type Span = [string, string] | null;
 export type Details = {
+  /** The shop's name, and what it sells. */ name: string; type: KindName;
   whatsapp: string; phone: string; email: string; address: string[]; landmark: string; map: string | null;
   hours: Record<"weekdays" | "saturday" | "sunday", Span>; social: Record<"instagram" | "youtube" | "facebook", string | null>;
   offer: { code: string; text: string } | null;
@@ -8,6 +10,7 @@ export type Details = {
   delivery: { charge: number | null; free_over: number | null };
 };
 export const waLink = (d: Details, text?: string) => `https://wa.me/${d.whatsapp.replace(/\D/g, "")}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
+export const kindOf = (d: Details) => KINDS[d.type] ?? KINDS.electronics;
 export const telLink = (d: Details) => `tel:+${d.phone.replace(/\D/g, "")}`;
 const time = (t: string) => { const [h, m] = t.split(":").map(Number); return `${h % 12 || 12}${m ? `:${String(m).padStart(2, "0")}` : ""} ${h < 12 ? "am" : "pm"}`; };
 export const span = (s: Span) => (s ? `${time(s[0])} to ${time(s[1])}` : "Closed");

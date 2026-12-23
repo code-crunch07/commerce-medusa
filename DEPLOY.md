@@ -80,6 +80,43 @@ Shows your products with a **Try designs** panel, where clients change colours, 
 
 The demo shares the shop server with the real shop: messages, sign-ups and accounts made there arrive in your real admin.
 
+## A jewellery shop (a new shop, or a sample to show buyers)
+Each shop is its own copy: its own folder, database, addresses and admin. The Etzin shop is not touched. Each shop needs about as much memory as the Etzin shop uses: compare `docker stats --no-stream` with `free -h` first.
+
+1. Add `A` records for its two addresses, for example `jewels.webrik.in` and `jewels-api.webrik.in`.
+2. Get a second copy of the code, in its own folder:
+```bash
+sudo mkdir -p /opt/shop-jewels && sudo chown deploy:deploy /opt/shop-jewels
+git clone https://github.com/code-crunch07/commerce-medusa.git /opt/shop-jewels
+cd /opt/shop-jewels
+cp .env.example .env
+nano .env
+```
+3. In this `.env`: set `COMPOSE_PROJECT_NAME=jewels`, the two addresses, ports nobody uses (for example `SHOP_PORT=3070` and `API_PORT=3071`), and **new** random values for every secret, `INTEGRATIONS_KEY` included. Put `MEDUSA_PUBLISHABLE_KEY=later` for now. Leave `PHOTOS_DIR` empty.
+4. Start the shop server and fill it with the sample shop. Change the name in quotes:
+```bash
+docker compose up -d --build backend
+docker compose exec backend npx medusa exec ./src/scripts/setup-jewellery.js "Aarna Jewels"
+```
+   The last line it prints is the public key. Put it in `.env` as `MEDUSA_PUBLISHABLE_KEY`.
+5. Start the website, and make the first admin user:
+```bash
+docker compose up -d --build
+docker compose exec backend npx medusa user -e YOUR_EMAIL -p A_STRONG_PASSWORD
+```
+6. In CloudPanel add the two reverse proxies and certificates, as in step 4 above, with these ports.
+
+The setup stops by itself if the shop already has other products, so it can never overwrite a shop in use.
+
+**Before a buyer sells anything**, change these in the admin:
+- **Contact and offer**: phone, WhatsApp, email and address are samples. The shop name and type are on the same page.
+- **Products**: names, prices, weights and photos are samples. Metal, purity and stones are in **Jewellery details** on each product. Fill in **Hallmark or certificate** only for pieces that have one.
+- **GST**: 3% is filled in as a sample. The buyer's accountant must confirm it.
+- **Help pages** (returns, shipping, privacy, terms): they start from the Etzin texts with the shop's name. Each buyer must have them checked for their own business.
+- **Hide from search engines** is on, under Integrations. Switch it off when the shop is ready.
+
+To update this shop later: `cd /opt/shop-jewels && git pull && docker compose up -d --build`. The automatic updates below only reach the Etzin folder.
+
 ## Automatic updates (CI/CD)
 Every push to `main` on GitHub checks the code, then logs in to the VPS, takes a database backup and rebuilds only the Etzin containers.
 Add these in GitHub under **Settings > Secrets and variables > Actions**:

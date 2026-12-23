@@ -11,6 +11,7 @@ import { ShopProvider } from "@/components/shop";
 import { Tracking } from "@/components/tracking";
 import { getCatalogue } from "@/lib/catalogue";
 import { boot, isDemo, marks } from "@/lib/design";
+import { kindOf } from "@/lib/details";
 import { getSections, sectionName } from "@/lib/homepage";
 import { isHidden } from "@/lib/hidden";
 import { getDesign, getDetails, getFavicon, getMenus, getThemeCss } from "@/lib/menus";
@@ -25,21 +26,19 @@ const friendly = Nunito({ subsets: ["latin"], weight: ["600", "700"], variable: 
 const bold = Syne({ subsets: ["latin"], weight: ["600", "700"], variable: "--f-bold", display: "swap", preload: false });
 const base: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL!),
-  title: { default: "HDMI, USB-C and AV accessories | Etzin", template: "%s | Etzin" },
-  description: "HDMI, USB-C, audio, KVM and storage accessories from Etzin.",
 };
 export const revalidate = 60;
 /** Every page says "noindex" while the shop is hidden from search engines. */
 export async function generateMetadata(): Promise<Metadata> {
-  const [hidden, icon] = await Promise.all([isHidden(), getFavicon()]);
-  return { ...base, ...(hidden ? { robots: { index: false, follow: false } } : {}), ...(icon ? { icons: { icon, apple: icon } } : {}) };
+  const [hidden, icon, d] = await Promise.all([isHidden(), getFavicon(), getDetails()]), kind = kindOf(d);
+  return { ...base, title: { default: `${kind.title} | ${d.name}`, template: `%s | ${d.name}` }, description: `${kind.about} from ${d.name}.`, ...(hidden ? { robots: { index: false, follow: false } } : {}), ...(icon ? { icons: { icon, apple: icon } } : {}) };
 }
 
 export default async function Layout({ children }: { children: React.ReactNode }) {
   const catalogue = await getCatalogue(), demo = isDemo();
   const { header, footer, cats } = await getMenus(catalogue), details = await getDetails(), theme = await getThemeCss(), design = await getDesign(), sections = demo ? (await getSections()).map((s) => ({ key: s.key, name: sectionName(s), visible: true })) : [];
   return (
-    <html lang="en" className={[archivo, elegant, friendly, bold].map((f) => f.variable).join(" ")} {...marks(design)} style={design.set === "brand" ? { "--brand": design.brand } as React.CSSProperties : undefined} suppressHydrationWarning={demo}>
+    <html lang="en" className={[archivo, elegant, friendly, bold].map((f) => f.variable).join(" ")} {...marks(design)} data-shop={details.type === "electronics" ? undefined : details.type} style={design.set === "brand" ? { "--brand": design.brand } as React.CSSProperties : undefined} suppressHydrationWarning={demo}>
       {/* Colours chosen in the admin. Every value was checked to be a plain colour code. */}
       {(theme || demo) && <head>{theme && <style id="theme" dangerouslySetInnerHTML={{ __html: theme }} />}{demo && <script dangerouslySetInnerHTML={{ __html: boot(design) }} />}</head>}
       <body>

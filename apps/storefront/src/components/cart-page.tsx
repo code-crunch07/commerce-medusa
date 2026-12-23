@@ -1,4 +1,5 @@
 "use client";
+import { useKind } from "./details";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Line } from "@/lib/cart-api";
@@ -11,7 +12,7 @@ import { useShop } from "./shop";
 import { Icon, Mark, Photo } from "./ui";
 
 export function CartPage({ popular }: { popular: CardProduct[] }) {
-  const { cart, ready, busy, wish, setQty, undo, removed, toggleWish, toast } = useShop(), shipping = useShipping(cart, busy), [also, setAlso] = useState<CardProduct[]>([]);
+  const kind = useKind(), { cart, ready, busy, wish, setQty, undo, removed, toggleWish, toast } = useShop(), shipping = useShipping(cart, busy), [also, setAlso] = useState<CardProduct[]>([]);
   const ids = [...new Set(cart?.lines.map((l) => l.productId))].join(","), has = !!cart?.count;
   useEffect(() => { document.body.classList.toggle("hs", has); return () => document.body.classList.remove("hs"); }, [has]);
   useEffect(() => { if (!ids) return setAlso([]); const c = new AbortController(); fetch(`/api/also?n=4&ids=${ids}`, { signal: c.signal }).then((r) => r.json()).then(setAlso).catch(() => {}); return () => c.abort(); }, [ids]);
@@ -23,7 +24,7 @@ export function CartPage({ popular }: { popular: CardProduct[] }) {
   };
   const undoBar = removed && <p className="undo" role="status">{removed.name} removed <button className="lk" onClick={undo}>Undo</button></p>;
   if (!ready) return <div className="w ch" style={{ minHeight: "60vh" }}><Steps n={0} /><h1>Your cart</h1><p className="mut" role="status">Loading your cart…</p></div>;
-  if (!has) return <><div className="w ec">{undoBar}<span><Icon n="cart" /></span><h1>Your cart is empty</h1><p>{wish.length ? `You have ${plural(wish.length, "item")} in your wishlist.` : "Find the right cable, adapter or hub for your setup."}</p><div className="row"><Link className="btn p" href="/products">Shop all products</Link>{wish.length ? <Link className="btn o" href="/wishlist">View wishlist</Link> : <Link className="btn o" href="/deals">See deals</Link>}</div></div>
+  if (!has) return <><div className="w ec">{undoBar}<span><Icon n="cart" /></span><h1>Your cart is empty</h1><p>{wish.length ? `You have ${plural(wish.length, "item")} in your wishlist.` : kind.empty}</p><div className="row"><Link className="btn p" href="/products">Shop all products</Link>{wish.length ? <Link className="btn o" href="/wishlist">View wishlist</Link> : <Link className="btn o" href="/deals">See deals</Link>}</div></div>
     <section className="tint"><div className="w"><div className="hd"><h2>Popular products</h2></div><div className="grid">{popular.map((p) => <Card key={p.id} p={p} />)}</div></div></section></>;
   const due = cart!.total + (shipping?.amount ?? 0), saved = cart!.mrp - cart!.total;
   return <>

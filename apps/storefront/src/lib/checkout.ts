@@ -73,11 +73,11 @@ export function toStatus(o: any): Status {
     dates: [o.created_at, last("packed_at"), last("shipped_at"), last("delivered_at")], tracking: f.flatMap((x: any) => x.labels ?? []).filter((l: any) => l.tracking_number).map((l: any) => ({ number: l.tracking_number, url: /^https?:\/\//.test(l.tracking_url ?? "") ? l.tracking_url : "" })),
   };
 }
-export const ORDER_FIELDS = "fields=+display_id,+status,+email,+created_at,+total,+item_total,+shipping_total,+discount_total,+payment_status,+fulfillment_status,*items,*shipping_address,*billing_address,*payment_collections.payments,*fulfillments";
+export const ORDER_FIELDS = "fields=+display_id,+status,+email,+created_at,+total,+item_total,+shipping_total,+discount_total,+payment_status,+fulfillment_status,*items,+items.variant.metadata,*shipping_address,*billing_address,*payment_collections.payments,*fulfillments";
 export const getOrder = async (id: string) => toOrder((await call(`/store/orders/${encodeURIComponent(id)}?${ORDER_FIELDS}`)).order);
 export function toOrder(o: any): Order {
   const a = o.shipping_address ?? {}, payments = (o.payment_collections ?? []).flatMap((p: any) => p.payments ?? []);
-  const lines = o.items.map((i: any) => ({ id: i.id, variantId: i.variant_id, handle: i.product_handle, name: i.product_title, option: i.variant_title && i.variant_title !== "Default" ? i.variant_title : "", image: i.thumbnail, qty: i.quantity, total: i.unit_price * i.quantity }));
+  const lines = o.items.map((i: any) => ({ id: i.id, variantId: i.variant_id, handle: i.product_handle, name: i.product_title, option: i.variant_title && i.variant_title !== "Default" ? i.variant_title : "", image: i.variant?.metadata?.image ?? i.thumbnail, qty: i.quantity, total: i.unit_price * i.quantity }));
   const items = lines.reduce((s: number, l: any) => s + l.total, 0);
   return {
     id: o.id, number: o.display_id, email: o.email, date: o.created_at, test: payments.some((p: any) => p.provider_id === SYSTEM), paid: o.payment_status === "captured",
@@ -103,10 +103,10 @@ const load = () => new Promise<void>((ok, no) => {
   document.head.append(s);
 });
 /** Opens Razorpay's own window. Returns the payment id, or null if the customer closed it. */
-export async function payWithRazorpay(s: Session, d: Details): Promise<string | null> {
+export async function payWithRazorpay(shop: string, s: Session, d: Details): Promise<string | null> {
   await load();
   return new Promise((done) => new window.Razorpay!({
-    key: s.data.key, order_id: s.data.id, amount: s.data.amount, currency: s.data.currency, name: "Etzin", prefill: { name: d.name.trim(), email: d.email.trim(), contact: "+91" + d.tel }, theme: { color: "#0B2674" },
+    key: s.data.key, order_id: s.data.id, amount: s.data.amount, currency: s.data.currency, name: shop, prefill: { name: d.name.trim(), email: d.email.trim(), contact: "+91" + d.tel }, theme: { color: "#0B2674" },
     handler: (r: { razorpay_payment_id: string }) => done(r.razorpay_payment_id), modal: { ondismiss: () => done(null), confirm_close: true },
   }).open());
 }

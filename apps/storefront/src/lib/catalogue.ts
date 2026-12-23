@@ -18,7 +18,9 @@ const FIELDS = "*variants.calculated_price,+variants.metadata,+metadata,*categor
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Ratings = Map<string, { average: number; count: number }>;
-function toProduct(p: any, ratings: Ratings): Product | null {
+/** Jewellery details, typed in the admin on the product page. */
+const JEWEL: [string, string][] = [["metal", "Metal"], ["purity", "Purity"], ["weight", "Metal weight"], ["stone", "Stone"], ["stone_weight", "Stone weight"], ["certificate", "Hallmark or certificate"]];
+function toProduct(p: any, ratings: Ratings, shop: string): Product | null {
   const m = p.metadata ?? {};
   const n = (v: any) => Number(String(v.metadata?.key ?? "").split("-").pop()) || 0;
   const raw = [...(p.variants ?? [])].filter((v) => v.calculated_price?.calculated_amount != null).sort((a, b) => n(a) - n(b));
@@ -39,15 +41,19 @@ function toProduct(p: any, ratings: Ratings): Product | null {
   const images = [...(p.images ?? [])].sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0)).map((i) => i.url as string);
   // Products without our own photo show "Photo coming soon" rather than an unchecked one.
   const image = p.thumbnail && p.external_id && !p.thumbnail.includes("/static/") ? null : p.thumbnail || null;
-  const type = sub?.name ?? top?.name ?? "", fullName = m.full_name || p.title, brand = m.brand || "Etzin";
-  const text = `${p.title} ${fullName} ${type} ${brand}`.toLowerCase();
+  const type = sub?.name ?? top?.name ?? "", fullName = m.full_name || p.title, brand = m.brand || shop;
+  // Metal, purity or stone can be a choice on the product, or one fixed detail.
+  const jewel = m.jewellery ?? {}, both = (k: string) => { const picks = [...new Set(variants.map((v) => v.attrs[k]).filter(Boolean))]; return picks.length ? picks : String(jewel[k.toLowerCase()] ?? "").split(/\s*,\s*/).filter(Boolean); };
+  const facts = { metal: both("Metal"), purity: both("Purity"), stone: both("Stone") };
+  const details = m.jewellery ? JEWEL.flatMap(([k, t]): [string, string][] => { const v = k in facts ? facts[k as keyof typeof facts].join(", ") : jewel[k]; return v ? [[t, String(v)]] : []; }) : [];
+  const text = `${p.title} ${fullName} ${type} ${brand} ${details.map((d) => d[1]).join(" ")}`.trim().toLowerCase();
   return {
     id: p.external_id || p.id, pid: p.id, handle: p.handle, name: p.title, image, image2: image ? images[1] ?? null : null,
     badges: m.badges?.length ? m.badges : type ? [type] : [], lo, hi, mrp: d.mrp, off: lo === hi ? pct(d) : 0, best: Math.max(...variants.map(pct)),
     isNew: !!m.is_new, soldOut: variants.every((v) => v.soldOut), options: variants.length, variantId: d.id, rating: ratings.get(p.id) ?? null,
     fullName, description: p.description ?? "", category: top?.handle ?? "", categoryName: top?.name ?? "", type, typeHandle: sub?.handle ?? "", collection: p.collection_id ?? null, brand,
     rank: Number(m.best_seller_rank) || 0, trending: !!m.trending, listed: m.listed_on || String(p.created_at).slice(0, 10), tags: (p.tags ?? []).map((t: any) => t.value),
-    worksWith: m.works_with ?? [], inBox: m.in_the_box ?? [], specs: m.specs ?? [], goesWith: Array.isArray(m.goes_with) ? m.goes_with : [], highlights: m.highlights ?? [], warranty: m.warranty ?? "", amazon: m.amazon_url ?? "",
+    worksWith: m.works_with ?? [], inBox: m.in_the_box ?? [], specs: [...details, ...(m.specs ?? [])], facts, certificate: jewel.certificate ?? "", goesWith: Array.isArray(m.goes_with) ? m.goes_with : [], highlights: m.highlights ?? [], warranty: m.warranty ?? "", amazon: m.amazon_url ?? "",
     images: image ? images : [], variants, defaultIndex: di, text, words: [...new Set(text.split(/[^a-z0-9.]+/))],
   };
 }
@@ -58,13 +64,14 @@ const mem = globalThis as unknown as { __etzin?: { at: number; data?: Catalogue;
 async function load(): Promise<Catalogue> {
   const { regions } = await store<{ regions: any[] }>("/store/regions?fields=id,currency_code");
   const region = regions.find((r) => r.currency_code === "inr") ?? regions[0];
+  const { menus } = await store<{ menus: { shop: { name: string } } }>("/store/menus", 20);
   const page = (o: number) => store<{ products: any[]; count: number }>(`/store/products?region_id=${region.id}&limit=${SIZE}&offset=${o}&order=external_id&fields=${FIELDS}`);
   // The shop must open even when reviews cannot be read.
   const { ratings: rated } = await store<{ ratings: { product_id: string; average: number; count: number }[] }>("/store/reviews/summary", 20).catch(() => ({ ratings: [] }));
   const ratings: Ratings = new Map(rated.map((r) => [r.product_id, { average: r.average, count: r.count }]));
   const first = await page(0);
   const rest = await Promise.all(Array.from({ length: Math.ceil(first.count / SIZE) - 1 }, (_, i) => page((i + 1) * SIZE)));
-  const products = [first, ...rest].flatMap((r) => r.products).map((p) => toProduct(p, ratings)).filter((p): p is Product => !!p);
+  const products = [first, ...rest].flatMap((r) => r.products).map((p) => toProduct(p, ratings, menus.shop.name)).filter((p): p is Product => !!p);
   const { product_categories } = await store<{ product_categories: any[] }>("/store/product-categories?limit=200&fields=name,handle,description,parent_category_id,rank");
   // The shop must open even when collections cannot be read.
   const { collections: groups } = await store<{ collections: any[] }>("/store/collections?limit=200&fields=id,title,handle,metadata").catch(() => ({ collections: [] as any[] }));

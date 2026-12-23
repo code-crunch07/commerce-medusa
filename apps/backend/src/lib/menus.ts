@@ -28,7 +28,13 @@ export const CONTACT = {
   social: { instagram: "https://www.instagram.com/etzinindia/", youtube: "https://www.youtube.com/@etzinofficial", facebook: "https://www.facebook.com/profile.php?id=100076257080741" } as Record<"instagram" | "youtube" | "facebook", string | null>,
 };
 const photo = z.string().trim().max(500).regex(/^https?:\/\/[^\s"'<>]+$/, "Upload the photo again.").nullable().default(null);
+/** What the shop is called, and what it sells. The type picks the website's wording, filters and guides (src/lib/kind.ts there). */
+export const TYPES = ["electronics", "jewellery"] as const;
+export type Shop = { name: string; type: (typeof TYPES)[number] };
+export const SHOP: Shop = { name: "Etzin", type: "electronics" };
+export async function getShop(c: MedusaContainer): Promise<Shop> { const [m] = await menus(c).listSiteMenus({ key: "shop" }, { take: 1 }); return { ...SHOP, ...(m?.settings as Partial<Shop> | undefined) }; }
 const MENU = {
+  shop: z.object({ name: line("the shop name", 40).pipe(z.string().regex(/^[^<>{}"\\]+$/, "Use only letters, numbers and simple signs in the shop name.")), type: z.enum(TYPES, { message: "Choose what the shop sells." }) }),
   contact: z.object({
     whatsapp: number("WhatsApp"), phone: number("phone"), email: z.string().default("").transform((s) => s.trim().toLowerCase()).pipe(z.string().max(200).regex(/^[^\s@"'<>]+@[^\s@"'<>]+\.[^\s@"'<>]{2,}$/, "Check the email address.")),
     address: z.array(z.string()).default([]).transform((l) => l.map((s) => s.trim().replace(/\s+/g, " ")).filter(Boolean)).pipe(z.array(z.string().max(80, "Keep each address line to 80 characters.")).min(1, "Add your address.").max(4, "Use up to 4 address lines.")),
@@ -88,7 +94,7 @@ export async function readMenu(c: MedusaContainer, key: string, body: unknown): 
     return b;
   }
   if (key === "design") { const d = cleanDesign(read(MENU.design, body)); return { ...d, brand: readable(d.brand) }; }
-  if (key === "contact" || key === "main" || key === "brand" || key === "phone" || key === "footer") return read(MENU[key], body);
+  if (key === "shop" || key === "contact" || key === "main" || key === "brand" || key === "phone" || key === "footer") return read(MENU[key], body);
   throw invalid("Unknown menu.");
 }
 

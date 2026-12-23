@@ -1,3 +1,4 @@
+import { shopName } from "../../lib/brand"
 import { defineRouteConfig } from "@medusajs/admin-sdk"
 import { ChatBubbleLeftRight } from "@medusajs/icons"
 import { Button, StatusBadge, Text, toast } from "@medusajs/ui"
@@ -27,7 +28,7 @@ const Row = ({ m }: { m: Message }) => {
           <Text size="small" className="text-ui-fg-subtle break-words">{m.name}, {m.email}{m.order_number && `, order ${m.order_number}`}</Text>
           <Text className="whitespace-pre-wrap break-words">{m.message}</Text>
           <div className="flex gap-2">
-            <Button size="small" variant="secondary" asChild><a href={`mailto:${encodeURIComponent(m.email)}?subject=${encodeURIComponent("Your message to Etzin")}`}>Reply by email</a></Button>
+            <Button size="small" variant="secondary" asChild><a href={`mailto:${encodeURIComponent(m.email)}?subject=${encodeURIComponent(`Your message to ${shopName()}`)}`}>Reply by email</a></Button>
             <Button size="small" variant="secondary" disabled={mark.isPending} onClick={() => mark.mutate(m)}>{m.status === "open" ? "Mark as done" : "Open again"}</Button>
           </div>
         </article>

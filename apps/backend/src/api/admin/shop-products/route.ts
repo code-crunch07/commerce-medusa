@@ -2,6 +2,7 @@ import type { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/frame
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils";
 import { z } from "@medusajs/framework/zod";
 import { createProductsWorkflow } from "@medusajs/medusa/core-flows";
+import { getShop } from "../../../lib/menus";
 import { invalid, line, optional, photo, read, words } from "../../../lib/fields";
 import { categories } from "../../../lib/shop-categories";
 import { setStock } from "../../../lib/shop-stock";
@@ -51,7 +52,7 @@ export async function POST(req: AuthenticatedMedusaRequest, res: MedusaResponse)
     title: b.title, handle, description: b.description, status: b.publish ? "published" : "draft", thumbnail: photos[0], images: photos.map((url) => ({ url })), hs_code: b.hsn ?? undefined, shipping_profile_id: profile?.id, sales_channels: [{ id: store.default_sales_channel_id! }],
     // The website needs the main category as well as the one inside it.
     category_ids: categories[0] ? [categories[0].parent_category_id, categories[0].id].filter((x): x is string => !!x) : [],
-    metadata: { brand: "Etzin", full_name: b.title, listed_on: india, highlights: b.highlights.filter(Boolean), in_the_box: b.in_the_box.filter(Boolean), warranty: b.warranty },
+    metadata: { brand: (await getShop(req.scope)).name, full_name: b.title, listed_on: india, highlights: b.highlights.filter(Boolean), in_the_box: b.in_the_box.filter(Boolean), warranty: b.warranty },
     options: [{ title: name, values: b.variants.map((v) => (several ? v.name : "Default")), is_exclusive: true }],
     variants: b.variants.map((v, i) => ({ title: several ? v.name : "Default", sku: several ? undefined : b.sku ?? undefined, options: { [name]: several ? v.name : "Default" }, manage_inventory: false, allow_backorder: false, variant_rank: i, prices: [{ currency_code: "inr", amount: v.price }], metadata: { key: `${key}-${i + 1}`, mrp: v.mrp, attributes: several ? { [name]: v.name } : {}, image: null, is_default: i === 0 } })),
   }] as never } });

@@ -18,7 +18,7 @@ const BrandPage = () => {
   const save = async (key: keyof Brand, value: string | null, done: string) => {
     if (!b) return
     const next = { ...b, [key]: value }
-    await request("/admin/menus/brand", next)
+    await request("/admin/menus/brand", { logo: next.logo, favicon: next.favicon })
     setB(next); loadBrand(true); if (key === "favicon") setIcon(value ?? "/favicon.ico")
     toast.success(done)
   }
@@ -41,14 +41,14 @@ const BrandPage = () => {
         <Text size="small" className="text-ui-fg-subtle">Your shop's logo and browser icon. Changes appear on the website in about a minute.</Text>
       </div>
       {!b ? <Text className="text-ui-fg-subtle px-6 py-8">Loading…</Text> : SLOTS.map((s) => {
-        const own = b[s.key], shown = own ?? (s.key === "logo" ? fallback : null)
+        const own = b[s.key], shown = own ?? (s.key === "logo" && (b.name ?? "Etzin") === "Etzin" ? fallback : null)
         return (
           <article key={s.key} className="flex flex-wrap items-center gap-6 px-6 py-5">
             <div className={`flex shrink-0 items-center justify-center border bg-ui-bg-subtle ${s.key === "logo" ? "h-20 w-48 p-3" : "h-20 w-20 p-3"}`}>
               {shown ? <img src={shown} alt={`Current ${s.label.toLowerCase()}`} className="max-h-full max-w-full object-contain" /> : <Text size="small" className="text-ui-fg-muted">None</Text>}
             </div>
             <div className="min-w-56 flex-1">
-              <Text weight="plus">{s.label}{!own && <span className="text-ui-fg-muted font-normal"> (built-in)</span>}</Text>
+              <Text weight="plus">{s.label}{!own && shown && <span className="text-ui-fg-muted font-normal"> (built-in)</span>}</Text>
               <Text size="small" className="text-ui-fg-subtle">{s.about}</Text>
             </div>
             <div className="flex gap-2">

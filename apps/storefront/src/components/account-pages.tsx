@@ -15,7 +15,7 @@ import { ReturnRequest } from "./return-request";
 import { Badge, canReturn, Courier, day, headline, Progress } from "./order-parts";
 import { useShop } from "./shop";
 import { Icon, Photo } from "./ui";
-import { WaLink } from "./details";
+import { WaLink, ShopName } from "./details";
 
 const NAV: [string, string, string][] = [["/account", "Overview", "home"], ["/account/orders", "Orders", "bill"], ["/account/addresses", "Addresses", "truck"], ["/account/details", "Your details", "user"]];
 export function AccountShell({ children }: { children: React.ReactNode }) {
@@ -63,7 +63,7 @@ export function OrderDetail({ id }: { id: string }) {
     <div className="bx1"><h2>Items</h2><Lines l={o.lines} /><div className="sumx">{o.discount > 0 && <div className="r gn"><span>{codeName(o.code)}</span><span>−{rs(o.discount)}</span></div>}<div className="r"><span>Shipping</span><span>{o.shipping ? rs(o.shipping) : "Free"}</span></div><div className="r tot"><span>Total</span><span className="price">{rs(o.total)}</span></div></div><div className="row" style={{ marginTop: 16 }}><BuyAgain o={o} /><InvoiceButton o={o} /></div></div>
     {!o.status.canceled && o.status.stage === 0 && <ChangeOrder o={o} />}
     <ReturnRequest o={o} />
-    <div className="dg2"><div><h2 className="sh3">Delivery address</h2><div className="ad"><b>{o.address[0]}</b><p>{o.address.slice(1).map((x, i) => <span key={i} style={{ display: "block" }}>{x}</span>)}</p><p>{o.phone.replace(/^(\+91)(\d{5})/, "$1 $2 ")}</p>{o.gstin && <p>GST invoice: {o.business}, {o.gstin}</p>}</div></div><div><h2 className="sh3">Problem with this order?</h2><div className="ad"><p>Send us a message. Your order number is already filled in.</p><WaLink className="btn o" text={`Hi Etzin, I need help with order ${o.number}.`}><Icon n="chat" />WhatsApp us</WaLink></div></div></div></>;
+    <div className="dg2"><div><h2 className="sh3">Delivery address</h2><div className="ad"><b>{o.address[0]}</b><p>{o.address.slice(1).map((x, i) => <span key={i} style={{ display: "block" }}>{x}</span>)}</p><p>{o.phone.replace(/^(\+91)(\d{5})/, "$1 $2 ")}</p>{o.gstin && <p>GST invoice: {o.business}, {o.gstin}</p>}</div></div><div><h2 className="sh3">Problem with this order?</h2><div className="ad"><p>Send us a message. Your order number is already filled in.</p><WaLink className="btn o" text={`I need help with order ${o.number}.`}><Icon n="chat" />WhatsApp us</WaLink></div></div></div></>;
 }
 /** Before packing, a customer can cancel or send the order somewhere else in the same state. */
 function ChangeOrder({ o }: { o: Order }) {
@@ -88,7 +88,7 @@ export function PointsPage() {
   return <><h1>Reward points</h1>{!r && <p className="smp" style={{ marginTop: 16 }}>Points cannot be earned or used right now. The ones you have stay on your account.</p>}
     <div className="ptc"><div><span>You have</span><b>{plural(d.balance, "point")}</b><span>Worth {rs(Math.max(0, d.balance))}</span></div>{d.coming > 0 && <div><span>On the way</span><b>{plural(d.coming, "point")}</b><span>Added 7 days after delivery</span></div>}</div>
     {r && <div className="bx1"><h2>How it works</h2><ul className="pth"><li>You earn {plural(r.rate, "point")} for every ₹100 you spend on products. Delivery charges do not count.</li><li>Points are added 7 days after your order arrives.</li><li>1 point is worth ₹1. Use them in your cart from {r.min} points, for up to {r.share}% of an order.</li><li>Points cannot be used together with a coupon code.</li></ul><Link className="btn p" href="/products">Shop all products</Link></div>}
-    <div className="bx1"><h2>History</h2>{d.entries.length ? <ul className="ptl">{d.entries.map((e) => <li key={e.id}><div>{e.kind === "gift" ? e.note || "From Etzin" : `${WHY[e.kind]} ${e.order_number ?? ""}`}<span>{day(e.created_at)}</span></div><b className={e.points > 0 ? "gn" : ""}>{e.points > 0 ? "+" : "−"}{Math.abs(e.points).toLocaleString("en-IN")}</b></li>)}</ul> : <p className="mut">Nothing yet. Your first points appear here after your next order.</p>}</div></>;
+    <div className="bx1"><h2>History</h2>{d.entries.length ? <ul className="ptl">{d.entries.map((e) => <li key={e.id}><div>{e.kind === "gift" ? e.note || <>From <ShopName /></> : `${WHY[e.kind]} ${e.order_number ?? ""}`}<span>{day(e.created_at)}</span></div><b className={e.points > 0 ? "gn" : ""}>{e.points > 0 ? "+" : "−"}{Math.abs(e.points).toLocaleString("en-IN")}</b></li>)}</ul> : <p className="mut">Nothing yet. Your first points appear here after your next order.</p>}</div></>;
 }
 const AddressCard = ({ a, children }: { a: Address; children?: React.ReactNode }) => <div className="ad">{a.def && <span className="os">Default</span>}<b>{a.name}</b><p>{[a.a1, a.a2, a.lm, `${a.city} ${a.pin}`, a.state].filter(Boolean).map((x, i) => <span key={i} style={{ display: "block" }}>{x}</span>)}</p><p>+91 {a.tel.slice(0, 5)} {a.tel.slice(5)}</p>{children}</div>;
 export function Addresses() {

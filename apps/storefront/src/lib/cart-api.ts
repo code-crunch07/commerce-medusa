@@ -20,7 +20,7 @@ export async function call(path: string, init?: { method?: string; body?: unknow
 function toCart(c: any): Cart {
   const lines: Line[] = (c.items ?? []).sort((a: any, b: any) => (a.created_at < b.created_at ? -1 : a.created_at > b.created_at ? 1 : a.id < b.id ? -1 : 1)).map((i: any) => ({
     id: i.id, variantId: i.variant_id, productId: i.product_id, handle: i.product_handle, name: i.product_title,
-    option: i.variant_title && i.variant_title !== "Default" ? i.variant_title : "", image: i.thumbnail, qty: i.quantity, price: i.unit_price,
+    option: i.variant_title && i.variant_title !== "Default" ? i.variant_title : "", image: i.variant?.metadata?.image ?? i.thumbnail, qty: i.quantity, price: i.unit_price,
     mrp: Math.max(Number(i.variant?.metadata?.mrp) || 0, i.unit_price),
   }));
   const items = lines.reduce((s, l) => s + l.price * l.qty, 0);

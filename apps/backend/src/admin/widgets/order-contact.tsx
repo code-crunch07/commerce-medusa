@@ -1,3 +1,4 @@
+import { shopName } from "../lib/brand"
 import { defineWidgetConfig } from "@medusajs/admin-sdk"
 import type { AdminOrder, DetailWidgetProps } from "@medusajs/framework/types"
 import { Container, Heading, Text } from "@medusajs/ui"
@@ -12,7 +13,7 @@ const OrderContact = ({ data: o }: DetailWidgetProps<AdminOrder>) => {
     <Container className="etz-contact divide-y p-0">
       <div className="flex flex-col gap-3 px-6 py-4">
         <Heading level="h2">Contact {name || "the customer"}</Heading>
-        <ContactButtons phone={full} email={o.email} name={name} about={` about your order ${o.display_id}`} subject={`Your Etzin order ${o.display_id}`} />
+        <ContactButtons phone={full} email={o.email} name={name} about={` about your order ${o.display_id}`} subject={`Your ${shopName()} order ${o.display_id}`} />
       </div>
       {gst && <div className="px-6 py-4"><Text size="small" className="text-ui-fg-subtle">GST details</Text><Text size="small" weight="plus">{[business, gst].filter(Boolean).join(", ")}</Text></div>}
     </Container>

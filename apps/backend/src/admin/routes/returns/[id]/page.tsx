@@ -1,3 +1,4 @@
+import { shopName } from "../../../lib/brand"
 import { Check } from "@medusajs/icons"
 import { Button, Container, Heading, StatusBadge, Text, Textarea, toast, usePrompt } from "@medusajs/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
@@ -17,7 +18,7 @@ type Act = "approved" | "declined" | "done"
 const DO: Record<Act, [string, string]> = { approved: ["Approve", "Return approved"], declined: ["Decline", "Return declined"], done: ["Mark complete", "Return complete"] }
 /** Ready-made first lines. One that ends open has to be finished before it can be sent. */
 const starters = (act: Act, { request: r, address, order }: ReturnDetail): [string, string][] => act === "approved"
-  ? [["Customer sends it", `Please pack the item in its original box with the invoice, and write order number ${r.order_number} on the parcel. Send it to:\nEtzin\n${address.join("\n")}`], ["We collect it", "Our courier will collect the item from your address. Please keep it packed in its original box with the invoice."]]
+  ? [["Customer sends it", `Please pack the item in its original box with the invoice, and write order number ${r.order_number} on the parcel. Send it to:\n${shopName()}\n${address.join("\n")}`], ["We collect it", "Our courier will collect the item from your address. Please keep it packed in its original box with the invoice."]]
   : act === "declined" ? [["Give a reason", "We have checked your request, but we cannot accept this return because "]]
   : r.kind === "refund" ? [["Refund sent", `We have refunded ${order?.refunded ? rupees(order.refunded) : "your payment"} to the way you paid. It can take a few working days to show in your account.`]] : [["Replacement sent", "We have sent your replacement. The tracking number is "]]
 

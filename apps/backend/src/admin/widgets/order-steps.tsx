@@ -1,3 +1,4 @@
+import { shopName } from "../lib/brand"
 import { defineWidgetConfig } from "@medusajs/admin-sdk"
 import type { AdminOrder, DetailWidgetProps } from "@medusajs/framework/types"
 import { Check } from "@medusajs/icons"
@@ -27,7 +28,7 @@ const OrderSteps = ({ data }: DetailWidgetProps<AdminOrder>) => {
     mutationFn: async () => {
       const r = await fetch(`/admin/shop-orders/${o.id}/invoice`, { credentials: "include" })
       if (!r.ok) throw new Error((await r.json().catch(() => ({}))).message || "The invoice could not be made. Please try again.")
-      const a = document.createElement("a"), href = URL.createObjectURL(await r.blob()); a.href = href; a.download = `Etzin-invoice-order-${o.display_id}.pdf`; a.click(); setTimeout(() => URL.revokeObjectURL(href), 10_000)
+      const a = document.createElement("a"), href = URL.createObjectURL(await r.blob()); a.href = href; a.download = `${shopName().replace(/[^A-Za-z0-9]+/g, "-")}-invoice-order-${o.display_id}.pdf`; a.click(); setTimeout(() => URL.revokeObjectURL(href), 10_000)
     }, onError: (e) => toast.error(e.message),
   })
   const go = (to: string, label: string) => <Button asChild><Link to={to}>{label}</Link></Button>

@@ -1,8 +1,8 @@
-import { Button, FocusModal, Heading, Input, Label, Switch, Text, Textarea, toast } from "@medusajs/ui"
+import { Button, FocusModal, Heading, Input, Label, Select, Switch, Text, Textarea, toast } from "@medusajs/ui"
 import { useMutation } from "@tanstack/react-query"
 import { useState } from "react"
 import { Field, type PickedProduct, ProductPicker, swap, Tools } from "./fields"
-import { type CatItem, type Hours, type Key, MENU, type MenuData, type MenuLink, type Menus, PAGES, typesOf } from "./menus"
+import { type CatItem, type Hours, type Key, MENU, type MenuData, type MenuLink, type Menus, PAGES, SHOP_TYPES, typesOf } from "./menus"
 import { request } from "./request"
 
 const Links = ({ id, title, hint, value, max, onChange }: { id: string; title: string; hint?: string; value: MenuLink[]; max: number; onChange: (l: MenuLink[]) => void }) => {
@@ -112,6 +112,10 @@ export const MenuForm = ({ menu, data, onClose, onSaved }: { menu: Key; data: Me
             <div className="mx-auto flex w-full max-w-[760px] flex-col gap-y-8 px-6 py-10">
               <div><FocusModal.Title asChild><Heading>{MENU[menu].label}</Heading></FocusModal.Title><FocusModal.Description className="text-ui-fg-subtle">{MENU[menu].about}</FocusModal.Description></div>
               <datalist id="site-pages">{[...PAGES, ...data.categories.map((c) => `/categories/${c.handle}`), ...data.collections.map((h) => `/collections/${h}`)].map((p) => <option key={p} value={p} />)}</datalist>
+              {menu === "shop" && <div className="grid gap-6 sm:grid-cols-2">
+                <Field id="n-name" label="Shop name"><Input id="n-name" maxLength={40} value={m.shop.name} onChange={(e) => set("shop", { name: e.target.value })} /></Field>
+                <Field id="n-type" label="What the shop sells" hint="Your products, menus and homepage stay as they are."><Select value={m.shop.type} onValueChange={(type) => set("shop", { type: type as Menus["shop"]["type"] })}><Select.Trigger id="n-type"><Select.Value /></Select.Trigger><Select.Content>{Object.entries(SHOP_TYPES).map(([k, t]) => <Select.Item key={k} value={k}>{t}</Select.Item>)}</Select.Content></Select></Field>
+              </div>}
               {menu === "contact" && <Contact c={m.contact} set={(x) => set("contact", x)} />}
               {menu === "offer" && <>
                 <div className="flex items-center gap-3"><Switch id="o-on" checked={m.offer.visible} onCheckedChange={(visible) => set("offer", { visible })} /><Label htmlFor="o-on" size="small" weight="plus">Show on the website</Label></div>

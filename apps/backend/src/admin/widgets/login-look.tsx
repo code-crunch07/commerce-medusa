@@ -3,7 +3,7 @@ import { ChatBubbleLeftRight, DocumentText, ShoppingCart, Tag } from "@medusajs/
 import { useEffect } from "react"
 import { createPortal } from "react-dom"
 import { useBrand } from "../lib/brand"
-import { LoginScene } from "../lib/login-scene"
+import { JewelScene, LoginScene } from "../lib/login-scene"
 import "./login-look.css"
 
 const AREAS = [
@@ -13,18 +13,18 @@ const AREAS = [
   { Icon: ChatBubbleLeftRight, title: "Messages", text: "From the contact page" },
 ]
 
-/** Gives Medusa's login page the Etzin look. The login form itself stays Medusa's own. */
+/** Gives Medusa's login page the look of the shop. The login form itself stays Medusa's own. */
 const LoginLook = () => {
-  const { logo } = useBrand()
+  const { logo, name, ready, type } = useBrand()
   useEffect(() => { try { sessionStorage.setItem("etzin_just_in", "1") } catch { /* private mode */ } }, [])
   return <>
-    {logo ? <img className="etz-logo" src={logo} alt="Etzin" /> : <span className="etz-logo" />}
+    {logo ? <img className="etz-logo" src={logo} alt={name} /> : <span className="etz-logo">{ready ? <b style={{ fontSize: 26 }}>{name}</b> : null}</span>}
     {createPortal(
-      <aside className="etz-side" aria-label="Etzin store admin">
+      <aside className="etz-side" aria-label="Store admin">
         {logo && <img className="etz-side-logo" src={logo} alt="" />}
-        <LoginScene />
+        {!ready ? <span className="etz-scene" /> : type === "jewellery" ? <JewelScene /> : <LoginScene />}
         <div>
-          <h2>Run your Etzin store</h2>
+          <h2>Run your{ready ? ` ${name}` : ""} store</h2>
           <ul>{AREAS.map(({ Icon, title, text }) => <li key={title}><Icon /><span><b>{title}</b>{text}</span></li>)}</ul>
         </div>
       </aside>,

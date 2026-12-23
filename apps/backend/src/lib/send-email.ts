@@ -1,8 +1,8 @@
 import type { MedusaContainer } from "@medusajs/framework/types";
 import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils";
-import { type Email, PHONE, WHATSAPP } from "./emails";
+import { type Email, NAME, PHONE, WHATSAPP } from "./emails";
 import { integration } from "./integrations";
-import { CONTACT, menus } from "./menus";
+import { CONTACT, getShop, menus } from "./menus";
 
 /** Emails are on once Brevo is connected under Integrations in the admin. */
 export const emailsOn = async () => !!(await integration("brevo"));
@@ -17,9 +17,9 @@ export async function sendEmail(container: MedusaContainer, m: { to?: string | n
   const logger = container.resolve(ContainerRegistrationKeys.LOGGER), what = `"${m.template}" email${m.resource ? ` for ${m.resource}` : ""}`;
   if (!m.to) { logger.warn(`Not sent, no address: ${what}`); return false; }
   try {
-    const [saved] = await menus(container).listSiteMenus({ key: "contact" }, { take: 1 }), shop = (saved?.settings ?? CONTACT) as typeof CONTACT;
-    const fill = (s: string) => s.replaceAll(PHONE, shop.phone).replaceAll(WHATSAPP, `https://wa.me/${shop.whatsapp.replace(/\D/g, "")}`);
-    const made = await container.resolve(Modules.NOTIFICATION).createNotifications({ to: m.to, channel: "email", template: m.template, idempotency_key: m.key, resource_id: m.resource, content: { ...m.email, html: fill(m.email.html), text: fill(m.email.text) }, provider_data: m.replyTo ? { reply_to: m.replyTo } : undefined });
+    const [saved] = await menus(container).listSiteMenus({ key: "contact" }, { take: 1 }), shop = (saved?.settings ?? CONTACT) as typeof CONTACT, { name } = await getShop(container);
+    const fill = (s: string, html = false) => s.replaceAll(NAME, () => (html ? name.replace(/&/g, "&amp;") : name)).replaceAll(PHONE, shop.phone).replaceAll(WHATSAPP, `https://wa.me/${shop.whatsapp.replace(/\D/g, "")}`);
+    const made = await container.resolve(Modules.NOTIFICATION).createNotifications({ to: m.to, channel: "email", template: m.template, idempotency_key: m.key, resource_id: m.resource, content: { ...m.email, subject: fill(m.email.subject), html: fill(m.email.html, true), text: fill(m.email.text) }, provider_data: { shop: name, ...(m.replyTo ? { reply_to: m.replyTo } : {}) } });
     logger.info(`${made ? "Sent" : "Already sent before"}: ${what}`);
     return true;
   } catch (e) { logger.error(`EMAIL NOT SENT: ${what}. ${(e as Error).message}`); return false; }

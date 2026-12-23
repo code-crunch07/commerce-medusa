@@ -12,7 +12,7 @@ import { tidyAddress, useAccount } from "./account";
 import { Coupon, Points, Steps, Totals, useShipping } from "./cart-parts";
 import { useShop } from "./shop";
 import { Icon, Mark, Photo } from "./ui";
-import { WaLink } from "./details";
+import { WaLink, ShopName, useDetails } from "./details";
 
 const EMPTY: Details = { tel: "", email: "", name: "", a1: "", a2: "", lm: "", pin: "", city: "", state: "", gs: false, gst: "", biz: "" };
 type Key = Exclude<keyof Details, "gs">;
@@ -29,7 +29,7 @@ export function CheckoutPage() {
   const form = useRef<HTMLFormElement>(null), lock = useRef(false), gone = useRef(false), test = provider === SYSTEM;
   useEffect(() => { setWide(innerWidth > 960); document.body.classList.add("hs"); getProvider().then(setProvider, () => setProvider("")); return () => document.body.classList.remove("hs"); }, []);
 
-  const features = useFeatures(), bag = useRef(cart); bag.current = cart ?? bag.current;
+  const { name: shop } = useDetails(), features = useFeatures(), bag = useRef(cart); bag.current = cart ?? bag.current;
   const items = () => (bag.current?.lines ?? []).map((l) => ({ id: l.productId, name: l.name, price: l.price, qty: l.qty }));
   const began = useRef(false); useEffect(() => { if (began.current || !cart?.count || cart.done) return; began.current = true; const t = setTimeout(() => track("begin_checkout", items(), { value: bag.current!.total }), 800); return () => clearTimeout(t); }, [cart?.count, cart?.done]);
   const isTest = useRef(false); isTest.current = test;
@@ -78,7 +78,7 @@ export function CheckoutPage() {
 
   if (!ready || !cart?.count || (cart.done && !paid)) return <div className="w ch" style={{ minHeight: "60vh" }}><Steps n={1} /><h1>Checkout</h1><p className="mut" role="status">{stage ? "Confirming your order…" : "Loading…"}</p></div>;
   if (paid) return <div className="w ch" style={{ minHeight: "60vh" }}><Steps n={1} /><div className="paidx" role="status">{sold ? <><h1>An item sold out while you were paying</h1><p>Your order was not placed. Message us and we will refund your payment or suggest another product.</p></> : <><h1>We have your payment</h1><p>Your order is taking longer than usual to confirm. You do not need to pay again.</p></>}<p>Payment reference: <b>{paid}</b></p>
-    <div className="row">{!sold && <button className="btn p" disabled={!!stage} onClick={async () => { setStage("confirm"); await confirm(cart.id, 2).catch(() => {}); if (!gone.current) setStage(""); }}>{stage ? "Checking…" : "Check again"}</button>}<WaLink className="btn o" text={`Hi Etzin, I paid for an order and it is not confirmed yet. Payment reference ${paid}.`}><Icon n="chat" />WhatsApp us</WaLink></div></div></div>;
+    <div className="row">{!sold && <button className="btn p" disabled={!!stage} onClick={async () => { setStage("confirm"); await confirm(cart.id, 2).catch(() => {}); if (!gone.current) setStage(""); }}>{stage ? "Checking…" : "Check again"}</button>}<WaLink className="btn o" text={`I paid for an order and it is not confirmed yet. Payment reference ${paid}.`}><Icon n="chat" />WhatsApp us</WaLink></div></div></div>;
 
   const due = cart.total + (shipping?.amount ?? 0), off = !!stage || busy || !shipping || !provider;
   const submit = async (e: React.FormEvent) => {
@@ -95,7 +95,7 @@ export function CheckoutPage() {
       if (customer && keep && !isSaved) await me("customers/me/addresses", { body: toMedusa(d, !customer.addresses.length) }).then(refresh, () => {});
       paying.set({ cart: cart.id });
       if (!test) {
-        setStage("open"); asked = true; payment = (await payWithRazorpay(session, d)) ?? "";
+        setStage("open"); asked = true; payment = (await payWithRazorpay(shop, session, d)) ?? "";
         if (payment) paying.set({ cart: cart.id, paid: payment });
       }
       setStage("confirm");
@@ -120,7 +120,7 @@ export function CheckoutPage() {
         {customer && !isSaved && <label className="ck gx"><input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} /><span><b>Save this address</b>Use it again next time</span></label>}
         <label className="ck gx"><input type="checkbox" name="gs" checked={d.gs} onChange={(e) => set("gs", e.target.checked)} /><span><b>I need a GST invoice</b>Claim input tax credit for your business</span></label>{d.gs && <div className="form" style={{ marginTop: 16 }}>{field("GSTIN", "gst", { maxLength: 15, autoCapitalize: "characters" })}{field("Business name", "biz", { autoComplete: "organization" })}</div>}</section>
       <section className="sec">{Head({ n: 3, t: "Payment" })}{test ? <div className="pay2"><Icon n="lock" /><div><b>Online payment is not connected yet</b><p>This places a test order. No payment is taken.</p></div></div>
-        : <div className="pay2"><Icon n="lock" /><div><b className="rzt">Pay securely with <Mark html={content.marks.razorpay} /></b><p>You choose how to pay in the next window. Etzin never sees your card or UPI details.</p><ul className="pms" aria-label="Payment methods">{content.marks.payments.map((h, i) => <li key={i} dangerouslySetInnerHTML={{ __html: h }} />)}</ul>{key.startsWith("rzp_test_") && <p><b>Test mode.</b> No real money is taken.</p>}</div></div>}</section>
+        : <div className="pay2"><Icon n="lock" /><div><b className="rzt">Pay securely with <Mark html={content.marks.razorpay} /></b><p>You choose how to pay in the next window. <ShopName /> never sees your card or UPI details.</p><ul className="pms" aria-label="Payment methods">{content.marks.payments.map((h, i) => <li key={i} dangerouslySetInnerHTML={{ __html: h }} />)}</ul>{key.startsWith("rzp_test_") && <p><b>Test mode.</b> No real money is taken.</p>}</div></div>}</section>
       {(note || provider === "" || shipping === null) && <p className="cerr" role="alert">{note || "We could not load delivery and payment options. Reload the page to try again."}</p>}
       <button className="btn p full bigp" disabled={off}><Icon n="lock" /><span aria-live="polite">{label}</span></button><p className="note">By placing this order you accept our <Link href="/help/terms-and-conditions">terms</Link> and <Link href="/help/returns">return policy</Link>.</p></div>
       <aside className="sum"><details id="od" open={wide} onToggle={(e) => setWide(e.currentTarget.open)}><summary><h2>Order summary</h2><span className="ods">{plural(cart.count, "item")}, <b>{rs(due)}</b></span><Icon n="down" /></summary><Lines l={cart.lines.map((l) => ({ ...l, total: l.price * l.qty }))} /><Link className="lk" href="/cart">Edit cart</Link><fieldset disabled={!!stage} style={{ display: "contents" }}><div id="cb2"><Points /><Coupon /><Totals cart={cart} shipping={shipping} /></div></fieldset></details>

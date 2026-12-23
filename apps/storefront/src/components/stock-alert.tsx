@@ -11,7 +11,7 @@ export function StockAlert({ variantId, name }: { variantId: string; name: strin
   useEffect(() => { setState(""); setErr(""); }, [variantId]);
   useEffect(() => { if (customer?.email) setEmail((e) => e || customer.email); }, [customer?.email]);
   if (!f) return null;
-  if (!f.emails) return <p className="note"><WaLink className="lk" text={`Hi Etzin, please tell me when this is back in stock: ${name}`}>Ask us on WhatsApp when it will be back</WaLink></p>;
+  if (!f.emails) return <p className="note"><WaLink className="lk" text={`please tell me when this is back in stock: ${name}`}>Ask us on WhatsApp when it will be back</WaLink></p>;
   if (state === "done") return <p className="sal" role="status">We will email you once when it is back in stock.</p>;
   return <form className="sal" onSubmit={async (e) => { e.preventDefault(); setState("busy"); setErr(""); try { await call("/store/stock-alerts", { body: { email, variant_id: variantId } }); setState("done"); } catch (x) { setErr((x as Error).message); setState(""); } }}><label htmlFor="sal">Email me when it is back</label><div className="pin"><input id="sal" type="email" required autoComplete="email" placeholder="Email address" value={email} onChange={(e) => setEmail(e.target.value)} /><button className="btn p" disabled={state === "busy"}>Notify me</button></div>{err && <p className="err" role="alert">{err}</p>}</form>;
 }

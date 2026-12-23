@@ -3,12 +3,13 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { plural, rs } from "@/lib/format";
 import type { CardProduct } from "@/lib/types";
-import { useDetails } from "./details";
+import { useDetails, useKind } from "./details";
 import { FreeBar } from "./cart-parts";
 import { usePanel, useShop } from "./shop";
 import { Icon, Photo } from "./ui";
 
 export function SideCart() {
+  const kind = useKind();
   const { cart, open, closeCart, message, removed, undo, setQty, code, add, busy } = useShop(), { offer, delivery: { free_over: over } } = useDetails(), ref = usePanel(open, closeCart);
   const [also, setAlso] = useState<CardProduct[]>([]);
   const ids = [...new Set(cart?.lines.map((l) => l.productId))].join(",");
@@ -52,7 +53,7 @@ export function SideCart() {
             <Link className="btn p full" href="/checkout"><Icon n="lock" />Checkout</Link>
             <Link className="btn o full" href="/cart">View full cart</Link>
           </div>
-        </> : <div className="sce"><Icon n="cart" /><h3>Your cart is empty</h3><p>Find the right cable, adapter or hub for your setup.</p><Link className="btn p full" href="/products">Shop all products</Link><Link className="btn o full" href="/deals">See deals</Link></div>}
+        </> : <div className="sce"><Icon n="cart" /><h3>Your cart is empty</h3><p>{kind.empty}</p><Link className="btn p full" href="/products">Shop all products</Link><Link className="btn o full" href="/deals">See deals</Link></div>}
       </div>
     </div>
   );

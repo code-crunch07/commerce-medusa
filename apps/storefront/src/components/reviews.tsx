@@ -1,4 +1,5 @@
 "use client";
+import { ShopName } from "./details";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { call } from "@/lib/cart-api";
@@ -29,7 +30,7 @@ export function Reviews({ pid, rating }: { pid: string; rating: { average: numbe
     {say === "in" && <p className="note">Bought this from us? <Link className="lk" href="/account">Log in</Link> to review it after delivery.</p>}
     {say === "wait" && <p className="note" role="status">Thank you. We will check your review before it appears here.</p>}
     {open && say === "can" && <Write pid={pid} send={(b) => me("reviews", { body: b })} done={() => { setOpen(false); setMine({ can: false, status: "pending" }); }} cancel={() => setOpen(false)} />}
-    {!!l?.length && <ul className="rvl">{l.map((r) => <li key={r.id}><Stars n={r.rating} />{r.title && <h3>{r.title}</h3>}<p className="rvb">{r.body}</p>{r.photos.length > 0 && <div className="rvp">{r.photos.map((p, i) => <a key={p} href={p} target="_blank" rel="noopener"><img src={p} alt={`Photo ${i + 1} from ${r.name}`} loading="lazy" /></a>)}</div>}<p className="mut rvn">{r.name}, {day(r.created_at)}. Bought from Etzin.</p>{r.reply && <div className="rvr"><b>Reply from Etzin</b><p className="rvb">{r.reply}</p></div>}</li>)}</ul>}
+    {!!l?.length && <ul className="rvl">{l.map((r) => <li key={r.id}><Stars n={r.rating} />{r.title && <h3>{r.title}</h3>}<p className="rvb">{r.body}</p>{r.photos.length > 0 && <div className="rvp">{r.photos.map((p, i) => <a key={p} href={p} target="_blank" rel="noopener"><img src={p} alt={`Photo ${i + 1} from ${r.name}`} loading="lazy" /></a>)}</div>}<p className="mut rvn">{r.name}, {day(r.created_at)}. Bought from <ShopName />.</p>{r.reply && <div className="rvr"><b>Reply from <ShopName /></b><p className="rvb">{r.reply}</p></div>}</li>)}</ul>}
     {l && l.length < count && <button className="btn o" disabled={busy} onClick={() => load(l.length)}>{busy ? "Loading…" : "Show more reviews"}</button>}
   </section>;
 }

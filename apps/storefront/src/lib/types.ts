@@ -15,7 +15,8 @@ export type CardProduct = {
 export type Product = CardProduct & {
   fullName: string; description: string; category: string; categoryName: string; type: string; typeHandle: string; collection: string | null; brand: string;
   rank: number; trending: boolean; listed: string; tags: string[]; worksWith: string[]; inBox: string[]; specs: [string, string][];
-  goesWith: string[]; highlights: string[]; warranty: string; amazon: string; images: string[]; variants: Variant[]; defaultIndex: number;
+  goesWith: string[]; highlights: string[]; warranty: string; certificate: string; amazon: string; images: string[]; variants: Variant[]; defaultIndex: number;
+  /** For filters: the metals, purities and stones it comes in */ facts: { metal: string[]; purity: string[]; stone: string[] };
   text: string; words: string[];
 };
 export type Collection = { id: string; handle: string; name: string; description: string };

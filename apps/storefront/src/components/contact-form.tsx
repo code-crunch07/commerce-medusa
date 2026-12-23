@@ -1,18 +1,18 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { call, CartError } from "@/lib/cart-api";
-import { span, waLink, type Details, type Span } from "@/lib/details";
+import { kindOf, span, waLink, type Details, type Span } from "@/lib/details";
 import { useAccount } from "./account";
 import { useDetails } from "./details";
 import { useForm } from "./form";
 import { Icon } from "./ui";
 
-const TOPICS: Record<string, string> = { "Choosing a product": "Tell us which ports you have and what you want to connect.", "An existing order": "", "Return or refund": "You can return a product within 7 days of delivery.", Warranty: "Describe the fault and when it started.", "Bulk order": "Include the products, quantities and your GSTIN if you have one.", "Something else": "" };
+const TOPICS: Record<string, string> = { "Choosing a product": "", "An existing order": "", "Return or refund": "You can return a product within 7 days of delivery.", Warranty: "Describe the fault and when it started.", "Bulk order": "Include the products, quantities and your GSTIN if you have one.", "Something else": "" };
 const WITH_ORDER = ["An existing order", "Return or refund", "Warranty"];
 
 export function ContactForm() {
   const details = useDetails(), { customer } = useAccount(), [busy, setBusy] = useState(false), [err, setErr] = useState(""), [sent, setSent] = useState(""), trap = useRef<HTMLInputElement>(null);
-  const f = useForm<Record<string, string>>({ name: "", email: "", topic: "", ord: "", m: "" }, ["ord"]), { fill } = f, order = WITH_ORDER.includes(f.v.topic);
+  const f = useForm<Record<string, string>>({ name: "", email: "", topic: "", ord: "", m: "" }, ["ord"]), { fill } = f, order = WITH_ORDER.includes(f.v.topic), hint = f.v.topic === "Choosing a product" ? kindOf(details).topic : TOPICS[f.v.topic];
   useEffect(() => { if (customer) fill({ name: customer.name, email: customer.email }); }, [customer, fill]);
   const submit = async (e: React.FormEvent) => {
     e.preventDefault(); if (busy || !f.valid()) return; setBusy(true); setErr("");
@@ -20,10 +20,10 @@ export function ContactForm() {
     catch (x) { setErr(x instanceof CartError && x.status === 429 ? "You have sent several messages. Please wait 15 minutes, or message us on WhatsApp." : "We could not send your message. Please try again, or send it on WhatsApp."); }
     setBusy(false);
   };
-  const text = () => ["Hi Etzin,", f.v.topic && `Topic: ${f.v.topic}`, order && f.v.ord && `Order: ${f.v.ord}`, f.v.m.trim(), f.v.name.trim() && `From ${f.v.name.trim()}`].filter(Boolean).join("\n");
+  const text = () => [`Hi ${details.name},`, f.v.topic && `Topic: ${f.v.topic}`, order && f.v.ord && `Order: ${f.v.ord}`, f.v.m.trim(), f.v.name.trim() && `From ${f.v.name.trim()}`].filter(Boolean).join("\n");
   if (sent) return <div className="bx1" role="status" style={{ marginTop: 0 }}><h3>Message sent</h3><p style={{ margin: "8px 0 18px" }}>We will reply to {sent}. We usually reply within 24 hours.</p><button className="btn o" onClick={() => setSent("")}>Send another message</button></div>;
   return <form className="form" noValidate ref={f.ref} onSubmit={submit}>{f.field("Name", "name", { autoComplete: "name", maxLength: 120 })}{f.field("Email", "email", { type: "email", autoComplete: "email" })}
-    <label className="f2">What is it about?<select name="topic" required value={f.v.topic} aria-invalid={!!f.bad.topic} onChange={(e) => f.set("topic", e.target.value)}><option value="">Choose a topic</option>{Object.keys(TOPICS).map((t) => <option key={t}>{t}</option>)}</select>{TOPICS[f.v.topic] && <small className="hp">{TOPICS[f.v.topic]}</small>}{f.bad.topic && <span className="err">Choose a topic.</span>}</label>
+    <label className="f2">What is it about?<select name="topic" required value={f.v.topic} aria-invalid={!!f.bad.topic} onChange={(e) => f.set("topic", e.target.value)}><option value="">Choose a topic</option>{Object.keys(TOPICS).map((t) => <option key={t}>{t}</option>)}</select>{hint && <small className="hp">{hint}</small>}{f.bad.topic && <span className="err">Choose a topic.</span>}</label>
     {order && f.field("Order number (optional)", "ord", { autoComplete: "off", maxLength: 40 }, "f2")}
     <label className="f2">Message<textarea name="m" required rows={5} maxLength={4000} value={f.v.m} aria-invalid={!!f.bad.m} onChange={(e) => f.set("m", e.target.value)} />{f.bad.m && <span className="err">{f.bad.m}</span>}</label>
     <div className="vh" aria-hidden="true"><label>Leave this empty<input ref={trap} name="extra_field" tabIndex={-1} autoComplete="off" /></label></div>

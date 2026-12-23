@@ -1,12 +1,13 @@
-# Etzin on one server: database, shop server (admin included) and website.
+# One shop on one server: database, shop server (admin included) and website.
 # Settings come from .env next to this file. Copy .env.example to start.
 # Both apps only listen on this server itself (ports 3060 and 3061 unless changed in .env). CloudPanel puts them on your domains with HTTPS.
 # The database has no open port, so it never clashes with other Postgres containers on the server.
+# Set COMPOSE_PROJECT_NAME in .env to run a second shop on the same server, in its own folder: it renames everything below.
 name: etzin
 services:
   db:
     image: postgres:16-alpine
-    container_name: etzin-db
+    container_name: ${COMPOSE_PROJECT_NAME:-etzin}-db
     restart: unless-stopped
     environment:
       POSTGRES_USER: medusa
@@ -17,7 +18,7 @@ services:
 
   backend:
     build: { context: ., dockerfile: apps/backend/Dockerfile }
-    container_name: etzin-api
+    container_name: ${COMPOSE_PROJECT_NAME:-etzin}-api
     restart: unless-stopped
     depends_on: { db: { condition: service_healthy } }
     environment:
@@ -39,7 +40,7 @@ services:
 
   storefront:
     build: { context: ., dockerfile: apps/storefront/Dockerfile }
-    container_name: etzin-web
+    container_name: ${COMPOSE_PROJECT_NAME:-etzin}-web
     restart: unless-stopped
     depends_on: { backend: { condition: service_healthy } }
     environment:
@@ -52,7 +53,7 @@ services:
   demo:
     profiles: [demo]
     build: { context: ., dockerfile: apps/storefront/Dockerfile }
-    container_name: etzin-demo
+    container_name: ${COMPOSE_PROJECT_NAME:-etzin}-demo
     restart: unless-stopped
     depends_on: { backend: { condition: service_healthy } }
     environment:

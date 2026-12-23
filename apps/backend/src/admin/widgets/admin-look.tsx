@@ -41,7 +41,7 @@ const badge = (path: string, n?: number) => (n ? `aside nav a[href*="/app${path}
 
 /** Sits in the top bar of every page: the link to the website, the numbers in the menu, and Home as the first page. */
 const AdminLook = () => {
-  const { logo } = useBrand()
+  const { logo, name, ready } = useBrand()
   useEffect(() => {
     headings()
     const nav = document.querySelector("aside") ?? document.body, watch = new MutationObserver(() => { watch.disconnect(); headings(); watch.observe(nav, { childList: true, subtree: true }) })
@@ -61,7 +61,7 @@ const AdminLook = () => {
     if (justIn && pathname === "/orders") navigate("/home", { replace: true })
   }, [pathname, navigate])
   return <>
-    <style>{(logo ? `aside:has(a[href$="/app/home"]) .sticky.top-0 button { background-image: url("${logo}"); }` : "") + badge("/quotes", data?.quotes) + badge("/messages", data?.messages) + badge("/reviews", data?.reviews) + badge("/returns", data?.returns)}</style>
+    <style>{(logo ? `aside:has(a[href$="/app/home"]) .sticky.top-0 button { background-image: url("${logo}"); }` : ready ? `aside:has(a[href$="/app/home"]) .sticky.top-0 button { background-image: none; position: relative; } aside:has(a[href$="/app/home"]) .sticky.top-0 button::before { content: ${JSON.stringify(name).replace(/</g, "\\3c ")}; position: absolute; left: 10px; right: 32px; font-weight: 600; font-size: 15px; line-height: 32px; text-align: left; color: #16181d; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }` : "") + badge("/quotes", data?.quotes) + badge("/messages", data?.messages) + badge("/reviews", data?.reviews) + badge("/returns", data?.returns)}</style>
     {data && <Button size="small" variant="transparent" asChild><a href={data.store_url} target="_blank" rel="noopener noreferrer"><span className="max-sm:sr-only">View website</span><ArrowUpRightOnBox /></a></Button>}
   </>
 }

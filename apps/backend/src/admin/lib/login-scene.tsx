@@ -44,3 +44,25 @@ export const LoginScene = () => (
     </g>
   </svg>
 )
+
+/** For a jewellery shop: a ring, a pendant and earrings, each catching the light in turn. */
+export const JewelScene = () => (
+  <svg className="etz-scene" viewBox="0 0 640 480" aria-hidden="true">
+    <g className="etz-dev">
+      <circle cx="330" cy="300" r="118" /><circle cx="330" cy="300" r="98" />
+      <path d="M300 186l-16-30M360 186l16-30M316 184l4-28M344 184l-4-28" />
+      <path d="M278 108h104l26 30-78 62-78-62z" /><path className="etz-lit etz-on etz-t1" d="M278 108h104l26 30-78 62-78-62z" />
+      <path className="etz-line" d="M278 108h104l26 30-78 62-78-62zM252 138h156M278 108l22 30 30-30 30 30 22-30M300 138l30 62 30-62" />
+    </g>
+    <g className="etz-dev">
+      <path className="etz-line" d="M40 40c10 90 40 130 76 150 36-20 66-60 76-150" />
+      <circle cx="116" cy="196" r="7" /><path d="M116 204c22 28 30 42 30 58a30 30 0 0 1-60 0c0-16 8-30 30-58z" /><path className="etz-lit etz-on etz-t2" d="M116 204c22 28 30 42 30 58a30 30 0 0 1-60 0c0-16 8-30 30-58z" />
+    </g>
+    {[510, 586].map((x) => <g key={x} className="etz-dev">
+      <circle cx={x} cy="190" r="10" /><path className="etz-line" d={`M${x} 200v24`} />
+      <path d={`M${x - 28} 268a28 44 0 0 1 56 0z`} /><path className="etz-lit etz-on etz-t3" d={`M${x - 28} 268a28 44 0 0 1 56 0z`} />
+      {[-21, -7, 7, 21].map((d) => <circle key={d} cx={x + d} cy="277" r="6.5" />)}
+    </g>)}
+    <path className="etz-rule" d="M40 440h560" />
+  </svg>
+)

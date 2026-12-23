@@ -2,7 +2,7 @@ import "server-only";
 import type { NavCategory } from "@/components/header";
 import { cleanDesign, DEFAULTS } from "./design";
 import type { Details } from "./details";
-import { byRank, sellable, store, toCard, typesIn, typeThumb, type Catalogue } from "./catalogue";
+import { byRank, kept, sellable, toCard, typesIn, typeThumb, type Catalogue } from "./catalogue";
 
 /** Menus, set under Menus in the admin. The backend checks them when they are saved (src/lib/menus.ts there). */
 export type MenuLink = { label: string; url: string };
@@ -38,7 +38,7 @@ export async function getThemeCss() {
 export async function getDesign() { try { return cleanDesign((await load()).menus.design); } catch { return DEFAULTS; } }
 /** The browser icon uploaded under Logo and icon, if any. */
 export async function getFavicon() { try { return (await load()).menus.brand?.favicon ?? null; } catch { return null; } }
-const load = () => store<{ menus: Row; delivery: Details["delivery"] }>("/store/menus", 20);
+const load = () => kept<{ menus: Row; delivery: Details["delivery"] }>("/store/menus");
 export async function getDetails(): Promise<Details> { const { menus: m, delivery } = await load(); return { ...m.contact, ...m.shop, delivery: delivery ?? { charge: null, free_over: null }, offer: m.offer ? { code: m.offer.code, text: m.offer.text } : null }; }
 export async function getMenus({ products, categories }: Catalogue) {
   const { menus: m } = await load(), items = m.categories?.items ?? [];

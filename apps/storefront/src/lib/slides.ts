@@ -1,10 +1,10 @@
 import "server-only";
 import type { Slide } from "@/components/home-parts";
-import { sellable, store, toCard } from "./catalogue";
+import { sellable, kept, toCard } from "./catalogue";
 import type { Product } from "./types";
 
 type Row = { id: string; kind: "product" | "image" | "deals" | "banner"; mobile_image_url?: string | null; overlay?: "none" | "left" | "center"; ink?: "dark" | "light"; label: string; title: string; text: string; points: string[]; tone: "grey" | "cream"; product_id: string | null; image_url: string | null; link: string | null; button: string };
-export const getSlides = async () => (await store<{ slides: Row[] }>("/store/slides", 20)).slides;
+export const getSlides = async () => (await kept<{ slides: Row[] }>("/store/slides")).slides;
 /** The products chosen for slides, so the rows below do not repeat them. */
 export const slideProducts = (rows: Row[], P: Product[]) => rows.flatMap((r) => P.find((p) => p.pid === r.product_id) ?? []);
 

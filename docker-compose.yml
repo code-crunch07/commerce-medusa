@@ -45,6 +45,8 @@ services:
     depends_on: { backend: { condition: service_healthy } }
     environment:
       NEXT_PUBLIC_MEDUSA_URL: https://${API_DOMAIN}
+      # The website itself asks the shop server directly, not through the public address.
+      MEDUSA_URL: http://backend:9000
       NEXT_PUBLIC_MEDUSA_KEY: ${MEDUSA_PUBLISHABLE_KEY:?Set MEDUSA_PUBLISHABLE_KEY in .env}
       NEXT_PUBLIC_SITE_URL: https://${SHOP_DOMAIN}
       # A sample shop made only to show clients: DEMO_MODE=true in .env turns its own website into a demo.
@@ -63,6 +65,8 @@ services:
       DEMO_MODE: "true"
       DEMO_SHOPS: ${DEMO_SHOPS:-}
       NEXT_PUBLIC_MEDUSA_URL: https://${API_DOMAIN}
+      # The website itself asks the shop server directly, not through the public address.
+      MEDUSA_URL: http://backend:9000
       NEXT_PUBLIC_MEDUSA_KEY: ${MEDUSA_PUBLISHABLE_KEY}
       NEXT_PUBLIC_SITE_URL: https://${DEMO_DOMAIN:-demo.invalid}
     ports: ["127.0.0.1:${DEMO_PORT:-3062}:8000"]

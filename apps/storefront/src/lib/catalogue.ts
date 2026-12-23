@@ -10,10 +10,19 @@ const SIZE = 50;
 const FRESH_MS = 30_000;
 
 export async function store<T>(path: string, seconds = 60): Promise<T> {
-  const r = await fetch(URL_ + path, { headers: { "x-publishable-api-key": process.env.NEXT_PUBLIC_MEDUSA_KEY! }, next: { revalidate: seconds } });
+  const ask = () => fetch(URL_ + path, { headers: { "x-publishable-api-key": process.env.NEXT_PUBLIC_MEDUSA_KEY! }, next: { revalidate: seconds } });
+  // One more try after a short wait: a single lost connection must not cost the customer the page.
+  let r = await ask().catch(() => null);
+  if (!r || r.status >= 502) { await new Promise((ok) => setTimeout(ok, 400)); r = await ask(); }
   if (!r.ok) throw new Error(`Medusa ${r.status} for ${path.split("?")[0]}`);
   return r.json();
 }
+
+const last = ((globalThis as unknown as { __etzinLast?: Map<string, unknown> }).__etzinLast ??= new Map());
+/** For small lists that whole pages depend on: if the shop server cannot be reached, the last good copy is used. */
+export const kept = <T>(path: string, seconds = 20): Promise<T> => store<T>(path, seconds).then(
+  (r) => { last.set(path, r); return r; },
+  (e) => { if (!last.has(path)) throw e; console.error(`Using the last copy of ${path}:`, e.message); return last.get(path) as T; });
 
 const FIELDS = "*variants.calculated_price,+variants.metadata,+metadata,*categories,*tags,+external_id,+variants.inventory_quantity,+variants.manage_inventory,+variants.allow_backorder";
 

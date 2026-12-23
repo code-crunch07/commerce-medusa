@@ -3,7 +3,7 @@ import { isDemo } from "./design";
 export async function isHidden() {
   if (isDemo()) return true;
   try {
-    const r = await fetch(`${process.env.NEXT_PUBLIC_MEDUSA_URL}/store/features`, { headers: { "x-publishable-api-key": process.env.NEXT_PUBLIC_MEDUSA_KEY ?? "" }, next: { revalidate: 60 } });
+    const r = await fetch(`${process.env.MEDUSA_URL || process.env.NEXT_PUBLIC_MEDUSA_URL}/store/features`, { headers: { "x-publishable-api-key": process.env.NEXT_PUBLIC_MEDUSA_KEY ?? "" }, next: { revalidate: 60 } });
     return r.ok ? (await r.json()).hidden !== false : true;
   } catch { return true; }
 }

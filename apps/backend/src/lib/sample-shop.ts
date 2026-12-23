@@ -82,7 +82,7 @@ export async function buildSample(container: MedusaContainer, name: string, samp
   if (old.size) {
     await updateProductsWorkflow(container).run({ input: { products: [...old].map((id) => ({ id, status: ProductStatus.DRAFT })) } });
     const { data: filled } = await query.graph({ entity: "product_category", fields: ["id", "products.id"], pagination: { take: 1000 } });
-    const empty = filled.filter((c) => c.products?.length && c.products.every((p) => p && old.has(p.id))).map((c) => c.id);
+    const empty = filled.filter((c) => c.products?.length && c.products.every((p: { id: string } | null) => p && old.has(p.id))).map((c) => c.id);
     if (empty.length) await updateProductCategoriesWorkflow(container).run({ input: { selector: { id: empty }, update: { is_active: false } } });
     const show = slides(container), first = (await show.listHomeSlides({}, { take: 50, order: { position: "ASC" } })).filter((s) => s.image_url?.includes("/static/"));
     await show.updateHomeSlides(first.map((s, i) => { const x = sample.slides[i]; if (!x) return { id: s.id, visible: false }; const { file, ...words } = x; return { id: s.id, ...words, image_url: photo(file), mobile_image_url: null }; }));

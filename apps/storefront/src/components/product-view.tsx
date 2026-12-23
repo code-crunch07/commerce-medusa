@@ -33,6 +33,10 @@ export function ProductView({ card: p, images, variants, start, type, typeHref, 
   const v = variants[sel], keys = [...new Set(variants.flatMap((x) => Object.keys(x.attrs)))].filter((k) => new Set(variants.map((x) => x.attrs[k]).filter(Boolean)).size > 1);
   const off = v.mrp > v.price ? Math.round((1 - v.price / v.mrp) * 100) : 0, photo = own ?? images[gi] ?? null, many = images.length > 1, several = variants.length > 1;
   const dialog = useRef<HTMLDialogElement>(null), buy = useRef<HTMLDivElement>(null), anchors = useRef<HTMLElement>(null), thumbs = useRef<HTMLDivElement>(null), x0 = useRef<number | null>(null);
+  // Square-ish photos fill the box. Very wide or tall ones are shown whole, so the product is never cut off.
+  const [whole, setWhole] = useState(false), zoom = useRef<HTMLButtonElement>(null);
+  const fit = () => { const im = zoom.current?.querySelector("img"); if (im?.naturalWidth) { const r = im.naturalWidth / im.naturalHeight; setWhole(r > 1.25 || r < 0.8); } };
+  useEffect(fit, [photo]);
   const show = (i: number) => { setOwn(null); setGi((i + images.length) % images.length); };
   const first = useRef({ id: p.id, name: p.name, price: variants[start].price }); useEffect(() => { const t = setTimeout(() => track("view_item", [first.current]), 1200); return () => clearTimeout(t); }, []);
   useEffect(() => { document.body.classList.add("hs"); return () => document.body.classList.remove("hs"); }, []);
@@ -57,7 +61,7 @@ export function ProductView({ card: p, images, variants, start, type, typeHref, 
     <div className="w px">
       <div className="ga">
         {many && <div className="tv" ref={thumbs}>{images.map((g, i) => <button key={g} aria-label={`Photo ${i + 1}`} aria-pressed={!own && gi === i} onClick={() => show(i)}><Photo src={sized(g, 128)} /></button>)}</div>}
-        <div className="main" id="mn" {...swipe}>{photo ? <><button id="zm" aria-label="Enlarge photo" onClick={() => dialog.current?.showModal()}><Photo src={photo} alt={p.name} eager /><span><Icon n="zoom" /></span></button>{arrows}{many && <span className="gc">{own ? "Selected option" : `${gi + 1} of ${images.length}`}</span>}</> : <Photo src={null} />}{off > 0 && <span className="off">{off}% off</span>}</div>
+        <div className="main" id="mn" {...swipe}>{photo ? <><button id="zm" ref={zoom} className={whole ? "whole" : undefined} onLoadCapture={fit} aria-label="Enlarge photo" onClick={() => dialog.current?.showModal()}><Photo src={photo} alt={p.name} eager /><span><Icon n="zoom" /></span></button>{arrows}{many && <span className="gc">{own ? "Selected option" : `${gi + 1} of ${images.length}`}</span>}</> : <Photo src={null} />}{off > 0 && <span className="off">{off}% off</span>}</div>
       </div>
       <div className="bx">
         <Link className="sc" href={typeHref}>{type}</Link><h1>{p.name}</h1>{p.rating && <a className="rvj" href="#rv"><Stars n={p.rating.average} count={p.rating.count} /></a>}{chips.length > 0 && <ul className="sp2">{chips.map((x) => <li key={x}>{x}</li>)}</ul>}

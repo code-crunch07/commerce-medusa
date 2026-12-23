@@ -120,3 +120,13 @@ section.hz{padding:0}.hz{position:relative;background:var(--tint);overflow:hidde
 .kf li{display:flex;gap:8px;align-items:flex-start}
 .kf svg{flex:none;width:18px;height:18px;margin-top:1px;color:var(--success)}
 .fe h3{font-size:16px}
+
+/* Product page photos fill a square box edge to edge, with no borders. The chosen small photo is bright, the rest are faded. */
+.px .main,.ga .main{border:0;aspect-ratio:1;max-height:none}
+.main #zm img{padding:0;object-fit:cover}
+.tv button,.tv button:hover,.tv button[aria-pressed=true]{border:0;padding:0;box-shadow:none}
+.tv img{object-fit:cover}
+.tv button{opacity:.5;transition:opacity .15s}
+.tv button:hover,.tv button:focus-visible,.tv button[aria-pressed=true]{opacity:1}
+.tv button:focus-visible{outline:2px solid var(--primary);outline-offset:-2px}
+.main #zm.whole img{object-fit:contain}

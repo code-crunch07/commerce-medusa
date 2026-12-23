@@ -1,3 +1,4 @@
+import { FACETS, type FacetKey } from "./kind";
 import "server-only";
 import { cache } from "react";
 import content from "./content.json";
@@ -18,8 +19,9 @@ const FIELDS = "*variants.calculated_price,+variants.metadata,+metadata,*categor
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Ratings = Map<string, { average: number; count: number }>;
-/** Jewellery details, typed in the admin on the product page. */
-const JEWEL: [string, string][] = [["metal", "Metal"], ["purity", "Purity"], ["weight", "Metal weight"], ["stone", "Stone"], ["stone_weight", "Stone weight"], ["certificate", "Hallmark or certificate"]];
+/** Details typed in the admin on the product page: jewellery first, then clothes. */
+const DETAILS: [string, string][] = [["metal", "Metal"], ["purity", "Purity"], ["weight", "Metal weight"], ["stone", "Stone"], ["stone_weight", "Stone weight"], ["certificate", "Hallmark or certificate"],
+  ["fabric", "Fabric"], ["fit", "Fit"], ["pattern", "Pattern"], ["sleeves", "Sleeves"], ["length", "Length"], ["care", "Care"], ["origin", "Country of origin"]];
 function toProduct(p: any, ratings: Ratings, shop: string): Product | null {
   const m = p.metadata ?? {};
   const n = (v: any) => Number(String(v.metadata?.key ?? "").split("-").pop()) || 0;
@@ -27,7 +29,9 @@ function toProduct(p: any, ratings: Ratings, shop: string): Product | null {
   if (!raw.length) return null;
   const variants: Variant[] = raw.map((v) => {
     const price = v.calculated_price.calculated_amount as number;
-    const attrs = v.metadata?.attributes ?? Object.fromEntries((v.options ?? []).filter((o: any) => o.value !== "Default").map((o: any) => [o.option?.title, o.value]));
+    const saved = v.metadata?.attributes ?? Object.fromEntries((v.options ?? []).filter((o: any) => o.value !== "Default").map((o: any) => [o.option?.title, o.value]));
+    // Jewellery and clothes: the metal or colour comes first, then the size.
+    const attrs: Record<string, string> = m.jewellery || m.fashion ? Object.fromEntries(Object.entries<string>(saved).sort(([a], [b]) => +/size$/i.test(a) - +/size$/i.test(b))) : saved;
     return {
       id: v.id, price, attrs, image: v.metadata?.image ?? null,
       mrp: Math.max(Number(v.metadata?.mrp) || 0, v.calculated_price.original_amount ?? 0, price),
@@ -42,18 +46,22 @@ function toProduct(p: any, ratings: Ratings, shop: string): Product | null {
   // Products without our own photo show "Photo coming soon" rather than an unchecked one.
   const image = p.thumbnail && p.external_id && !p.thumbnail.includes("/static/") ? null : p.thumbnail || null;
   const type = sub?.name ?? top?.name ?? "", fullName = m.full_name || p.title, brand = m.brand || shop;
-  // Metal, purity or stone can be a choice on the product, or one fixed detail.
-  const jewel = m.jewellery ?? {}, both = (k: string) => { const picks = [...new Set(variants.map((v) => v.attrs[k]).filter(Boolean))]; return picks.length ? picks : String(jewel[k.toLowerCase()] ?? "").split(/\s*,\s*/).filter(Boolean); };
-  const facts = { metal: both("Metal"), purity: both("Purity"), stone: both("Stone") };
-  const details = m.jewellery ? JEWEL.flatMap(([k, t]): [string, string][] => { const v = k in facts ? facts[k as keyof typeof facts].join(", ") : jewel[k]; return v ? [[t, String(v)]] : []; }) : [];
-  const text = `${p.title} ${fullName} ${type} ${brand} ${details.map((d) => d[1]).join(" ")}`.trim().toLowerCase();
+  // Metal, colour and so on can be a choice on the product, or one fixed detail. A size that is sold out is not offered in the filters.
+  const typed = m.jewellery ?? m.fashion ?? {}, made = !!(m.jewellery ?? m.fashion);
+  const facts = Object.fromEntries(FACETS.map((k) => {
+    const name = k[0].toUpperCase() + k.slice(1), picks = [...new Set(variants.filter((v) => k !== "size" || !v.soldOut).map((v) => v.attrs[name]).filter(Boolean))];
+    return [k, picks.length ? picks : String(typed[k] ?? "").split(/\s*,\s*/).filter(Boolean)];
+  })) as Product["facts"];
+  const details = made ? DETAILS.flatMap(([k, t]): [string, string][] => { const v = k in facts ? facts[k as FacetKey].join(", ") : typed[k]; return v ? [[t, String(v)]] : []; }) : [];
+  const sizeChart = String(typed.size_chart ?? "").split("\n").map((l) => l.split(",").map((x) => x.trim())).filter((r) => r.length > 1);
+  const text = `${p.title} ${fullName} ${type} ${brand} ${details.map((d) => d[1]).join(" ")} ${made ? facts.colour.join(" ") : ""}`.trim().toLowerCase();
   return {
     id: p.external_id || p.id, pid: p.id, handle: p.handle, name: p.title, image, image2: image ? images[1] ?? null : null,
     badges: m.badges?.length ? m.badges : type ? [type] : [], lo, hi, mrp: d.mrp, off: lo === hi ? pct(d) : 0, best: Math.max(...variants.map(pct)),
     isNew: !!m.is_new, soldOut: variants.every((v) => v.soldOut), options: variants.length, variantId: d.id, rating: ratings.get(p.id) ?? null,
     fullName, description: p.description ?? "", category: top?.handle ?? "", categoryName: top?.name ?? "", type, typeHandle: sub?.handle ?? "", collection: p.collection_id ?? null, brand,
     rank: Number(m.best_seller_rank) || 0, trending: !!m.trending, listed: m.listed_on || String(p.created_at).slice(0, 10), tags: (p.tags ?? []).map((t: any) => t.value),
-    worksWith: m.works_with ?? [], inBox: m.in_the_box ?? [], specs: [...details, ...(m.specs ?? [])], facts, certificate: jewel.certificate ?? "", goesWith: Array.isArray(m.goes_with) ? m.goes_with : [], highlights: m.highlights ?? [], warranty: m.warranty ?? "", amazon: m.amazon_url ?? "",
+    worksWith: m.works_with ?? [], inBox: m.in_the_box ?? [], specs: [...details, ...(m.specs ?? [])], facts, sizeChart, certificate: typed.certificate ?? "", goesWith: Array.isArray(m.goes_with) ? m.goes_with : [], highlights: m.highlights ?? [], warranty: m.warranty ?? "", amazon: m.amazon_url ?? "",
     images: image ? images : [], variants, defaultIndex: di, text, words: [...new Set(text.split(/[^a-z0-9.]+/))],
   };
 }

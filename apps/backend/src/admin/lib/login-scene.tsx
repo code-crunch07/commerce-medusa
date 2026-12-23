@@ -66,3 +66,19 @@ export const JewelScene = () => (
     <path className="etz-rule" d="M40 440h560" />
   </svg>
 )
+
+/** For a clothes shop: a shirt, a dress and a kurta on one rail, each taking its turn. */
+const HANGERS: [number, string, string][] = [
+  [130, "M100 148l-46 26 18 40 20-10v122h76V204l20 10 18-40-46-26c-8 14-52 14-60 0z", "M130 162v160M112 146l18 20 18-20"],
+  [320, "M292 146l-22 20 18 62-44 128h152l-44-128 18-62-22-20c-12 22-44 22-56 0z", "M288 228h64M298 236l-20 118M320 236v120M342 236l20 118"],
+  [510, "M482 148l-48 28 14 84 22-4-4 110h88l-4-110 22 4 14-84-48-28c-10 18-46 18-56 0z", "M510 164v70M500 176h20M500 196h20M468 346h84"],
+]
+export const ClothesScene = () => (
+  <svg className="etz-scene" viewBox="0 0 640 480" aria-hidden="true">
+    <path d="M40 84h560M64 84v356M576 84v356M40 440h48M552 440h48" />
+    {HANGERS.map(([x, d, lines], i) => <g key={x} className="etz-dev">
+      <path className="etz-line" d={`M${x} 112v-10a10 10 0 1 0-10-10M${x} 112l-50 34h100z`} />
+      <path d={d} /><path className={`etz-lit etz-on etz-t${i + 1}`} d={d} /><path className="etz-line" d={d + lines} />
+    </g>)}
+  </svg>
+)

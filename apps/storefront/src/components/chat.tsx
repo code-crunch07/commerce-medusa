@@ -7,6 +7,7 @@ import type { CardProduct } from "@/lib/types";
 import { useDetails, WaLink, useKind } from "./details";
 import { Icon, Mark, Photo } from "./ui";
 
+const SizeHelp = () => { const { sizeGuide, faq } = useKind(); return <>{faq.fit[1]}{sizeGuide && <> <Link href={`/guides/${sizeGuide}`}>Open the size guide</Link></>}</>; };
 const Wa = ({ children }: { children: React.ReactNode }) => <WaLink>{children}</WaLink>;
 const Offer = () => { const { offer } = useDetails(); return offer ? <>Use code <b>{offer.code}</b> in your cart for {offer.text}.</> : <>There is no offer code right now. <Link href="/deals">See products on sale</Link></>; };
 const Picks = ({ l }: { l: CardProduct[] }) => <div className="cpl">{l.slice(0, 3).map((p) => <Link key={p.id} href={`/products/${p.handle}`}><Photo src={p.image} /><span>{p.name}<b>{fromPrice(p)}</b></span></Link>)}</div>;
@@ -23,7 +24,7 @@ const FAQ: [RegExp, React.ReactNode | null, Act?][] = [
   [/gst|invoice/i, <>We provide GST invoices. <Link href="/help/payments">How to get one</Link></>],
   [/coupon|discount|code\b/i, <Offer />],
   [/warrant/i, "Warranty is shown on each product page. If a product develops a fault, message us on WhatsApp with your order number."],
-  [/ring size|my size|which size/i, <>Measure a ring that already fits, then use the <Link href="/guides/ring-size">ring size guide</Link>.</>],
+  [/ring size|my size|which size|size chart|measure/i, <SizeHelp />],
   [/cancel/i, <>You can ask to cancel before your order ships. <Link href="/help/cancellation">Cancellation policy</Link></>],
   [/bulk|wholesale|quote/i, null, "bulk"], [/human|person|agent|talk|call\b/i, null, "wa"],
   [/^(hi|hello|hey|namaste)\b/i, "Hello! Choose an option below or tell me what you are looking for."],

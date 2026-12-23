@@ -20,6 +20,13 @@ const ABOUT: Record<KindName, About> = {
     values: [["Clarity", "We say what a piece is made of and what it costs."], ["Care", "We help you choose a size and look after what you buy."], ["Comfort", "We look for pieces that are easy to wear all day."], ["Service", "You can reach a person before and after you order."]],
     end: ["Have a design in mind?", "Send us a photo or describe it, with your budget and date. We will tell you if we can make it.", "Ask about a custom piece"],
   },
+  fashion: {
+    h1: "Clothes you reach for again", text: "{name} sells kurtas, sarees, dresses, shirts, jeans and kids' clothes, for every day and for the days you dress up.", what: "Our collections",
+    how: ["Know what you are buying", "Clothes are hard to judge on a screen. So each product page lists the fabric, the fit and how to wash it, with the sizes and colours you can order.", "If you are unsure about a size, ask us. We would rather measure a shirt for you than have you guess."],
+    steps: [["Choose a style", "Filter by size, colour, fabric or occasion."], ["Find your size", "Use the size chart, or ask us on WhatsApp."], ["We check and pack", "Each item is checked, folded and sent in a sealed parcel."], ["Return within 7 days", "Contact us within 7 days of delivery if it does not fit."]],
+    values: [["Clarity", "We say what a garment is made of and how it fits."], ["Comfort", "We look for clothes that are easy to wear all day."], ["Care", "We help you choose a size and look after what you buy."], ["Service", "You can reach a person before and after you order."]],
+    end: ["Dressing a team or a wedding party?", "Tell us the styles, sizes and date. We will reply with a price and what we can do.", "Ask for a quote"],
+  },
 };
 export const generateMetadata = async () => { const d = await getDetails(); return { title: "About us", description: ABOUT[d.type].text.replace("{name}", d.name) }; };
 

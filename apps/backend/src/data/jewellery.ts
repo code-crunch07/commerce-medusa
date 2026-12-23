@@ -1,17 +1,19 @@
 /** The sample jewellery shop. Names, prices and weights are examples. The pictures are made by scripts/jewellery-photos.py. */
-export type Piece = { id: string; title: string; category: string; type: string; metals: string; purity: string; weight: string; stone?: string; stoneWeight?: string; price: number; mrp?: number; sizes?: "ring" | "bangle"; second?: boolean; tags: string[]; text: string; points: string[]; rank?: number; trending?: boolean; isNew?: boolean; with?: string[] };
+import type { Sample } from "../lib/sample-shop";
 
-export const CATEGORIES = [
+type Piece = { id: string; title: string; category: string; type: string; metals: string; purity: string; weight: string; stone?: string; stoneWeight?: string; price: number; mrp?: number; sizes?: "ring" | "bangle"; second?: boolean; tags: string[]; text: string; points: string[]; rank?: number; trending?: boolean; isNew?: boolean; with?: string[] };
+
+const CATEGORIES = [
   { handle: "rings", name: "Rings", description: "Solitaires, halos, bands and coloured stones, in Indian sizes 8 to 20.", types: ["Diamond Rings", "Gemstone Rings", "Bands"] },
   { handle: "earrings", name: "Earrings", description: "Studs, hoops, drops and jhumkas for every day and for celebrations.", types: ["Studs", "Hoops", "Drops and Jhumkas"] },
   { handle: "necklaces", name: "Necklaces", description: "Pendants on fine chains, pearl strands and mangalsutras.", types: ["Pendants", "Pearl Necklaces", "Mangalsutras"] },
   { handle: "bangles", name: "Bangles", description: "Slim stacks, stone-set kadas and open cuffs.", types: ["Gold Bangles", "Kadas and Cuffs"] },
   { handle: "bracelets", name: "Bracelets", description: "Tennis bracelets and chains that move with you.", types: ["Diamond Bracelets", "Chain Bracelets"] },
 ];
-export const SIZES = { ring: { name: "Ring size", values: ["8", "10", "12", "14", "16", "18", "20"] }, bangle: { name: "Bangle size", values: ["2.4", "2.6", "2.8"] } };
-export const METALS: Record<string, [string, string]> = { y: ["Yellow gold", "yellow"], w: ["White gold", "white"], r: ["Rose gold", "rose"] };
+const SIZES = { ring: { name: "Ring size", values: ["8", "10", "12", "14", "16", "18", "20"] }, bangle: { name: "Bangle size", values: ["2.4", "2.6", "2.8"] } };
+const METALS: Record<string, [string, string]> = { y: ["Yellow gold", "yellow"], w: ["White gold", "white"], r: ["Rose gold", "rose"] };
 const D = "Diamond";
-export const PIECES: Piece[] = [
+const PIECES: Piece[] = [
   { id: "solitaire-ring", title: "Aarna Solitaire Ring", category: "rings", type: "Diamond Rings", metals: "ywr", purity: "18K", weight: "3.1 g", stone: D, stoneWeight: "0.50 ct", price: 84900, sizes: "ring", second: true, tags: ["Engagement", "Wedding"], rank: 1, trending: true, with: ["plain-band", "diamond-studs"], text: "A single round diamond held by six slim claws, on a smooth rounded band. The open setting lets light in from every side.", points: ["Six-claw setting: Holds the stone high, so it catches more light.", "Rounded band: Smooth inside, comfortable all day.", "Pairs with a band: The setting sits high enough to wear a wedding band beside it."] },
   { id: "halo-ring", title: "Tara Halo Ring", category: "rings", type: "Diamond Rings", metals: "ywr", purity: "18K", weight: "3.6 g", stone: D, stoneWeight: "0.62 ct in all", price: 79500, mrp: 89500, sizes: "ring", second: true, tags: ["Engagement", "Wedding"], rank: 4, with: ["plain-band", "diamond-huggies"], text: "A round diamond in a ring of eighteen smaller ones, with stones running down both shoulders.", points: ["Halo of small diamonds: Makes the centre stone look larger.", "Set shoulders: Nine stones on each side of the band.", "Low profile: Sits closer to the finger than a solitaire."] },
   { id: "plain-band", title: "Classic Wide Band", category: "rings", type: "Bands", metals: "ywr", purity: "18K", weight: "5.4 g", price: 52800, sizes: "ring", second: true, tags: ["Wedding", "Everyday", "Office"], rank: 6, with: ["solitaire-ring"], text: "A plain band with softly squared edges and a mirror polish. A wedding band for anyone.", points: ["Wide profile: Go up one size, because wide bands feel tighter.", "Plain and polished: Easy to clean and to have polished again."] },
@@ -37,3 +39,30 @@ export const PIECES: Piece[] = [
   { id: "tennis-bracelet", title: "Diamond Tennis Bracelet", category: "bracelets", type: "Diamond Bracelets", metals: "ywr", purity: "18K", weight: "9.6 g", stone: D, stoneWeight: "2.30 ct in all", price: 214000, tags: ["Wedding", "Gifts"], trending: true, with: ["diamond-studs"], text: "Forty-six round diamonds in a single flexible line.", points: ["Flexible line: Each stone sits in its own setting.", "18 cm long: Ask us if you need it shorter."] },
   { id: "pearl-chain-bracelet", title: "Pearl Link Bracelet", category: "bracelets", type: "Chain Bracelets", metals: "yw", purity: "14K", weight: "2.4 g", stone: "Pearl", price: 14200, tags: ["Everyday", "Gifts", "Office"], isNew: true, text: "A chain of oval links with one round pearl.", points: ["Oval links: Light and easy to layer.", "18 cm long: Fits most wrists."] },
 ];
+
+export const JEWELLERY: Sample = {
+  type: "jewellery", prefix: "JWL-", folder: "jewellery", code: "SHINE5", gst: 3, categories: CATEGORIES,
+  pieces: PIECES.map(({ metals, purity, weight, stone = "", stoneWeight = "", sizes, ...p }) => ({
+    ...p, look: { name: "Metal", values: [...metals].map((m) => METALS[m]) }, size: sizes && SIZES[sizes], badges: [`${purity} gold`, ...(stone ? [stone.replace(", ", " and ")] : [])], box: [`1 x ${p.title}`, "1 x Jewellery box"],
+    details: { metal: "", purity, weight, stone, stone_weight: stoneWeight, certificate: "" },
+  })),
+  top: [["Ring size guide", "/guides/ring-size"], ["Track order", "/track"], ["Help", "/help"], ["WhatsApp us", "/whatsapp"]],
+  phone: [["Ring size guide", "/guides/ring-size"], ["Track order", "/track"], ["Account", "/account"], ["Custom orders", "/business"], ["Contact", "/contact"]],
+  occasions: ["Engagement", "Wedding", "Everyday", "Festive", "Gifts"],
+  help: [["Ring size guide", "/guides/ring-size"], ["Gold purity", "/guides/gold-purity"], ["Jewellery care", "/guides/jewellery-care"], ["Track order", "/track"], ["Shipping", "/help/shipping"], ["Returns", "/help/returns"], ["Contact", "/contact"]],
+  about: [["Our shop", "/about"], ["Custom orders", "/business"], ["Blog", "/blog"]],
+  theme: { primary: "#1F4D3A", primary_dark: "#143528", accent: "#D9B45B", tint: "#EFF2EE", heading: "#1F4D3A", button: "#1F4D3A", admin_navy: "#1F4D3A", admin_gold: "#D9B45B" }, design: { font: "elegant" },
+  slides: [
+    { file: "hero-ring", label: "Engagement", title: "The ring you both keep looking at", text: "Solitaires, halos and three-stone rings in three colours of gold.", button: "Shop engagement rings", link: "/categories/rings?setup=Engagement" },
+    { file: "hero-necklace", label: "Mangalsutra", title: "A mangalsutra for every day", text: "Black beads, gold and three diamonds, light enough to wear to work.", button: "See the mangalsutra", link: "/products/mangalsutra" },
+    { file: "hero-bangles", label: "Festive", title: "Made for the big days", text: "Kadas, jhumkas and rubies for weddings and festivals.", button: "Shop festive pieces", link: "/products?setup=Festive" },
+  ],
+  home: {
+    popular: "Most loved pieces", occasions: "From the everyday to the once in a lifetime.", first: "5% off your first piece", small: "Lovely things under ₹15,000",
+    cards: [
+      { title: "Not sure of your ring size?", text: "Measure a ring you already own and find your size in a minute.", button: "Find my size", link: "/guides/ring-size", piece: "plain-band" },
+      { title: "Pearls, the easy way to dress up", text: "Strands, drops and cuffs that go with everything.", button: "Shop pearls", link: "/search?q=pearl", piece: "pearl-drops", tone: "cream" },
+    ],
+    row: { title: "Rings with colour", text: "Rubies and emeralds beside diamonds and gold.", pieces: ["ruby-trilogy-ring", "emerald-ring", "sapphire-pendant", "ruby-jhumka", "ruby-kada"], button: "Shop rings", link: "/categories/rings" },
+  },
+};

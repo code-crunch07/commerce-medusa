@@ -23,6 +23,12 @@ const BUSINESS: Record<KindName, Business> = {
     ["Gifts for a team", "The same pendant or studs, as many as you need.", "Gifts", "earrings", /./],
     ["Festive pieces", "Jhumkas and kadas with coloured stones.", "Festive", "necklaces", /./],
   ] },
+  fashion: { title: "Bulk and custom orders", text: "Uniforms, team T-shirts with your logo, or matching outfits for a wedding.", ticks: ["Several sizes in one order", "Send a logo, a photo or a sketch", "GST invoices for input tax credit"], button: "Start your request", message: "I would like to ask about a bulk order.", spacesTitle: "What people ask us for", quote: "Your request", spaces: [
+    ["Team T-shirts and polos", "Your logo, in the colours you choose.", "Everyday", "men", /polo|tee/i],
+    ["Wedding parties", "Matching kurtas, sarees and jackets.", "Wedding", "women", /./],
+    ["Office wear", "Shirts and chinos in several sizes.", "Office", "men", /shirt|chino/i],
+    ["Gifts", "Dupattas and totes, as many as you need.", "Gifts", "accessories", /./],
+  ] },
 };
 export const generateMetadata = async () => { const b = BUSINESS[(await getDetails()).type]; return { title: b.title, description: b.text }; };
 const STEPS = [["Send your list", "Add products and quantities, or describe what you want to build."], ["We check and reply", "We confirm that everything fits together and send a price and delivery date."], ["Order and receive", "Once you approve, we test, pack and deliver with a GST invoice."]];

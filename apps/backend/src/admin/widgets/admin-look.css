@@ -122,6 +122,8 @@ main div:has(> .etz-steps, > .etz-price) > div:has(> a[href$="/metadata/edit"]) 
 .etz-steps li small { display: block; font-size: 13px; line-height: 18px; color: var(--fg-subtle); }
 
 .etz-variant { display: grid; grid-template-columns: minmax(0, 1fr) 116px 116px 60px 130px; align-items: center; gap: 14px; padding: 14px 24px; }
+.etz-price .etz-list { container-type: inline-size; } .etz-price .etz-list[data-long] { max-height: 560px; overflow-y: auto; }
+@container (min-width: 480px) and (max-width: 640px) { .etz-price .etz-variant { grid-template-columns: 1fr 1fr 60px 130px; row-gap: 6px; } .etz-price .etz-variant > :first-child { grid-column: 1 / -1; } }
 .etz-variant + .etz-variant { border-top: 1px solid var(--border-base); }
 .etz-variant label > span:first-child { display: block; padding-bottom: 4px; font-size: 13px; line-height: 18px; color: var(--fg-subtle); }
 .etz-money { display: flex; align-items: center; height: 36px; padding-left: 10px; border: 1px solid var(--border-strong); background: var(--bg-field); color: var(--fg-subtle); font-size: 14px; }

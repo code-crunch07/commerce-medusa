@@ -3,7 +3,7 @@ import { ChatBubbleLeftRight, DocumentText, ShoppingCart, Tag } from "@medusajs/
 import { useEffect } from "react"
 import { createPortal } from "react-dom"
 import { useBrand } from "../lib/brand"
-import { JewelScene, LoginScene } from "../lib/login-scene"
+import { ClothesScene, JewelScene, LoginScene } from "../lib/login-scene"
 import "./login-look.css"
 
 const AREAS = [
@@ -22,7 +22,7 @@ const LoginLook = () => {
     {createPortal(
       <aside className="etz-side" aria-label="Store admin">
         {logo && <img className="etz-side-logo" src={logo} alt="" />}
-        {!ready ? <span className="etz-scene" /> : type === "jewellery" ? <JewelScene /> : <LoginScene />}
+        {!ready ? <span className="etz-scene" /> : type === "jewellery" ? <JewelScene /> : type === "fashion" ? <ClothesScene /> : <LoginScene />}
         <div>
           <h2>Run your{ready ? ` ${name}` : ""} store</h2>
           <ul>{AREAS.map(({ Icon, title, text }) => <li key={title}><Icon /><span><b>{title}</b>{text}</span></li>)}</ul>

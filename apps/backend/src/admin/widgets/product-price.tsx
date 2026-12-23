@@ -32,7 +32,7 @@ const ProductPrice = ({ data: p }: DetailWidgetProps<AdminProduct>) => {
       </div>
       {error ? <Text className="px-6 py-5">{error.message}</Text> : !data ? <Wait rows={1} /> : !list.length ? <Text size="small" className="text-ui-fg-subtle px-6 py-5">Add an option under Variants below to give this product a price.</Text> : (
         <form onSubmit={(e) => { e.preventDefault(); if (changed.length) save.mutate() }}>
-          {list.map((v) => {
+          <div className="etz-list" data-long={list.length > 6 || undefined}>{list.map((v) => {
             const x = val(v), price = Number(x.price), mrp = Number(x.mrp), off = price > 0 && mrp > price ? Math.round((1 - price / mrp) * 100) : 0, name = v.title === "Default" ? p.title : v.title
             return (
               <div key={v.id} className="etz-variant">
@@ -42,7 +42,7 @@ const ProductPrice = ({ data: p }: DetailWidgetProps<AdminProduct>) => {
                 <div className="etz-stock">{v.stock === null ? <StatusBadge color="green">Always in stock</StatusBadge> : <StatusBadge color={v.stock ? (v.low ? "orange" : "green") : "red"}>{v.stock ? `${v.stock} left` : "Sold out"}</StatusBadge>}{v.stock !== null && v.stock_item && <Link to={`/inventory/${v.stock_item}`} className="text-ui-fg-interactive txt-small">Change stock</Link>}</div>
               </div>
             )
-          })}
+          })}</div>
           {changed.length > 0 && <div className="etz-save"><Text size="small" weight="plus">{changed.length === 1 ? "1 change" : `${changed.length} options changed`}, not saved yet</Text><Button size="small" type="button" variant="secondary" onClick={() => setDraft({})}>Undo</Button><Button size="small" type="submit" isLoading={save.isPending}>Save prices</Button></div>}
         </form>
       )}

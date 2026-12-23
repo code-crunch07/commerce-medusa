@@ -33,7 +33,7 @@ const cap = (s: string) => s && s[0].toUpperCase() + s.slice(1);
 
 export default async function Page(props: Props) {
   const { products, p } = await get(props); if (!p) notFound();
-  const shop = await getDetails(), kind = kindOf(shop), FACTS = kind.facts, jewel = shop.type === "jewellery";
+  const shop = await getDetails(), kind = kindOf(shop), FACTS = kind.facts, soft = shop.type !== "electronics";
   const story = await productStory(p.pid);
   const typeHref = p.category ? `/categories/${p.category}${p.type && p.typeHandle && qs({ sub: p.type })}` : "/products", others = products.filter((x) => x !== p && sellable(x));
   const similar = [...others.filter((x) => x.category === p.category && x.type === p.type), ...others.filter((x) => x.category === p.category && x.type !== p.type).sort(byRank)].slice(0, 4);
@@ -43,13 +43,13 @@ export default async function Page(props: Props) {
   });
   const seen = new Set<string>(), setup = others.filter((x) => x.category !== p.category && !p.goesWith.includes(x.pid) && x.tags.some((t) => p.tags.includes(t))).sort(byRank).filter((x) => !seen.has(x.category) && seen.add(x.category)).slice(0, 4);
   const highlights = p.highlights.filter((t) => !repeatsTitle(t, p.fullName)), keys = highlights.map((t) => split(t).head).filter((h) => h && h.length <= 40).slice(0, 4);
-  const facts = [...p.specs.filter(([k, v]) => FACTS.includes(k) && v.length < 28).sort((a, b) => FACTS.indexOf(a[0]) - FACTS.indexOf(b[0])).slice(0, jewel ? 4 : 3), ...(p.worksWith.length ? [["Works with", p.worksWith.slice(0, 2).join(", ")]] : [])];
-  const specs = [...p.specs, ...(p.worksWith.length ? [["Works with", p.worksWith.join(", ")]] : []), ["Brand", p.brand], ...(jewel && !p.warranty ? [] : [["Warranty", p.warranty || "Contact us"]])].map(([a, b]) => [a, cap(b)]);
+  const facts = [...p.specs.filter(([k, v]) => FACTS.includes(k) && v.length < 28).sort((a, b) => FACTS.indexOf(a[0]) - FACTS.indexOf(b[0])).slice(0, soft ? 4 : 3), ...(p.worksWith.length ? [["Works with", p.worksWith.slice(0, 2).join(", ")]] : [])];
+  const specs = [...p.specs, ...(p.worksWith.length ? [["Works with", p.worksWith.join(", ")]] : []), ["Brand", p.brand], ...(soft && !p.warranty ? [] : [["Warranty", p.warranty || "Contact us"]])].map(([a, b]) => [a, cap(b)]);
   const guide = kind.categoryGuide[p.category], prices = p.variants.map((v) => v.price), site = process.env.NEXT_PUBLIC_SITE_URL!;
   const faq: [string, React.ReactNode][] = [
     kind.faq.fit,
-    [jewel ? "Can I return it?" : "Can I return it if it does not work for me?", "Yes. Contact us within 7 days of delivery. Return it in its original condition with the invoice."],
-    [kind.faq.warranty[0], jewel && p.certificate ? `Yes: ${p.certificate}.` : p.warranty && !jewel ? `This product has a ${p.warranty}. Contact us with your order number if it develops a fault.` : kind.faq.warranty[1]],
+    kind.faq.back,
+    [kind.faq.warranty[0], p.certificate ? `Yes: ${p.certificate}.` : p.warranty && !soft ? `This product has a ${p.warranty}. Contact us with your order number if it develops a fault.` : kind.faq.warranty[1]],
     ["Can I buy in bulk?", <>Yes. <Link className="lk" href={`/business?p=${p.handle}`}>Request a quote</Link> with the quantity you need.</>],
   ];
   const data = { "@context": "https://schema.org", "@type": "Product", name: p.name, image: p.images.slice(0, 5), description: p.highlights[0] || p.fullName, brand: { "@type": "Brand", name: p.brand },
@@ -59,11 +59,12 @@ export default async function Page(props: Props) {
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }} />
     <Remember id={p.id} />
     <Crumb items={[...(p.category ? [[p.categoryName, `/categories/${p.category}`] as [string, string]] : []), ...(p.typeHandle ? [[p.type, typeHref] as [string, string]] : []), [p.name]]} />
-    <ProductView key={p.id} card={toCard(p)} images={p.images} variants={p.variants} start={p.defaultIndex} type={p.type} typeHref={typeHref} chips={p.badges[0] === p.type ? [] : p.badges} warranty={p.certificate || p.warranty} amazon={p.amazon} hasBox={p.inBox.length > 0} together={together} keys={keys} />
+    <ProductView key={p.id} card={toCard(p)} images={p.images} variants={p.variants} start={p.defaultIndex} type={p.type} typeHref={typeHref} chips={p.badges[0] === p.type ? [] : p.badges} warranty={p.certificate || p.warranty} amazon={p.amazon} hasBox={p.inBox.length > 0} hasChart={p.sizeChart.length > 1} together={together} keys={keys} />
     <div className="w ds"><div>
       <section id="ov"><h2>Overview</h2>{facts.length > 1 && <dl className="fct">{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
         {highlights.length ? <><ul className="fe">{highlights.slice(0, 4).map((t, i) => <Feature key={i} t={t} />)}</ul>{highlights.length > 4 && <details className="mr"><summary className="lk">Show {highlights.length - 4} more</summary><ul className="fe">{highlights.slice(4).map((t, i) => <Feature key={i} t={t} />)}</ul></details>}</> : <p>{p.description || p.fullName}</p>}</section>
       {story && <section id="dsc"><h2>Description</h2>{/* Cleaned by the shop server when it was saved. */}<div className="rich" dangerouslySetInnerHTML={{ __html: story }} /></section>}
+      {p.sizeChart.length > 1 && <section id="szc"><h2>Size chart</h2><div className="tw prose"><table><tbody>{p.sizeChart.map((r, i) => <tr key={i}>{r.map((x, j) => i ? <td key={j}>{x}</td> : <th key={j}>{x}</th>)}</tr>)}</tbody></table></div><p className="mut"><Link className="lk" href={`/guides/${kind.sizeGuide}`}>How to measure</Link></p></section>}
       <section id="qa"><h2>Questions</h2>{faq.map(([q, a]) => <details className="faq" key={q}><summary>{q}<Icon n="down" /></summary><p>{a}</p></details>)}</section>
       <Reviews pid={p.pid} rating={p.rating} /></div>
       <aside>{p.inBox.length > 0 && <section id="bxx"><h2>{kind.box}</h2><ul className="bxl">{p.inBox.join(", ").split(/\s*,\s*(?=\d)/).map((x, i) => <li key={i}>{x}</li>)}</ul></section>}

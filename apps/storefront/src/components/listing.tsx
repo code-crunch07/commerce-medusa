@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { byRank, toCard, typesIn } from "@/lib/catalogue";
 import { guidesOf } from "@/lib/format";
-import { inPrice, passes, readFilters, RESOLUTIONS, SORTS, type Filters, type Multi, type Params } from "@/lib/listing";
+import { inPrice, inOrder, passes, readFilters, RESOLUTIONS, SORTS, type Filters, type Multi, type Params } from "@/lib/listing";
 import type { Category, Product } from "@/lib/types";
 import { Filterable, FilterPanel, Results, SetButton, type Group } from "./listing-parts";
 import { Crumb, Icon, Photo } from "./ui";
 import { AskUs } from "./details";
+import { FACETS } from "@/lib/kind";
 import { kindOf } from "@/lib/details";
 import { getDetails } from "@/lib/menus";
 
@@ -24,7 +25,7 @@ export async function Listing({ products: base, categories, params, title, text,
   const label = (k: Multi, v: string) => (k === "cat" ? name(v) : k === "price" ? priceName[v] ?? v : k === "off" ? `${v}% off or more` : v);
   const active: { label: string; set: Record<string, string> }[] = [
     ...(f.sub ? [{ label: f.sub, set: { sub: "" } }] : []),
-    ...(["off", "cat", "price", "res", "metal", "purity", "stone", "setup"] as Multi[]).flatMap((k) => f[k].map((v) => ({ label: label(k, v), set: { [k]: f[k].filter((x) => x !== v).join(",") } }))),
+    ...(["off", "cat", "price", "res", ...FACETS, "setup"] as Multi[]).flatMap((k) => f[k].map((v) => ({ label: label(k, v), set: { [k]: f[k].filter((x) => x !== v).join(",") } }))),
     ...(f.deal ? [{ label: `${kind.deal}% off or more`, set: { deal: "" } }] : []), ...(f.stock ? [{ label: "In stock only", set: { stock: "" } }] : []),
   ];
   const group = (key: Multi, t: string, opts: [string, string, number][], open = true): Group | null => { const o = opts.filter((x) => x[2] || f[key].includes(x[1])); return o.length < 2 && !f[key].length ? null : { key, title: t, open, on: f[key], options: o.map(([l, v, n]) => ({ label: l, value: v, count: n })) }; };
@@ -32,7 +33,7 @@ export async function Listing({ products: base, categories, params, title, text,
     discounts ? group("off", "Discount", discounts.map((v) => [`${v}% off or more`, v, count("off", (p) => p.best >= +v)])) : null,
     category || strip === "categories" ? null : group("cat", "Category", categories.map((c) => [c.name, c.handle, count("cat", (p) => p.category === c.handle)])),
     group("price", "Price", PRICES.map(([l, v]) => [l, v, count("price", (p) => inPrice(p, v))])),
-    ...kind.facets.map(({ key, title }) => group(key, title, [...new Set(base.flatMap((p) => p.facts[key]))].sort().map((v) => [v, v, count(key, (p) => p.facts[key].includes(v))]))),
+    ...kind.facets.map(({ key, title }) => group(key, title, [...new Set(base.flatMap((p) => p.facts[key]))].sort(inOrder).map((v) => [v, v, count(key, (p) => p.facts[key].includes(v))]))),
     !kind.resolution ? null : group("res", "Resolution", Object.keys(RESOLUTIONS).map((r) => [r, r, count("res", (p) => RESOLUTIONS[r].test(p.fullName))])),
     { key: "os", title: "Offers and stock", on: [...(f.deal ? ["deal"] : []), ...(f.stock ? ["stock"] : [])], options: [...(discounts ? [] : [{ label: `${kind.deal}% off or more`, value: "deal", name: "deal", count: count("deal", (p) => p.best >= kind.deal) }]), { label: "In stock only", value: "stock", name: "stock", count: count("stock", (p) => !p.soldOut) }] },
     group("setup", kind.setupTitle, kind.setups.map(([s]) => [s, s, count("setup", (p) => p.tags.includes(s))])),

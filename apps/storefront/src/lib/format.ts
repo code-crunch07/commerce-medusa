@@ -1,4 +1,5 @@
 import { JEWELLERY_GUIDES } from "./jewellery-guides";
+import { FASHION_GUIDES } from "./fashion-guides";
 import type { KindName } from "./kind";
 import content from "./content.json";
 import type { CardProduct } from "./types";
@@ -15,7 +16,7 @@ export const plural = (n: number, w: string) => `${n.toLocaleString("en-IN")} ${
 export const sized = (url: string, w: number) => url.replace(/([?&]w=)\d+/, `$1${w}`);
 export const fromPrice = (p: CardProduct) => (p.lo < p.hi ? "From " : "") + rs(p.lo);
 /** The guides of a shop, by what it sells. */
-export const guidesOf = (type: KindName) => (type === "jewellery" ? JEWELLERY_GUIDES : GUIDES);
+export const guidesOf = (type: KindName) => ({ electronics: GUIDES, jewellery: JEWELLERY_GUIDES, fashion: FASHION_GUIDES })[type];
 
 /** Reward points are applied as a private code, which means nothing to a customer. */
 export const isPoints = (code: string) => code.startsWith("PTS-");

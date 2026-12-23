@@ -1,3 +1,4 @@
+import type { FacetKey } from "./kind";
 export type Variant = { id: string; price: number; mrp: number; attrs: Record<string, string>; image: string | null; soldOut: boolean };
 /** A product offered next to another one, with only the options that can be bought. */
 export type Together = { id: string; handle: string; name: string; image: string | null; options: { id: string; label: string; price: number }[]; start: number };
@@ -16,7 +17,7 @@ export type Product = CardProduct & {
   fullName: string; description: string; category: string; categoryName: string; type: string; typeHandle: string; collection: string | null; brand: string;
   rank: number; trending: boolean; listed: string; tags: string[]; worksWith: string[]; inBox: string[]; specs: [string, string][];
   goesWith: string[]; highlights: string[]; warranty: string; certificate: string; amazon: string; images: string[]; variants: Variant[]; defaultIndex: number;
-  /** For filters: the metals, purities and stones it comes in */ facts: { metal: string[]; purity: string[]; stone: string[] };
+  /** For filters: the metals, sizes, colours and so on it comes in */ facts: Record<FacetKey, string[]>; /** Rows of the size chart, headings first */ sizeChart: string[][];
   text: string; words: string[];
 };
 export type Collection = { id: string; handle: string; name: string; description: string };

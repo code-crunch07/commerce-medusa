@@ -39,7 +39,9 @@ export default async function Home() {
   const fill = (row: Product[], more: Product[]) => [...row, ...more.filter((p) => !row.includes(p))].slice(0, 5);
   const setups = kind.setups.map(([name, text]) => { const l = P.filter((p) => p.tags.includes(name)), p = l.filter((x) => sellable(x) && !used.has(x.id)).sort(byRank)[0] ?? l[0]; if (p) used.add(p.id); return { name, text, p, n: l.length }; }).filter((s) => s.p);
   const ranges = categories.slice(0, 5).map((c) => ({ handle: c.handle, short: c.short, count: inCat(c.handle).length, types: typesIn(inCat(c.handle)).slice(0, 7).map((t) => t[0]), products: fill(five(inCat(c.handle).sort(byRank)), ranked.filter((p) => p.category === c.handle)).map(toCard) }));
-  const cheap = P.filter((p) => p.lo <= kind.small.max && !p.soldOut), cats = new Set<string>(), small = ranked.filter((p) => p.lo <= kind.small.max && !used.has(p.id)).filter((p) => !cats.has(p.category) && cats.add(p.category)).slice(0, 4);
+  const cheap = P.filter((p) => p.lo <= kind.small.max && !p.soldOut), cats = new Set<string>(), one = ranked.filter((p) => p.lo <= kind.small.max && !used.has(p.id)).filter((p) => !cats.has(p.category) && cats.add(p.category)).slice(0, 4);
+  // One of each category first. A shop with few categories shows more of the same.
+  const small = [...one, ...ranked.filter((p) => cheap.includes(p) && !one.includes(p)).sort((a, b) => +used.has(a.id) - +used.has(b.id))].slice(0, 4);
   const counts = Object.fromEntries(Object.entries(pairs).map(([a, m]) => [a, Object.fromEntries(Object.entries(m).map(([b, l]) => [b, l.length]))]));
 
   const auto = (s: Section) => {

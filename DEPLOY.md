@@ -80,7 +80,7 @@ Shows your products with a **Try designs** panel, where clients change colours, 
 
 The demo shares the shop server with the real shop: messages, sign-ups and accounts made there arrive in your real admin.
 
-## A jewellery shop (a new shop, or a sample to show buyers)
+## A jewellery or fashion shop (a new shop, or a sample to show buyers)
 Each shop is its own copy: its own folder, database, addresses and admin. The Etzin shop is not touched. Each shop needs about as much memory as the Etzin shop uses: compare `docker stats --no-stream` with `free -h` first.
 
 1. Add `A` records for its two addresses, for example `jewels.webrik.in` and `jewels-api.webrik.in`.
@@ -98,6 +98,10 @@ nano .env
 docker compose up -d --build backend
 docker compose exec backend npx medusa exec ./src/scripts/setup-jewellery.js "Aarna Jewels"
 ```
+   For a clothes shop, use this second line instead (and `fashion` in place of `jewels` in the steps above, with its own addresses and ports):
+```bash
+docker compose exec backend npx medusa exec ./src/scripts/setup-fashion.js "Mogra Street"
+```
    The last line it prints is the public key. Put it in `.env` as `MEDUSA_PUBLISHABLE_KEY`.
 5. Start the website, and make the first admin user:
 ```bash
@@ -110,8 +114,8 @@ The setup stops by itself if the shop already has other products, so it can neve
 
 **Before a buyer sells anything**, change these in the admin:
 - **Contact and offer**: phone, WhatsApp, email and address are samples. The shop name and type are on the same page.
-- **Products**: names, prices, weights and photos are samples. Metal, purity and stones are in **Jewellery details** on each product. Fill in **Hallmark or certificate** only for pieces that have one.
-- **GST**: 3% is filled in as a sample. The buyer's accountant must confirm it.
+- **Products**: names, prices, weights and photos are samples. For jewellery, metal, purity and stones are in **Jewellery details** on each product. Fill in **Hallmark or certificate** only for pieces that have one. For clothes, fabric, fit, care, country of origin and the size chart are in **Clothing details**. The sample measurements are examples: replace them with your own.
+- **GST**: 3% for jewellery and 5% for clothes are filled in as samples. The rate for clothes can depend on the price of the item. The buyer's accountant must confirm it.
 - **Help pages** (returns, shipping, privacy, terms): they start from the Etzin texts with the shop's name. Each buyer must have them checked for their own business.
 - **Hide from search engines** is on, under Integrations. Switch it off when the shop is ready.
 

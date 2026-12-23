@@ -29,7 +29,7 @@ export const CONTACT = {
 };
 const photo = z.string().trim().max(500).regex(/^https?:\/\/[^\s"'<>]+$/, "Upload the photo again.").nullable().default(null);
 /** What the shop is called, and what it sells. The type picks the website's wording, filters and guides (src/lib/kind.ts there). */
-export const TYPES = ["electronics", "jewellery"] as const;
+export const TYPES = ["electronics", "jewellery", "fashion"] as const;
 export type Shop = { name: string; type: (typeof TYPES)[number] };
 export const SHOP: Shop = { name: "Etzin", type: "electronics" };
 export async function getShop(c: MedusaContainer): Promise<Shop> { const [m] = await menus(c).listSiteMenus({ key: "shop" }, { take: 1 }); return { ...SHOP, ...(m?.settings as Partial<Shop> | undefined) }; }

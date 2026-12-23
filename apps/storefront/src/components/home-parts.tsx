@@ -10,7 +10,6 @@ import { Icon, Photo } from "./ui";
 
 export type Slide = { id: string; label: string; tone: string; title: string; text: string; points: string[]; href: string; link: string; images: { src: string | null; alt: string }[]; p?: CardProduct; banner?: { mobile: string | null; overlay: "none" | "left" | "center"; ink: "dark" | "light" } };
 const SHOW_MS = 6500;
-const two = (n: number) => String(n).padStart(2, "0");
 
 /** A slide that is one picture filling the whole slide, with or without words on top. */
 function Banner({ s, first, heading: H }: { s: Slide; first: boolean; heading: "h1" | "h2" }) {
@@ -39,11 +38,6 @@ export function Slider({ slides }: { slides: Slide[] }) {
         <Link className={`hzi n${s.images.length}`} href={s.href} tabIndex={-1} aria-hidden="true">{s.images.map((x) => <Photo key={x.src} src={x.src} alt="" eager={j === 0} />)}</Link></div>}</div>; })}</div>
     {n > 1 && <><button className="hza l" aria-label="Previous slide" onClick={() => step(-1)}><Icon n="right" /></button><button className="hza" aria-label="Next slide" onClick={() => step(1)}><Icon n="right" /></button></>}
     </div>
-    {n > 1 && <div className="hzn"><div className="w">
-      <div className="hzl">{slides.map((s, j) => <button key={s.id} aria-label={`Show slide ${j + 1}: ${s.label}`} aria-current={i === j || undefined} onClick={() => setI(j)}><span>{s.label}</span><i key={i === j ? `on${i}` : "off"} /></button>)}</div>
-      <p className="hzc" aria-live="polite"><b>{two(i + 1)}</b> / {two(n)}</p>
-      <button className="hzp" aria-label={paused ? "Play slides" : "Pause slides"} onClick={() => { setPaused(!paused); setHeld(false); }}><svg viewBox="0 0 24 24" aria-hidden="true">{paused ? <path d="M8 5v14l11-7z" /> : <path d="M9 5v14M15 5v14" />}</svg></button>
-    </div></div>}
   </section>;
 }
 export function Popular({ title, tabs }: { title: string; tabs: [string, CardProduct[]][] }) {

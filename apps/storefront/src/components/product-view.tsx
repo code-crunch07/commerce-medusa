@@ -14,7 +14,7 @@ import { useShop } from "./shop";
 import { Stars } from "./stars";
 import { StockAlert } from "./stock-alert";
 import { BoughtTogether } from "./together";
-import { Icon, Photo } from "./ui";
+import { follow, Icon, Photo } from "./ui";
 import { AskUs, ShopName, useDetails, useKind } from "./details";
 
 type Props = { card: CardProduct; images: string[]; variants: Variant[]; start: number; type: string; typeHref: string; chips: string[]; warranty: string; amazon: string; hasBox: boolean; hasChart: boolean; together: Together[]; keys?: string[] };
@@ -81,7 +81,7 @@ export function ProductView({ card: p, images, variants, start, type, typeHref, 
     <div className="w px">
       <div className="ga">
         {many && <div className="tv" ref={thumbs}>{images.map((g, i) => <button key={g} aria-label={`Photo ${i + 1}`} aria-pressed={!own && gi === i} onClick={() => show(i)}><Photo src={sized(g, 128)} /></button>)}</div>}
-        <div className="main" id="mn" {...swipe}>{photo ? <><button id="zm" ref={zoom} className={whole ? "whole" : undefined} onLoadCapture={fit} aria-label="Enlarge photo" onClick={() => dialog.current?.showModal()}><Photo src={photo} alt={p.name} eager /><span><Icon n="zoom" /></span></button>{arrows}{many && <span className="gc">{own ? "Selected option" : `${gi + 1} of ${images.length}`}</span>}</> : <Photo src={null} />}{off > 0 && <span className="off">{off}% off</span>}</div>
+        <div className="main" id="mn" {...swipe}>{photo ? <><button id="zm" ref={zoom} className={`hzm${whole ? " whole" : ""}`} onPointerEnter={follow} onPointerMove={follow} onLoadCapture={fit} aria-label="Enlarge photo" onClick={() => dialog.current?.showModal()}><Photo src={photo} alt={p.name} eager /><span><Icon n="zoom" /></span></button>{arrows}{many && <span className="gc">{own ? "Selected option" : `${gi + 1} of ${images.length}`}</span>}</> : <Photo src={null} />}{off > 0 && <span className="off">{off}% off</span>}</div>
         {/* Every photo at once, on computers. A new option's own photo comes first. */}
         {design.page === "gallery" && many && <div className="gal">{[...(own ? [own] : []), ...images].map((g, i) => <button key={g} aria-label={`Enlarge photo ${i + 1}`} onClick={() => { if (own && !i) setOwn(own); else show(i - (own ? 1 : 0)); dialog.current?.showModal(); }}><Photo src={sized(g, 828)} alt={i ? "" : p.name} eager={i < 2} /></button>)}</div>}
       </div>

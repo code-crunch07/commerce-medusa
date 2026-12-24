@@ -415,6 +415,6 @@ body:has(.x-over.x-lt1) .jw #hdr:not(.x-solid){color:#fff}
 @media(max-width:1100px){.jw .x-st{position:relative;top:0;height:auto;min-height:0;max-height:none}.jw .x-sg{flex:none;height:min(100vw,72svh)}.jw .x-abt{grid-template-columns:1fr}.jw .x-abt>img{height:min(90vw,560px);min-height:0}.jw .x-abt>div{padding:36px var(--x-g) 44px}}
 @media(max-width:700px){.jw .x-th{left:12px;right:12px;bottom:12px;padding:0}.jw .x-th button{width:54px;height:54px}.jw .x-fct div{padding:12px 4px 12px 12px}.jw .x-fct div:first-child{padding-left:var(--x-g)}.jw .x-fct dt{font-size:12px}.jw .x-fct dd{font-size:15px}.jw .x-inf{padding-top:22px}.jw .x-inf .x-crumb{padding-bottom:12px}}
 /* The floating buttons stay in the margin, so they never cover a size or a link. */
-@media(min-width:1101px){body:has(.x-pd2) .dpo{writing-mode:vertical-rl;width:40px;min-height:0;padding:16px 0;justify-content:center;font-size:14px}}
+@media(min-width:1101px){body:has(.x-pd2,.x-pd) .dpo{writing-mode:vertical-rl;width:40px;min-height:0;padding:16px 0;justify-content:center;font-size:14px}body:has(.x-pd) .dpo{width:28px}}
 body:has(.x-pd2) #cbt:not(:hover):not(:focus-visible) span{max-width:0;padding-right:0}
 @media(min-width:1101px){body:has(.x-pd2):not(:has(.dp)) #cbt{right:0}body:has(.x-pd2) #cbt i{width:40px}body:has(.x-pd2) #cbt .co1 svg{width:28px;height:28px}}

@@ -13,7 +13,7 @@ export function SideCart() {
   const kind = useKind();
   const { cart, open, closeCart, message, removed, undo, setQty, code, add, busy } = useShop(), { offer, delivery: { free_over: over } } = useDetails(), ref = usePanel(open, closeCart);
   const [also, setAlso] = useState<CardProduct[]>([]);
-  const ids = [...new Set(cart?.lines.map((l) => l.productId))].join(",");
+  const ids = [...new Set(cart?.lines.flatMap((l) => l.productId || []))].join(",");
   useEffect(() => {
     if (!open || !ids) return setAlso([]);
     const c = new AbortController();
@@ -35,12 +35,12 @@ export function SideCart() {
               <li key={l.id}>
                 <Link href={lineHref(l)} tabIndex={-1} aria-hidden="true"><Photo src={l.image} /></Link>
                 <div><h3><Link href={lineHref(l)}>{l.name}</Link></h3>{l.option && <p>{l.option}</p>}
-                  <div className="scq"><div className="qty">
+                  <div className="scq">{l.card ? <button className="lk" onClick={() => setQty(l, 0)}>Remove</button> : <div className="qty">
                     <button onClick={() => setQty(l, l.qty - 1)} aria-label={l.qty > 1 ? `Decrease quantity of ${l.name}` : `Remove ${l.name}`}>{l.qty > 1 ? "−" : <Icon n="bin" />}</button>
                     <output>{l.qty}</output>
                     <button onClick={() => setQty(l, l.qty + 1)} disabled={l.qty > 98} aria-label={`Increase quantity of ${l.name}`}>+</button>
-                  </div><span><b>{rs(l.price * l.qty)}</b>{l.mrp > l.price && <s>{rs(l.mrp * l.qty)}</s>}</span></div>
-                  {l.qty > 1 && <button className="lk" onClick={() => setQty(l, 0)}>Remove</button>}
+                  </div>}<span><b>{rs(l.price * l.qty)}</b>{l.mrp > l.price && <s>{rs(l.mrp * l.qty)}</s>}</span></div>
+                  {l.qty > 1 && !l.card && <button className="lk" onClick={() => setQty(l, 0)}>Remove</button>}
                 </div>
               </li>))}</ul>
             {also.length > 0 && <div className="scm"><h3>You may also need</h3>{also.map((p) => (
@@ -48,9 +48,10 @@ export function SideCart() {
           </div>
           <div className="scf">
             {cart.code ? <div className="r gn"><span>{cart.code} applied <button className="lk" onClick={() => code(cart.code, false)}>Remove</button></span><span>−{rs(cart.discount)}</span></div>
-              : offer && <div className="r"><span><b>{offer.code}</b> for {offer.text}</span><button className="lk" onClick={() => code(offer.code, true)}>Apply</button></div>}
+              : offer && !cart.digital && <div className="r"><span><b>{offer.code}</b> for {offer.text}</span><button className="lk" onClick={() => code(offer.code, true)}>Apply</button></div>}
+            {!!cart.gift?.price && <div className="r"><span>Gift wrap</span><span>{rs(cart.gift.price)}</span></div>}
             <div className="r tot"><span>Total</span><span className="price">{rs(cart.total)}</span></div>
-            <p>{free ? "Includes taxes and free shipping" : "Includes taxes. Shipping is added at checkout."}</p>
+            <p>{cart.digital ? "You get the gift card code after you pay." : free ? "Includes taxes and free shipping" : "Includes taxes. Shipping is added at checkout."}</p>
             <Link className="btn p full" href="/checkout"><Icon n="lock" />Checkout</Link>
             <Link className="btn o full" href="/cart">View full cart</Link>
           </div>

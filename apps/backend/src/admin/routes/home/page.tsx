@@ -1,5 +1,5 @@
 import { defineRouteConfig } from "@medusajs/admin-sdk"
-import { ArrowUturnLeft, BuildingStorefront, Buildings, ChatBubbleLeftRight, CheckCircleSolid, ChevronRightMini, DocumentText, House, ListBullet, Phone, Photo, Plus, Puzzle, ShoppingCart, Star, Tag } from "@medusajs/icons"
+import { ArrowUturnLeft, BuildingStorefront, Buildings, Calendar, ChatBubbleLeftRight, CheckCircleSolid, ChevronRightMini, DocumentText, House, ListBullet, Phone, Photo, Plus, Puzzle, ShoppingCart, Star, Tag } from "@medusajs/icons"
 import { Button, Container, Heading, StatusBadge, Text } from "@medusajs/ui"
 import { Link } from "react-router-dom"
 import { Empty, Wait } from "../../lib/empty"
@@ -7,8 +7,8 @@ import { type Overview, SHIPPING, useOverview } from "../../lib/overview"
 import { rupees, when } from "../../lib/quotes"
 import { SalesChart } from "../../lib/sales-chart"
 
-const JOBS: { key: "to_ship" | "returns" | "quotes" | "messages" | "reviews" | "sold_out"; title: string; to: string; icon: typeof House }[] = [
-  { key: "to_ship", title: "Orders to ship", to: "/orders?tab=to_ship", icon: ShoppingCart }, { key: "returns", title: "Return requests", to: "/returns", icon: ArrowUturnLeft }, { key: "quotes", title: "New quotes", to: "/quotes", icon: DocumentText },
+const JOBS: { key: "to_ship" | "returns" | "visits" | "quotes" | "messages" | "reviews" | "sold_out"; title: string; to: string; icon: typeof House }[] = [
+  { key: "to_ship", title: "Orders to ship", to: "/orders?tab=to_ship", icon: ShoppingCart }, { key: "returns", title: "Return requests", to: "/returns", icon: ArrowUturnLeft }, { key: "visits", title: "New visits", to: "/visits", icon: Calendar }, { key: "quotes", title: "New quotes", to: "/quotes", icon: DocumentText },
   { key: "messages", title: "Open messages", to: "/messages", icon: ChatBubbleLeftRight }, { key: "reviews", title: "Reviews to check", to: "/reviews", icon: Star }, { key: "sold_out", title: "Products with sold-out options", to: "/products?tab=sold_out", icon: Buildings },
 ]
 const SITE = [{ to: "/homepage", icon: BuildingStorefront, title: "Homepage" }, { to: "/slides", icon: Photo, title: "Slides" }, { to: "/menus", icon: ListBullet, title: "Menus" }, { to: "/store-details", icon: Phone, title: "Contact and offer" }, { to: "/promotions", icon: Tag, title: "Offer codes" }, { to: "/integrations", icon: Puzzle, title: "Integrations" }]

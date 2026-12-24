@@ -9,6 +9,7 @@ export const Icon = ({ n }: { n: IconName | string }) => (
 export const Mark = ({ html }: { html: string }) => <span style={{ display: "contents" }} dangerouslySetInnerHTML={{ __html: html }} />;
 export const Photo = ({ src, alt = "", eager }: { src: string | null; alt?: string; eager?: boolean }) =>
   src?.startsWith("ring:") ? <RingPic code={src.slice(5)} />
+  : src === "gift:" ? <span className="gcp"><Icon n="gift" /></span>
   // eslint-disable-next-line @next/next/no-img-element
   : src ? <img src={src} alt={alt} loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : undefined} /> : <span className="noim">Photo coming soon</span>;
 /** A link from a menu: our own pages open here, other sites in a new tab. */

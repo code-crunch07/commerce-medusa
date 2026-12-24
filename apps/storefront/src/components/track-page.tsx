@@ -19,7 +19,7 @@ export function TrackPage() {
     setBusy(true); setErr("");
     try {
       const { order: x } = await call("/store/track", { body: { number: n, contact: c } });
-      setO({ number: x.display_id, date: x.created_at, status: toStatus(x), place: [x.shipping_address.city, x.shipping_address.province].filter(Boolean).join(", "), items: x.items.map((i: { product_title: string; variant_title: string; thumbnail: string; quantity: number }) => ({ name: i.product_title, option: i.variant_title === "Default" ? "" : i.variant_title ?? "", image: i.thumbnail, qty: i.quantity })) });
+      setO({ number: x.display_id, date: x.created_at, status: toStatus(x), place: [x.shipping_address.city, x.shipping_address.province].filter(Boolean).join(", "), items: x.items.map((i: { product_title: string; variant_title: string; thumbnail: string; quantity: number }) => ({ name: i.product_title, option: i.variant_title === "Default" ? "" : i.variant_title ?? "", image: i.thumbnail ?? (/^Gift (card|wrap|note)/.test(i.product_title) ? "gift:" : null), qty: i.quantity })) });
     } catch (x) { const s = x instanceof CartError ? x.status : 0; setErr(s === 404 ? "We cannot find an order with those details. Check the number and use the same email or mobile number as on the order." : s === 429 ? "Too many tries. Please wait 15 minutes, or message us on WhatsApp." : "We could not check that now. Please try again."); }
     setBusy(false);
   };

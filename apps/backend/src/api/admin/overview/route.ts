@@ -2,7 +2,7 @@ import type { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/frame
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils";
 import { integration } from "../../../lib/integrations";
 import { waiting } from "../../../lib/overview";
-import { isTest, listOrders, toShip } from "../../../lib/shop-orders";
+import { isTest, listOrders, toShip, stateOf } from "../../../lib/shop-orders";
 import { soldOutIds } from "../../../lib/shop-products";
 import { emailsOn } from "../../../lib/send-email";
 import { RING_PRODUCT } from "../../../workflows/add-ring-to-cart";
@@ -35,7 +35,7 @@ export async function GET(req: AuthenticatedMedusaRequest, res: MedusaResponse) 
     name: me.data[0]?.first_name ?? "", ...counts, to_ship: open.filter((o) => !o.test && toShip(o)).length, sold_out: soldOut.length,
     sales: { total: sum(real), orders: real.length, before: sum(both.filter((o) => +new Date(o.created_at) < since(DAYS) && !o.test && o.status !== "canceled")), days, tests: month.filter((o) => o.test).length },
     best: [...sold.values()].sort((a, b) => b.quantity - a.quantity || b.total - a.total).slice(0, 5),
-    recent: recent.map((o) => ({ id: o.id, number: o.display_id, created_at: o.created_at, total: Number(o.total), test: o.test, customer: [o.shipping_address?.first_name, o.shipping_address?.last_name].filter(Boolean).join(" "), state: o.status === "canceled" ? "canceled" : o.fulfillment_status })),
+    recent: recent.map((o) => ({ id: o.id, number: o.display_id, created_at: o.created_at, total: Number(o.total), test: o.test, customer: [o.shipping_address?.first_name, o.shipping_address?.last_name].filter(Boolean).join(" "), state: stateOf(o) })),
     no_photo: photos.data.map((p) => ({ id: p.id, title: p.title })),
     payments: !!(await integration("razorpay")), emails: await emailsOn(), courier: !!(await integration("shiprocket")), invoices: !!(await integration("invoice")),
   });

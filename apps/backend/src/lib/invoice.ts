@@ -1,4 +1,5 @@
 import type { MedusaContainer } from "@medusajs/framework/types";
+import { isGift, isGiftCard } from "./gift";
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils";
 import { getOrderDetailWorkflow } from "@medusajs/medusa/core-flows";
 import PDFDocument from "pdfkit";
@@ -14,13 +15,18 @@ const round = (n: number) => Math.round(n * 100) / 100, money = (n: number) => n
 /** April to March, on Indian time: "2627". */
 export const financialYear = (d: Date) => { const x = new Date(+d + 5.5 * 3_600_000), y = x.getUTCFullYear() - (x.getUTCMonth() < 3 ? 1 : 0); return `${String(y).slice(2)}${String(y + 1).slice(2)}`; };
 
-const FIELDS = ["id", "display_id", "status", "created_at", "total", "payment_status", "items.*", "items.total", "items.tax_total", "items.tax_lines.*", "shipping_methods.*", "shipping_methods.total", "shipping_methods.tax_total", "shipping_methods.tax_lines.*", "shipping_address.*", "billing_address.*", "payment_collections.payments.provider_id"];
+const FIELDS = ["id", "display_id", "status", "created_at", "total", "credit_line_total", "credit_lines.*", "payment_status", "items.*", "items.total", "items.tax_total", "items.tax_lines.*", "shipping_methods.*", "shipping_methods.total", "shipping_methods.tax_total", "shipping_methods.tax_lines.*", "shipping_address.*", "billing_address.*", "payment_collections.payments.provider_id"];
 /** Every line of an order with its GST, as it stands on the invoice. The GST report uses the same numbers. */
 export function taxLines(o: any, same: boolean, hsnOf: (product_id: string) => string): Line[] {
   // Inside one state the tax is two equal halves, so it is rounded to an even number of paise.
   const line = (x: any, name: string, qty: number, hsn: string): Line => { const total = Number(x.total), full = Number(x.tax_total ?? 0), tax = same ? 2 * round(full / 2) : full; return { name, hsn, qty, total: round(total), tax: round(tax), taxable: round(total - tax), rate: (x.tax_lines ?? []).reduce((n: number, t: any) => n + Number(t.rate), 0) }; };
-  return [...(o.items ?? []).map((i: any) => line(i, [i.product_title, option(i)].filter(Boolean).join(", "), Number(i.quantity), hsnOf(i.product_id))), ...(o.shipping_methods ?? []).filter((m: any) => Number(m.total) > 0).map((m: any) => line(m, "Delivery", 1, "9968"))];
+  // A gift card is money, not goods, and a free note is worth nothing: neither belongs on a tax invoice.
+  return [...(o.items ?? []).filter((i: any) => !isGiftCard(i) && !(isGift(i) && !Number(i.total))).map((i: any) => line(i, [i.product_title, option(i)].filter(Boolean).join(", "), Number(i.quantity), hsnOf(i.product_id))), ...(o.shipping_methods ?? []).filter((m: any) => Number(m.total) > 0).map((m: any) => line(m, "Delivery", 1, "9968"))];
 }
+/** Paid with gift cards. Medusa also writes refunds as credits, so only ours count. */
+export const giftUsed = (o: any): number => round((o.credit_lines ?? []).filter((l: any) => l?.reference === "gift-card").reduce((n: number, l: any) => n + Number(l.amount), 0));
+/** Gift cards covered everything, so there is no other payment. */
+export const giftPaid = (o: any) => giftUsed(o) > 0 && Number(o.total) <= 0;
 /** The invoice as a PDF, or a reason why there is none. */
 export async function invoiceFor(c: MedusaContainer, order_id: string): Promise<{ pdf: Buffer; number: string } | { why: string }> {
   const { result } = await getOrderDetailWorkflow(c).run({ input: { order_id, fields: FIELDS } }), o = result as any, s = extras(c);
@@ -28,7 +34,8 @@ export async function invoiceFor(c: MedusaContainer, order_id: string): Promise<
   if (!had) {
     if (!now) return { why: "Invoices are not set up yet." };
     if ((o.payment_collections ?? []).flatMap((p: any) => p.payments ?? []).some((p: any) => p.provider_id === "pp_system_default")) return { why: "Test orders have no invoice." };
-    if (o.status === "canceled" || o.payment_status !== "captured") return { why: "The invoice is ready once the order is paid." };
+    if (!(o.items as any[]).some((i) => !isGiftCard(i))) return { why: "Gift cards have no GST invoice. GST is charged when the card is used." };
+    if (o.status === "canceled" || (o.payment_status !== "captured" && !giftPaid(o))) return { why: "The invoice is ready once the order is paid." };
     if (!CODES[o.shipping_address?.province]) return { why: "The delivery state is missing on this order." };
   }
   const inv = had ?? (await number(c, order_id, now!)), seller = inv.seller as unknown as Seller;
@@ -78,7 +85,8 @@ function draw(o: any, seller: Seller, no: string, at: Date, lines: Line[]): Prom
     const sum = (f: (l: Line) => number) => round(lines.reduce((n, l) => n + f(l), 0)), tax = sum((l) => l.tax), half = round(tax / 2), total = sum((l) => l.total); y += 8;
     const row = (t: string, v: number, bold = false) => { text(t, 330, y, 135, { b: bold }); text(money(v), 465, y, 90, { align: "right", b: bold }); y += 16; };
     row("Taxable value", sum((l) => l.taxable)); if (same) { row("CGST", half); row("SGST", half); } else row("IGST", tax);
-    const off = round(Number(o.total) - total); if (off) row("Rounding", off); row("Invoice total (Rs.)", round(Number(o.total)), true);
+    const card = giftUsed(o), due = round(Number(o.total) + card - (o.items as any[]).filter(isGiftCard).reduce((n, i) => n + Number(i.total), 0));
+    const off = round(due - total); if (off) row("Rounding", off); row("Invoice total (Rs.)", due, true); if (card) row("Paid by gift card", card);
     y += 10; text("Prices include GST after any discount. Reverse charge: No.", L, y, R - L, { c: GREY, s: 8 }); text(`For ${seller.legal_name}. This is a computer-generated invoice and needs no signature.`, L, y + 12, R - L, { c: GREY, s: 8 });
     d.end();
   });

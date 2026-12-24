@@ -22,7 +22,7 @@ export async function POST(req: AuthenticatedMedusaRequest, res: MedusaResponse)
   const last = (o.fulfillments ?? []).filter((f: any) => !f.canceled_at && f.delivered_at).map((f: any) => +new Date(f.delivered_at)).sort().at(-1);
   if (last && Date.now() - last > DAYS * 86_400_000) throw invalid(`Returns close ${DAYS} days after delivery. Please message us if the item is faulty.`);
   if (new Set(b.items.map((i) => i.id)).size !== b.items.length) throw gone();
-  const items = b.items.map((i) => { const l = o.items.find((x: any) => x.id === i.id); if (!l || i.quantity > Number(l.quantity)) throw gone(); return { id: l.id, name: l.product_title as string, option: option(l), qty: i.quantity }; });
+  const items = b.items.map((i) => { const l = o.items.find((x: any) => x.id === i.id); if (!l || l.metadata?.gift || l.metadata?.gift_card || i.quantity > Number(l.quantity)) throw gone(); return { id: l.id, name: l.product_title as string, option: option(l), qty: i.quantity }; });
   const name = [o.shipping_address?.first_name, o.shipping_address?.last_name].filter(Boolean).join(" ") || o.email, number = String(o.display_id);
   const x = await s.createReturnRequests({ order_id: o.id, order_number: number, customer_id, email: o.email, name, kind: b.kind, reason: b.reason, note: b.note || null, items: items as never }).catch((e) => { throw isDuplicate(e) ? invalid("You have already sent a return request for this order.") : e; });
   if (await emailsOn()) {

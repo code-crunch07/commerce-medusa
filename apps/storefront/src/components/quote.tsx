@@ -51,7 +51,7 @@ export function Quote({ start }: { start: Start[] }) {
     fill({ name: customer.name, co: customer.biz, email: customer.email, tel: customer.tel, pin: a?.pin ?? "", gst: customer.gst });
   }, [customer, fill]);
 
-  const inCart = (cart?.lines ?? []).filter((l) => !list.some((x) => x.variantId === l.variantId)), units = list.reduce((s, x) => s + x.qty, 0);
+  const inCart = (cart?.lines ?? []).filter((l) => !l.card && !list.some((x) => x.variantId === l.variantId)), units = list.reduce((s, x) => s + x.qty, 0);
   const change = (id: string, x: Partial<Item>) => setList((l) => l.map((i) => (i.variantId === id ? { ...i, ...x } : i)));
   const label = (x: Item) => x.options.find((o) => o.id === x.variantId)?.label ?? "", price = (x: Item) => x.options.find((o) => o.id === x.variantId)?.price ?? 0;
   const message = () => [`Hi ${shop.name}, I would like a quote.`, ...list.map((x) => `${x.qty} x ${x.name}${label(x) ? ` (${label(x)})` : ""}`), f.v.co && `Company: ${f.v.co.trim()}`, f.v.pin && `Pincode: ${f.v.pin}`, f.v.m.trim()].filter(Boolean).join("\n");

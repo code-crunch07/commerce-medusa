@@ -1,3 +1,4 @@
+import { isGift, isGiftCard } from "./gift";
 import { randomBytes } from "crypto";
 import type { MedusaContainer } from "@medusajs/framework/types";
 import { ContainerRegistrationKeys, Modules, PromotionActions } from "@medusajs/framework/utils";
@@ -21,9 +22,9 @@ export const alone = <T>(c: MedusaContainer, customer_id: string, f: () => Promi
 export async function balance(c: MedusaContainer, customer_id: string) { return (await extras(c).listPointsEntries({ customer_id, state: "done" }, { take: 10_000, select: ["points"] })).reduce((s, e) => s + e.points, 0); }
 export const history = async (c: MedusaContainer, customer_id: string, take = 50) => (await extras(c).listPointsEntries({ customer_id, state: "done" }, { take, order: { created_at: "DESC" } })).map((e) => ({ id: e.id, kind: e.kind, points: e.points, order_number: e.order_number, note: e.note, created_at: e.created_at }));
 
-const FIELDS = ["id", "display_id", "customer_id", "customer.has_account", "status", "created_at", "payment_status", "fulfillment_status", "fulfillments.delivered_at", "fulfillments.canceled_at", "item_total", "payment_collections.payments.provider_id", "payment_collections.payments.refunds.amount"];
+const FIELDS = ["id", "display_id", "customer_id", "customer.has_account", "status", "created_at", "payment_status", "fulfillment_status", "fulfillments.delivered_at", "fulfillments.canceled_at", "item_total", "items.total", "items.variant_id", "items.metadata", "payment_collections.payments.provider_id", "payment_collections.payments.refunds.amount"];
 /** Paid for the products, after discounts and refunds and without delivery. */
-const worth = (o: any, rate: number) => { const sum = (l: any[], f: (x: any) => unknown) => l.reduce((s, x) => s + Number(f(x) ?? 0), 0), back = sum((o.payment_collections ?? []).flatMap((p: any) => p.payments ?? []).flatMap((p: any) => p.refunds ?? []), (r) => r.amount); return Math.max(0, Math.floor(((Number(o.item_total) - back) * rate) / 100 + 1e-6)); };
+const worth = (o: any, rate: number) => { const sum = (l: any[], f: (x: any) => unknown) => l.reduce((s, x) => s + Number(f(x) ?? 0), 0), back = sum((o.payment_collections ?? []).flatMap((p: any) => p.payments ?? []).flatMap((p: any) => p.refunds ?? []), (r) => r.amount); return Math.max(0, Math.floor(((Number(o.item_total) - sum((o.items ?? []).filter(isGiftCard), (i) => i.total) - back) * rate) / 100 + 1e-6)); };
 /** Orders that can still bring points: paid, by an account, and placed since the shop switched points on. */
 async function waiting(c: MedusaContainer, filters: object = {}) {
   const [row] = await c.resolve<IntegrationsService>(INTEGRATIONS).listIntegrations({ key: "points" }, { take: 1 }); if (!row) return [];
@@ -43,7 +44,7 @@ export async function award(c: MedusaContainer) {
 }
 
 async function cartOf(c: MedusaContainer, id: string): Promise<any> {
-  const { data: [x] } = await c.resolve(ContainerRegistrationKeys.QUERY).graph({ entity: "cart", fields: ["id", "customer_id", "customer.has_account", "completed_at", "items.unit_price", "items.quantity", "items.adjustments.code", "items.adjustments.amount", "promotions.code", "promotions.is_automatic"], filters: { id } });
+  const { data: [x] } = await c.resolve(ContainerRegistrationKeys.QUERY).graph({ entity: "cart", fields: ["id", "customer_id", "customer.has_account", "completed_at", "items.unit_price", "items.quantity", "items.variant_id", "items.metadata", "items.adjustments.code", "items.adjustments.amount", "promotions.code", "promotions.is_automatic"], filters: { id } });
   if (!x || x.completed_at) throw invalid("This cart is no longer open. Reload the page.");
   return x;
 }
@@ -72,7 +73,7 @@ export async function use(c: MedusaContainer, customer_id: string, cart_id: stri
   }
   if ((cart.promotions ?? []).some((p: any) => p && !p.is_automatic && !p.code.startsWith(PREFIX))) throw invalid("Points cannot be used together with a code. Remove the code first.");
   await release(c, customer_id, cart_id);
-  const total = (cart.items as any[]).reduce((n, i) => n + Number(i.unit_price) * Number(i.quantity), 0), points = Math.floor(Math.min(await balance(c, customer_id), (total * r.share) / 100 + 1e-6));
+  const total = (cart.items as any[]).filter((i) => !isGift(i) && !isGiftCard(i)).reduce((n, i) => n + Number(i.unit_price) * Number(i.quantity), 0), points = Math.floor(Math.min(await balance(c, customer_id), (total * r.share) / 100 + 1e-6));
   if (points < r.min) throw invalid(`You can use points from ${r.min} points, and for up to ${r.share}% of an order.`);
   const code = `${PREFIX}${randomBytes(6).toString("hex").toUpperCase()}`, least = Math.floor((points * 10_000) / r.share) / 100;
   const { result: [promo] } = await createPromotionsWorkflow(c).run({ input: { promotionsData: [{

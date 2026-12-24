@@ -13,5 +13,6 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
   // Customers see the rate only when the shop shows what its prices are made of. Earlier rates stay in the admin.
   const gold = all.gold as { rates: unknown; at: string; show: boolean } | undefined; delete all.gold;
   const shop = { ...SHOP, ...all.shop };
-  res.json({ gold: shop.type === "jewellery" && gold?.show ? { rates: gold.rates, at: gold.at } : null, ring: shop.type === "jewellery" && !!(await integration("ring").catch(() => null)), menus: { ...all, contact: all.contact ?? CONTACT, shop }, delivery: await publicDelivery(req.scope).catch(() => ({ charge: null, free_over: null })) });
+  const isOn = async (k: string) => !!(await integration(k).catch(() => null));
+  res.json({ visits: await isOn("visits"), cards: await isOn("gift_cards"), gold: shop.type === "jewellery" && gold?.show ? { rates: gold.rates, at: gold.at } : null, ring: shop.type === "jewellery" && !!(await integration("ring").catch(() => null)), menus: { ...all, contact: all.contact ?? CONTACT, shop }, delivery: await publicDelivery(req.scope).catch(() => ({ charge: null, free_over: null })) });
 }

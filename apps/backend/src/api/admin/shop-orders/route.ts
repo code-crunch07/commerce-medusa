@@ -1,9 +1,10 @@
 import type { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/framework/http";
-import { isTest, listOrders, toShip } from "../../../lib/shop-orders";
+import { giftPaid } from "../../../lib/invoice";
+import { isTest, listOrders, toShip, stateOf } from "../../../lib/shop-orders";
 
 const LIMIT = 20, MAX = 1000;
 const LIGHT = ["id", "status", "fulfillment_status", "payment_collections.payments.provider_id"];
-const FULL = [...LIGHT, "display_id", "created_at", "total", "email", "payment_status", "shipping_address.first_name", "shipping_address.last_name", "shipping_address.city", "items.id", "items.product_title", "items.thumbnail", "items.quantity"];
+const FULL = [...LIGHT, "credit_lines.*", "display_id", "created_at", "total", "email", "payment_status", "shipping_address.first_name", "shipping_address.last_name", "shipping_address.city", "items.id", "items.product_title", "items.thumbnail", "items.quantity"];
 /** Where an order is cannot be asked of the database, so these lists are worked out from the newest 1000 orders. */
 const PICK: Record<string, (o: any) => boolean> = {
   to_ship: (o) => !isTest(o) && toShip(o),
@@ -21,7 +22,7 @@ export async function GET(req: AuthenticatedMedusaRequest, res: MedusaResponse) 
   res.json({
     count, offset: skip, limit: LIMIT,
     orders: rows.map((o) => ({
-      id: o.id, number: o.display_id, created_at: o.created_at, total: Number(o.total), test: isTest(o), payment: o.payment_status, state: o.status === "canceled" ? "canceled" : o.fulfillment_status,
+      id: o.id, number: o.display_id, created_at: o.created_at, total: Number(o.total), test: isTest(o), payment: giftPaid(o) ? "captured" : o.payment_status, state: stateOf(o),
       customer: [o.shipping_address?.first_name, o.shipping_address?.last_name].filter(Boolean).join(" ") || o.email, city: o.shipping_address?.city ?? "",
       items: (o.items ?? []).map((i: any) => ({ id: i.id, title: i.product_title, thumbnail: i.thumbnail, quantity: Number(i.quantity) })),
     })),

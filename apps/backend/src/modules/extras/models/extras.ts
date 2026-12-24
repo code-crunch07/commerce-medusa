@@ -67,3 +67,23 @@ export const ProductStory = model.define("product_story", {
   id: model.id({ prefix: "pstr" }).primaryKey(),
   product_id: model.text().unique(), body: model.text().default(""),
 });
+/** A booked store visit or video call. `seat` is the time and place in the queue, so the database refuses a time that is already full. It is empty once cancelled. */
+export const Visit = model.define("shop_visit", {
+  id: model.id({ prefix: "vis" }).primaryKey(),
+  status: model.enum(["booked", "done", "missed", "cancelled"]).default("booked"), kind: model.enum(["store", "video"]), starts_at: model.dateTime().index(), minutes: model.number(), seat: model.text().unique().nullable(),
+  name: model.text().searchable(), phone: model.text().searchable(), email: model.text().searchable().nullable(), product_title: model.text().nullable(), product_handle: model.text().nullable(), note: model.text().nullable(),
+  seen: model.boolean().default(false), reminded: model.boolean().default(false), cancelled_by: model.text().nullable(),
+});
+/** A gift card. What is left on it is the sum of its rows that are `done`. `key` makes sure that one bought card is made only once. */
+export const GiftCard = model.define("shop_gift_card", {
+  id: model.id({ prefix: "gcrd" }).primaryKey(),
+  code: model.text().searchable().unique(), key: model.text().unique(), amount: model.bigNumber(), blocked: model.boolean().default(false), test: model.boolean().default(false), expires_at: model.dateTime().nullable(),
+  to_name: model.text().searchable().default(""), to_email: model.text().searchable().nullable(), from_name: model.text().default(""), message: model.text().default(""), send_on: model.dateTime().nullable(), sent_at: model.dateTime().nullable(),
+  order_id: model.text().index().nullable(), order_number: model.text().searchable().nullable(), by: model.text().nullable(),
+});
+/** Money on and off a gift card, one row each. Money chosen at checkout is `held` until the order is placed. */
+export const GiftCardEntry = model.define("shop_gift_card_entry", {
+  id: model.id({ prefix: "gcen" }).primaryKey(),
+  card_id: model.text().index(), kind: model.enum(["issue", "use", "back", "change"]), state: model.enum(["held", "done", "released"]).default("done"), amount: model.bigNumber(),
+  key: model.text().unique(), cart_id: model.text().index().nullable(), order_id: model.text().index().nullable(), order_number: model.text().nullable(), note: model.text().nullable(), by: model.text().nullable(),
+});

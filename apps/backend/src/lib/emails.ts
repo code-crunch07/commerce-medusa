@@ -2,7 +2,7 @@
 export type Email = { subject: string; html: string; text: string };
 export type OrderEmail = {
   id: string; number: number; first: string; test: boolean; paid: boolean; items: { name: string; option: string; qty: number; total: number }[];
-  discount: number; code: string; shipping: number; total: number; address: string[]; phone: string; gstin: string; business: string;
+  discount: number; code: string; card: number; shipping: number; total: number; address: string[]; phone: string; gstin: string; business: string;
 };
 export type ShippedEmail = { number: number; first: string; items: { name: string; option: string; qty: number }[]; partial: boolean; parcels: { number: string; url: string }[]; address: string[] };
 
@@ -38,7 +38,7 @@ export function orderEmail(o: OrderEmail): Email {
   const url = `${storeUrl()}/order/${encodeURIComponent(o.id)}`, why = `You received this email because you placed an order at ${NAME}.`;
   const status = o.test ? "This is a test order. No payment was taken." : o.paid ? "We have received your payment and your order is placed." : "Your order is placed.";
   const total = o.test ? "Total (not charged)" : "Total", gst = o.gstin ? `GST invoice: ${[o.business, o.gstin].filter(Boolean).join(", ")}` : "";
-  const sums: [string, string][] = [...(o.discount > 0 ? [[o.code.startsWith("PTS-") ? "Reward points" : `Coupon ${o.code}`.trim(), "−" + rs(o.discount)] as [string, string]] : []), ["Shipping", o.shipping ? rs(o.shipping) : "Free"]];
+  const sums: [string, string][] = [...(o.discount > 0 ? [[o.code.startsWith("PTS-") ? "Reward points" : `Coupon ${o.code}`.trim(), "−" + rs(o.discount)] as [string, string]] : []), ["Shipping", o.shipping ? rs(o.shipping) : "Free"], ...(o.card > 0 ? [["Paid by gift card", "−" + rs(o.card)] as [string, string]] : [])];
   const body = p(esc(hi(o.first))) + p(`${esc(status)} We will check and pack it, and email you when it ships.`) + p(`Order number: <b>${o.number}</b>`) + button("View your order", url)
     + h2("Your order") + table(o.items.map((i) => row(item(i), rs(i.total))).join("") + sums.map(([a, b]) => row(esc(a), b, `color:${MUTED};`)).join("") + row(total, rs(o.total), "font-weight:bold;"))
     + h2("Delivering to") + p(o.address.map(esc).join("<br>") + (o.phone ? `<br>${esc(o.phone)}` : ""), "font-size:15px;line-height:23px;") + (gst ? p(esc(gst), `font-size:15px;color:${MUTED};`) : "");
@@ -126,4 +126,20 @@ export function lowStockEmail(items: LowItem[]): Email {
   const lead = [out && `${out} sold out`, few && `${few} running low`].filter(Boolean).join(", "), left = (i: LowItem) => (i.left ? `${i.left} left` : "Sold out"), sold = (i: LowItem) => `${i.sold} sold in 30 days`;
   const body = p(`${esc(lead)}. Products that are sold out cannot be bought on your website.`) + table(show.map((i) => row(`${esc(i.title)}<br><span style="color:${MUTED};font-size:14px;">${i.option ? `${esc(i.option)}, ` : ""}${sold(i)}</span>`, `<b>${left(i)}</b>`)).join("")) + (more ? p(`And ${more} more in the admin.`, "margin:16px 0 0;") : "") + `<div style="height:20px;"></div>` + button("See the full list", url);
   return { subject: `Reorder list: ${lead}`, html: layout("What to reorder", lead, body, why), text: [`${lead}.`, "", ...show.map((i) => `${i.title}${i.option ? ` (${i.option})` : ""}: ${left(i)}, ${sold(i)}`), ...(more ? [`And ${more} more.`] : []), "", `See the full list: ${url}`, "", why].join("\n") };
+}
+
+export type VisitEmail = { id: string; kind: "store" | "video"; starts_at: Date | string; minutes: number; name: string; phone: string; email: string | null; product: string | null; note: string | null; address: string[]; map: string | null };
+/** "Saturday 26 December, 11:30 am", on Indian time. */
+export const visitTime = (d: Date | string) => { const f = (o: Intl.DateTimeFormatOptions) => new Date(d).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", ...o }); return `${f({ weekday: "long" })} ${f({ day: "numeric", month: "long" })}, ${f({ hour: "numeric", minute: "2-digit" })}`; };
+export function visitCustomerEmail(what: "booked" | "cancelled" | "soon", v: VisitEmail, byShop: boolean): Email {
+  const thing = v.kind === "store" ? "store visit" : "video call", time = visitTime(v.starts_at), first = /^[\p{L}.'-]+/u.exec(v.name.split(" ")[0])?.[0] ?? "", why = `You received this because this address was used to book a ${thing} at ${NAME}.`, act = { label: "See your booking", url: `${storeUrl()}/visit/${encodeURIComponent(v.id)}` };
+  if (what === "cancelled") return note(`Your ${thing} is cancelled`, `Your ${thing} is cancelled`, [hi(first), byShop ? `We are sorry, we had to cancel your ${thing} on ${time}. Please choose another time.` : `Your ${thing} on ${time} is cancelled, as you asked.`], { label: "Book another time", url: `${storeUrl()}/visit` }, why);
+  return note(what === "soon" ? `Reminder: your ${thing}, ${time}` : `Your ${thing} is booked: ${time}`, what === "soon" ? "See you soon" : `Your ${thing} is booked`, [hi(first), `${time}, for about ${v.minutes} minutes.`, v.kind === "store" ? `Come to: ${v.address.join(", ")}` : `We will call you on WhatsApp at +91 ${v.phone}.`, ...(v.product ? [`You want to see: ${v.product}`] : []), "If you cannot make it, cancel it on the page below so that someone else can have the time."], act, why);
+}
+export const visitStoreEmail = (what: "booked" | "cancelled", v: VisitEmail) => note(`${v.kind === "store" ? "Store visit" : "Video call"} ${what}: ${visitTime(v.starts_at)}`, `${v.kind === "store" ? "Store visit" : "Video call"} ${what}`, [`${visitTime(v.starts_at)}, ${v.minutes} minutes.`, `${v.name}, +91 ${v.phone}${v.email ? `, ${v.email}` : ""}`, ...(v.product ? [`Wants to see: ${v.product}`] : []), ...(v.note ? [`Note: ${v.note}`] : [])], { label: "Open Visits", url: `${(process.env.ADMIN_URL || "http://localhost:9000/app").replace(/\/+$/, "")}/visits` }, "The customer did this on your website.");
+/** The gift itself. The code is in the email, so whoever has it can pay with it. */
+export function giftCardEmail(x: { code: string; amount: number; to: string; from: string; message: string; expires: Date | string | null }): Email {
+  const until = x.expires ? `Use it before ${new Date(x.expires).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" })}, in one order or several.` : "Use it in one order or several.";
+  return note(x.from ? `${x.from} sent you a ${NAME} gift card` : `Your ${NAME} gift card`, `A gift card worth ${rs(x.amount)}`, [hi(x.to), x.from ? `${x.from} sent you a gift card for ${NAME}.` : `Here is your gift card for ${NAME}.`, ...(x.message ? x.message.split(/\n+/) : [])], { label: "Choose something", url: storeUrl() }, `You received this because someone sent you a gift card from ${NAME}. Keep the code safe: anyone who has it can use it.`, undefined,
+    p(`Your code: <b style="font-size:20px;letter-spacing:1px;">${esc(x.code)}</b>`) + p(esc(`Enter it at checkout under "Have a gift card?". ${until}`)), [`Your code: ${x.code}`, `Enter it at checkout under "Have a gift card?". ${until}`]);
 }

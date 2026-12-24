@@ -10,6 +10,10 @@ export default defineMiddlewares({
     { method: ['POST'], matcher: '/auth/customer/emailpass/reset-password', middlewares: [limitFailures('password reset', (b) => b.identifier, { max: 3, every: true })] },
     { method: ['POST'], matcher: '/store/quotes', middlewares: [limitFailures('quote', (b) => b.email, { max: 5, every: true })] },
     { method: ['POST'], matcher: '/store/contact', middlewares: [limitFailures('message', (b) => b.email, { max: 5, every: true })] },
+    { method: ['POST'], matcher: '/store/visits', middlewares: [limitFailures('booking', (b) => b.phone, { max: 6, every: true }), limitFailures('booking', () => 'all', { max: 100, every: true })] },
+    // Nobody can try out gift card codes.
+    { method: ['POST'], matcher: '/store/gift-card', middlewares: [limitFailures('gift card', (b) => b.cart_id)] },
+    { method: ['POST'], matcher: '/store/gift-card/check', middlewares: [limitFailures('gift card', () => 'all', { max: 100 })] },
     // A code costs money to send, so there is a limit per number and one for the whole shop.
     { method: ['POST'], matcher: '/auth/customer/otp', middlewares: [limitFailures('mobile code', (b) => (b.code ? `try-${b.phone}` : `send-${b.phone}`), { max: 5, every: true }), limitFailures('mobile code', (b) => (b.code ? `try-${b.phone}` : 'all'), { max: 200, every: true })] },
     { method: ['POST'], matcher: '/store/stock-alerts', middlewares: [limitFailures('stock alert', (b) => b.email, { max: 10, every: true })] },

@@ -15,7 +15,7 @@ import { Stars } from "./stars";
 import { StockAlert } from "./stock-alert";
 import { BoughtTogether } from "./together";
 import { Icon, Photo } from "./ui";
-import { AskUs, ShopName, useKind } from "./details";
+import { AskUs, ShopName, useDetails, useKind } from "./details";
 
 type Props = { card: CardProduct; images: string[]; variants: Variant[]; start: number; type: string; typeHref: string; chips: string[]; warranty: string; amazon: string; hasBox: boolean; hasChart: boolean; together: Together[]; keys?: string[] };
 /** Colours of the dots beside metal and colour names. The first match wins. */
@@ -44,7 +44,7 @@ export function closest(variants: Variant[], keys: string[], sel: number, k: str
 }
 
 export function ProductView({ card: p, images, variants, start, type, typeHref, chips, warranty, amazon, hasBox, hasChart, together, keys: features0 = [] }: Props) {
-  const design = useDesign(), { add, openCart, toast } = useShop(), router = useRouter(), kind = useKind(), LABEL = kind.labels;
+  const design = useDesign(), { add, openCart, toast } = useShop(), router = useRouter(), kind = useKind(), { visits } = useDetails(), LABEL = kind.labels;
   const [sel, setSel] = useState(start), [qty, setQty] = useState(1), [gi, setGi] = useState(0), [own, setOwn] = useState<string | null>(null), [busy, setBusy] = useState(false), [bar, setBar] = useState(false);
   const { pin, pinBad, checkPin } = usePin();
   const v = variants[sel], keys = choices(variants);
@@ -97,6 +97,7 @@ export function ProductView({ card: p, images, variants, start, type, typeHref, 
         <div className="sl"><WishButton p={p} text /><CompareButton id={p.id} name={p.name} /><button className="lk" onClick={share}>Share</button>{amazon && <a className="mut" href={amazon} target="_blank" rel="noopener">Also on Amazon</a>}</div>
         <div className="dv"><form onSubmit={(e) => { e.preventDefault(); checkPin(String(new FormData(e.currentTarget).get("pin")).trim()); }}><label htmlFor="pin"><Icon n="truck" />Delivery to your pincode</label><div className="pin"><input id="pin" name="pin" inputMode="numeric" maxLength={6} placeholder="6-digit pincode" autoComplete="postal-code" /><button className="btn o">Check</button></div><p id="pm" role="status" style={pinBad ? { color: "var(--error)" } : undefined}>{pin || "Usually arrives in 1 to 5 business days."}</p></form>
           <ul><li><Icon n="back" /><span><b>7-day returns</b><Link href="/help/returns">How it works</Link></span></li><li><Icon n="shield" /><span><b>{warranty ? warranty[0].toUpperCase() + warranty.slice(1) : kind.noWarranty}</b>From <ShopName /></span></li><li><Icon n="bill" /><span><b>GST invoice</b>Add GSTIN at checkout</span></li><li><Icon n="lock" /><span><b>Secure payment</b>UPI, cards, net banking</span></li></ul></div>
+        {visits && <Link className="ask" href={`/visit?product=${p.handle}`}><Icon n="cal" /><span><b>See it before you buy</b>Book a visit or a video call</span><Icon n="right" /></Link>}
         <AskUs ask={`I have a question about: ${p.name}`} title={kind.ask.product[0]} text={kind.ask.product[1]} />
       </div></div>
     </div>

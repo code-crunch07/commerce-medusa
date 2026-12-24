@@ -1,5 +1,5 @@
 /* Turning a cart into a paid order, through Medusa's store API. */
-import { call, CartError, lineImage } from "./cart-api";
+import { call, CartError, lineImage, type Gift } from "./cart-api";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export type Details = { tel: string; email: string; name: string; a1: string; a2: string; lm: string; pin: string; city: string; state: string; gs: boolean; gst: string; biz: string };
@@ -37,13 +37,16 @@ export function toMedusa(d: Pick<Details, "name" | "tel" | "a1" | "a2" | "lm" | 
   };
 }
 /** Saves the details, sets delivery and returns a payment ready to be made. */
-export async function prepare(cart: string, d: Details, option: string, provider: string): Promise<{ total: number; session: Session }> {
+export async function prepare(cart: string, d: Details, option: string, provider: string, settle: boolean): Promise<{ total: number; session: Session | null }> {
   const address = toMedusa(d);
   await call(`/store/carts/${cart}`, { body: {
     email: d.email.trim(), shipping_address: address, billing_address: { ...address, company: d.gs ? d.biz.trim() : "", metadata: { gstin: d.gs ? d.gst : null } }, metadata: { gstin: d.gs ? d.gst : null, business_name: d.gs ? d.biz.trim() : null },
   } });
-  await call(`/store/carts/${cart}/shipping-methods`, { body: { option_id: option } });
+  if (option) await call(`/store/carts/${cart}/shipping-methods`, { body: { option_id: option } });
+  // With the final total known, the gift card pays its exact part, and that money is kept for this order.
+  if (settle) await call("/store/gift-card", { body: { cart_id: cart, action: "pay" } });
   const { cart: c } = await call(`/store/carts/${cart}?fields=+total,*payment_collection,*payment_collection.payment_sessions`);
+  if (c.total <= 0) return { total: 0, session: null };
   const pc = c.payment_collection ?? (await call("/store/payment-collections", { body: { cart_id: cart } })).payment_collection;
   // The same payment is used again after a failed try, so a late UPI approval still counts for this order.
   const find = (p: any) => p.payment_sessions?.find((s: any) => s.provider_id === provider && s.status === "pending" && s.amount === c.total);
@@ -61,7 +64,7 @@ export async function complete(cart: string): Promise<string | null> {
     throw e;
   }
 }
-export type Order = { id: string; number: number; email: string; date: string; test: boolean; paid: boolean; discount: number; shipping: number; total: number; code: string; address: string[]; phone: string; first: string; gstin: string; business: string; status: Status; lines: { id: string; variantId: string; handle: string; ring?: string; name: string; option: string; image: string | null; qty: number; total: number }[] };
+export type Order = { id: string; number: number; email: string; date: string; test: boolean; paid: boolean; discount: number; shipping: number; total: number; /** Paid with a gift card */ card: number; gift: Gift | null; /** Only gift cards, sent by email */ digital: boolean; cards: boolean; code: string; address: string[]; phone: string; first: string; gstin: string; business: string; status: Status; lines: { id: string; variantId: string; handle: string; ring?: string; card?: boolean; name: string; option: string; image: string | null; qty: number; total: number }[] };
 /** Where an order has got to: 0 placed, 1 packed, 2 shipped, 3 delivered */
 export type Status = { stage: number; canceled: boolean; dates: (string | null)[]; tracking: { number: string; url: string }[] };
 export const STAGES = ["Order placed", "Packed", "Shipped", "Delivered"];
@@ -73,17 +76,18 @@ export function toStatus(o: any): Status {
     dates: [o.created_at, last("packed_at"), last("shipped_at"), last("delivered_at")], tracking: f.flatMap((x: any) => x.labels ?? []).filter((l: any) => l.tracking_number).map((l: any) => ({ number: l.tracking_number, url: /^https?:\/\//.test(l.tracking_url ?? "") ? l.tracking_url : "" })),
   };
 }
-export const ORDER_FIELDS = "fields=+display_id,+status,+email,+created_at,+total,+item_total,+shipping_total,+discount_total,+payment_status,+fulfillment_status,*items,+items.variant.metadata,*shipping_address,*billing_address,*payment_collections.payments,*fulfillments";
+export const ORDER_FIELDS = "fields=+display_id,+status,+email,+created_at,+total,+item_total,+shipping_total,+discount_total,+payment_status,+fulfillment_status,*items,+items.variant.metadata,*credit_lines,*shipping_address,*billing_address,*payment_collections.payments,*fulfillments";
 export const getOrder = async (id: string) => toOrder((await call(`/store/orders/${encodeURIComponent(id)}?${ORDER_FIELDS}`)).order);
 export function toOrder(o: any): Order {
   const a = o.shipping_address ?? {}, payments = (o.payment_collections ?? []).flatMap((p: any) => p.payments ?? []);
-  const lines = o.items.map((i: any) => ({ id: i.id, variantId: i.variant_id, handle: i.product_handle, name: i.product_title, option: i.variant_title && i.variant_title !== "Default" ? i.variant_title : "", image: lineImage(i), ring: i.metadata?.ring, qty: i.quantity, total: i.unit_price * i.quantity }));
-  const items = lines.reduce((s: number, l: any) => s + l.total, 0);
+  const g = o.items.find((i: any) => i.metadata?.gift && !i.variant_id), wrap = g ? Number(g.unit_price) : 0, card = Math.round((o.credit_lines ?? []).filter((l: any) => l?.reference === "gift-card").reduce((s: number, l: any) => s + Number(l.amount), 0) * 100) / 100;
+  const lines = o.items.filter((i: any) => i.variant_id || !i.metadata?.gift).map((i: any) => ({ card: !i.variant_id && !!i.metadata?.gift_card, id: i.id, variantId: i.variant_id, handle: i.product_handle, name: i.product_title, option: i.variant_title && i.variant_title !== "Default" ? i.variant_title : "", image: lineImage(i), ring: i.metadata?.ring, qty: i.quantity, total: i.unit_price * i.quantity }));
+  const digital = lines.length > 0 && lines.every((l: any) => l.card), items = lines.reduce((s: number, l: any) => s + l.total, 0);
   return {
-    id: o.id, number: o.display_id, email: o.email, date: o.created_at, test: payments.some((p: any) => p.provider_id === SYSTEM), paid: o.payment_status === "captured",
-    discount: Math.round((items + o.shipping_total - o.total) * 100) / 100, shipping: o.shipping_total, total: o.total, code: o.items.flatMap((i: any) => i.adjustments ?? [])[0]?.code ?? "",
+    id: o.id, number: o.display_id, email: o.email, date: o.created_at, test: payments.some((p: any) => p.provider_id === SYSTEM), paid: o.payment_status === "captured" || (card > 0 && o.total <= 0), card, gift: g ? { ...g.metadata.gift, price: wrap } : null, digital, cards: lines.some((l: any) => l.card),
+    discount: Math.round((items + wrap + o.shipping_total - o.total - card) * 100) / 100, shipping: o.shipping_total, total: o.total, code: o.items.flatMap((i: any) => i.adjustments ?? [])[0]?.code ?? "",
     address: [[a.first_name, a.last_name].filter(Boolean).join(" "), a.address_1, a.address_2, a.metadata?.landmark, [a.city, a.postal_code].filter(Boolean).join(" "), a.province].filter(Boolean),
-    phone: a.phone ?? "", first: a.first_name ?? "", gstin: o.billing_address?.metadata?.gstin ?? "", business: o.billing_address?.company ?? "", status: toStatus(o), lines,
+    phone: a.phone ?? "", first: a.first_name ?? "", gstin: o.billing_address?.metadata?.gstin ?? "", business: o.billing_address?.company ?? "", status: digital && o.status === "completed" ? { ...toStatus(o), stage: 3 } : toStatus(o), lines,
   };
 }
 

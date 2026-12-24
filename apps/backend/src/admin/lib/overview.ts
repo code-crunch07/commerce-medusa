@@ -2,14 +2,14 @@ import { useQuery } from "@tanstack/react-query"
 import { request } from "./request"
 
 export type Overview = {
-  name: string; quotes: number; messages: number; reviews: number; returns: number; to_ship: number; sold_out: number; payments: boolean; emails: boolean; courier: boolean; invoices: boolean
+  name: string; quotes: number; messages: number; reviews: number; returns: number; visits: number; to_ship: number; sold_out: number; payments: boolean; emails: boolean; courier: boolean; invoices: boolean
   best: { id: string; title: string; thumbnail: string | null; quantity: number; total: number }[]
   sales: { total: number; orders: number; tests: number; before: number; days: { day: string; total: number; orders: number }[] }
   recent: { id: string; number: number; created_at: string; total: number; test: boolean; customer: string; state: string }[]
   no_photo: { id: string; title: string }[]
 }
 export const COUNTS = ["overview", "counts"]
-export const useCounts = () => useQuery({ queryKey: COUNTS, queryFn: () => request<{ quotes: number; messages: number; reviews: number; returns: number; store_url: string }>("/admin/overview/counts"), refetchInterval: 60_000 })
+export const useCounts = () => useQuery({ queryKey: COUNTS, queryFn: () => request<{ quotes: number; messages: number; reviews: number; returns: number; visits: number; store_url: string }>("/admin/overview/counts"), refetchInterval: 60_000 })
 export const useOverview = () => useQuery({ queryKey: ["overview"], queryFn: () => request<Overview>("/admin/overview"), staleTime: 0 })
 export const SHIPPING: Record<string, { label: string; color: "orange" | "blue" | "green" | "grey" | "red" }> = {
   not_fulfilled: { label: "To pack", color: "orange" }, partially_fulfilled: { label: "Partly packed", color: "orange" }, fulfilled: { label: "Packed", color: "blue" },

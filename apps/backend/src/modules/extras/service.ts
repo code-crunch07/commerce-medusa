@@ -1,7 +1,7 @@
 import { InjectManager, MedusaContext, MedusaService } from "@medusajs/framework/utils";
-import { BlogPost, CartReminder, Invoice, PointsEntry, PriceAlert, ProductPrice, ProductStory, ReturnRequest, Review, ReviewRequest, StockAlert, Subscriber } from "./models/extras";
+import { BlogPost, CartReminder, GiftCard, GiftCardEntry, Invoice, PointsEntry, PriceAlert, ProductPrice, ProductStory, ReturnRequest, Review, ReviewRequest, StockAlert, Subscriber, Visit } from "./models/extras";
 
-export default class ExtrasService extends MedusaService({ Review, StockAlert, Subscriber, CartReminder, ReturnRequest, Invoice, ReviewRequest, PointsEntry, ProductPrice, PriceAlert, BlogPost, ProductStory }) {
+export default class ExtrasService extends MedusaService({ Review, StockAlert, Subscriber, CartReminder, ReturnRequest, Invoice, ReviewRequest, PointsEntry, ProductPrice, PriceAlert, BlogPost, ProductStory, Visit, GiftCard, GiftCardEntry }) {
   /** How many published reviews gave each number of stars. */
   @InjectManager()
   async stars(@MedusaContext() ctx: any = {}): Promise<{ rating: number; count: number }[]> {

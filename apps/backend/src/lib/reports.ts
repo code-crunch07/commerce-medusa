@@ -51,7 +51,7 @@ export async function report(c: MedusaContainer, { from, to }: { from: string; t
   for (const o of orders) {
     const here = new Set<string>();
     for (const i of o.items ?? []) {
-      const id = i.product_id ?? i.product_title ?? i.title, p = info.get(id), s = sold.get(id) ?? sold.set(id, { id, title: p?.title ?? i.product_title ?? i.title, thumbnail: p?.thumbnail ?? i.thumbnail ?? null, exists: !!p, qty: 0, orders: 0, total: 0 }).get(id)!, n = p ? mainOf(p) : "Deleted products", k = cats.get(n) ?? cats.set(n, { name: n, qty: 0, total: 0 }).get(n)!;
+      const id = i.product_id ?? i.product_title ?? i.title, p = info.get(id), s = sold.get(id) ?? sold.set(id, { id, title: p?.title ?? i.product_title ?? i.title, thumbnail: p?.thumbnail ?? i.thumbnail ?? null, exists: !!p, qty: 0, orders: 0, total: 0 }).get(id)!, n = p ? mainOf(p) : (i.metadata?.gift || i.metadata?.gift_card ? "Gift cards and wrap" : "Deleted products"), k = cats.get(n) ?? cats.set(n, { name: n, qty: 0, total: 0 }).get(n)!;
       for (const x of [s, k]) { x.qty += Number(i.quantity); x.total = round(x.total + Number(i.total)); }
       if (!here.has(id)) { here.add(id); s.orders++; }
     }

@@ -15,13 +15,14 @@ const Body = z.discriminatedUnion("action", [z.object({ action: z.literal("cance
 export const canChange = (o: any) => o.status === "pending" && o.fulfillment_status === "not_fulfilled" && !(o.fulfillments ?? []).some((f: any) => !f.canceled_at);
 export async function POST(req: AuthenticatedMedusaRequest, res: MedusaResponse) {
   const b = read(Body, req.body), customer_id = req.auth_context.actor_id, gone = () => invalid("This order is already packed, so it cannot be changed here. Please message us on WhatsApp.");
-  const load = async () => (await getOrderDetailWorkflow(req.scope).run({ input: { order_id: b.order_id, fields: ["id", "display_id", "customer_id", "email", "status", "fulfillment_status", "fulfillments.id", "fulfillments.canceled_at", "shipping_address.*", "payment_collections.status", "payment_collections.captured_amount"] } }).catch(() => { throw invalid("We cannot find that order."); })).result as any;
+  const load = async () => (await getOrderDetailWorkflow(req.scope).run({ input: { order_id: b.order_id, fields: ["id", "display_id", "customer_id", "email", "status", "fulfillment_status", "fulfillments.id", "fulfillments.canceled_at", "shipping_address.*", "items.metadata", "payment_collections.status", "payment_collections.captured_amount"] } }).catch(() => { throw invalid("We cannot find that order."); })).result as any;
   // The same lock as checkout uses for this order, so two clicks cannot both run.
   const out = await req.scope.resolve(Modules.LOCKING).execute(`my-order-${b.order_id}`, async () => {
     const o = await load(); if (o.customer_id !== customer_id) throw invalid("We cannot find that order.");
     if (!canChange(o)) throw gone();
     const number = o.display_id as number, first = o.shipping_address?.first_name ?? "", on = await emailsOn();
     if (b.action === "cancel") {
+      if ((o.items ?? []).some((i: any) => i.metadata?.gift_card)) throw invalid("This order has a gift card, which is already made. Please message us to cancel it.");
       const paid = (o.payment_collections ?? []).some((p: any) => Number(p.captured_amount) > 0);
       await cancelOrderWorkflow(req.scope).run({ input: { order_id: o.id, canceled_by: customer_id } });
       const points = (await extras(req.scope).listPointsEntries({ order_id: o.id, kind: "use", state: "done" }, { take: 1 })).length > 0;

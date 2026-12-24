@@ -17,7 +17,7 @@ export default async function Page() {
   return <>
     <section className="ct1"><div className="w"><h1>Contact us</h1><p>WhatsApp is the quickest way to reach us. We usually reply within 24 hours.</p><Contact /></div></section>
     <div className="w ct2"><div><h2>Send a message</h2><ContactForm /></div>
-      <aside><Hours /><div className="bx1"><h2>Office</h2><p>{[first, landmark, ...more].filter(Boolean).map((x, i) => <span key={i} style={{ display: "block" }}>{x}</span>)}</p>{map && <a className="btn o full" style={{ marginTop: 16 }} href={map} target="_blank" rel="noopener">Open in Maps</a>}</div></aside></div>
+      <aside><Hours /><div className="bx1"><h2>Office</h2><p>{[first, landmark, ...more].filter(Boolean).map((x, i) => <span key={i} style={{ display: "block" }}>{x}</span>)}</p>{map && <a className="btn o full" style={{ marginTop: 16 }} href={map} target="_blank" rel="noopener">Open in Maps</a>}{details.visits && <Link className="btn p full" style={{ marginTop: 12 }} href="/visit">Book a visit or video call</Link>}</div></aside></div>
     <section className="tint"><div className="w qg" style={{ margin: "0 auto" }}><div><h2>Quick answers</h2><p className="mut" style={{ margin: "8px 0 14px" }}>You may not need to wait for a reply.</p><Link className="lk" href="/help">All help topics</Link></div><div>{faq.map(([q, a]) => <details className="faq" key={q}><summary>{q}<Icon n="down" /></summary><p>{a}</p></details>)}</div></div></section>
   </>;
 }

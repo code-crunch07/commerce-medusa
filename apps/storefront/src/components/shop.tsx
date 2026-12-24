@@ -9,7 +9,7 @@ import type { Cart, Line } from "@/lib/cart-api";
 type Shop = {
   cart: Cart | null; ready: boolean; busy: boolean; wish: string[]; open: boolean; message: string; removed: Line | null;
   add: (variantId: string, qty?: number) => Promise<boolean>; /** A ring from the ring builder */ addRing: (ring: string) => Promise<boolean>; setQty: (line: Line, qty: number) => Promise<boolean>; undo: () => void;
-  code: (code: string, on: boolean) => Promise<boolean>; /** Does something to the cart on the server, then shows the cart again. */ act: (f: (id: string) => Promise<unknown>) => Promise<boolean>; toggleWish: (id: string) => void; replaceWish: (ids: string[]) => void; toast: (n: React.ReactNode) => void;
+  code: (code: string, on: boolean) => Promise<boolean>; /** Does something to the cart on the server, then shows the cart again. */ act: (f: (id: string) => Promise<unknown>, create?: boolean) => Promise<boolean>; toggleWish: (id: string) => void; replaceWish: (ids: string[]) => void; toast: (n: React.ReactNode) => void;
   openCart: (from?: HTMLElement | null, message?: string) => void; closeCart: () => void;
   /** forget the cart once it has become an order */ finish: () => void; 
 };
@@ -23,7 +23,7 @@ const write = (k: string, v: string) => { try { v ? localStorage.setItem(k, v) :
 function withQty(c: Cart, id: string, qty: number): Cart {
   const lines = c.lines.map((l) => (l.id === id ? { ...l, qty } : l)).filter((l) => l.qty > 0), sum = (f: (l: Line) => number) => lines.reduce((s, l) => s + f(l), 0);
   const items = sum((l) => l.price * l.qty), discount = c.items ? Math.round(c.discount * items / c.items * 100) / 100 : 0;
-  return { ...c, lines, count: sum((l) => l.qty), items, mrp: sum((l) => l.mrp * l.qty), discount, total: items - discount };
+  return { ...c, lines, count: sum((l) => l.qty), items, mrp: sum((l) => l.mrp * l.qty), discount, total: items + (c.gift?.price ?? 0) - discount, cards: sum((l) => (l.card ? l.price * l.qty : 0)), digital: lines.every((l) => l.card) };
 }
 
 export function ShopProvider({ children }: { children: React.ReactNode }) {
@@ -84,7 +84,7 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
     add: (v, q = 1) => { setRemoved(null); return change((id) => api.addLine(id, v, q), true); },
     addRing: (r) => { setRemoved(null); return change((id) => api.addRing(id, r), true); },
     setQty: (l, q) => {
-      setMessage(""); setRemoved(q < 1 ? l : null);
+      setMessage(""); setRemoved(q < 1 && !l.card ? l : null);
       setCart((c) => c && withQty(c, l.id, Math.min(99, q)));
       return change((id) => (q < 1 ? api.removeLine(id, l.id) : api.setLine(id, l.id, Math.min(99, q))));
     },
@@ -94,7 +94,7 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
       await change(async (id) => { const c = await api.setCode(id, code, on); ok = on ? c.code === code : !c.code; return c; });
       return ok;
     },
-    act: (f) => change(async (id) => { await f(id); return api.getCart(id); }),
+    act: (f, create) => change(async (id) => { await f(id); return api.getCart(id); }, create),
     toggleWish: (id) => {
       const had = wish.includes(id), next = had ? wish.filter((x) => x !== id) : [...wish, id];
       setWish(next); write(WISH, JSON.stringify(next));

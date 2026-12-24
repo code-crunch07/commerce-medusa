@@ -143,3 +143,8 @@ html[data-d-style] .cpb .row .btn{padding:0 18px}
 @media(min-width:1101px){html[data-d-style] main .grid.g5:not(:has(>:nth-child(5))){grid-template-columns:repeat(4,1fr)}}
 /* The design panel of the demo narrows the page, so the header's links make room for the name. */
 @media(min-width:1100px){body:has(.dp) .xs .x-r1{grid-template-columns:auto 1fr auto;column-gap:28px}body:has(.dp) .xs .x-r1 .x-logo{justify-self:center}}
+/* Description and reviews line up with the rest of the product page. */
+.x-rest{max-width:none}
+html[data-d-style=jewel] .x-rest{padding-inline:clamp(16px,3.4vw,56px)}
+html[data-d-style=fashion] .x-rest{padding-inline:clamp(14px,2.2vw,32px)}
+html[data-d-style=jewel] .x-rest h2{font-size:clamp(32px,3.2vw,48px)}

@@ -124,11 +124,10 @@ html[data-d-xcard=over] .xs .x-row,html[data-d-xcard=over] .xs .x-grid,html[data
 /* Product page */
 @media(min-width:1101px){
 html[data-d-xpage=flip] .jw .x-pd2{grid-template-columns:minmax(380px,1fr) minmax(0,1.5fr)}
-html[data-d-xpage=flip] .jw .x-st{order:2}html[data-d-xpage=flip] .jw .x-st:not(:has(>.x-th:empty)){grid-template-columns:1fr 92px}
-html[data-d-xpage=flip] .jw .x-th{order:2;padding:16px 16px 16px 0}
+html[data-d-xpage=flip] .jw .x-st{order:2}
 html[data-d-xpage=flip] .jw .x-inf{border-left:0;border-right:1px solid var(--x-line);padding-inline:var(--x-g) clamp(24px,3.4vw,56px)}
 html[data-d-xpage=centre] .jw .x-pd2{grid-template-columns:minmax(0,1fr)}
-html[data-d-xpage=centre] .jw .x-st{position:relative;top:0;height:min(76svh,820px)}
+html[data-d-xpage=centre] .jw .x-st{position:relative;top:0;height:min(82svh,880px)}
 html[data-d-xpage=centre] .jw .x-inf{border-left:0;width:min(820px,100%);margin-inline:auto;padding-inline:var(--x-g)}
 }
 @media(min-width:1001px){

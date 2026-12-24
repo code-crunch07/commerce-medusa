@@ -3,7 +3,9 @@ import { ContainerRegistrationKeys, MedusaError } from "@medusajs/framework/util
 import { z } from "@medusajs/framework/zod";
 import { updateProductsWorkflow } from "@medusajs/medusa/core-flows";
 import { invalid, read, text, words } from "../../../../../lib/fields";
+import { goldOf } from "../../../../../lib/gold";
 import { getShop } from "../../../../../lib/menus";
+import { setGoldProductsWorkflow } from "../../../../../workflows/gold-rate";
 
 /** A size chart has headings on the first line, then one line for each size, with commas between the columns. */
 const chart = text("the size chart", 1500).superRefine((s, c) => {
@@ -25,6 +27,8 @@ export async function POST(req: AuthenticatedMedusaRequest, res: MedusaResponse)
   const { type, p } = await load(req);
   if (type === "electronics") throw invalid("This shop has no such details. Choose what the shop sells under Contact and offer.");
   const details = read(BODY[type] as typeof BODY.fashion, req.body);
-  await updateProductsWorkflow(req.scope).run({ input: { products: [{ id: p.id, metadata: { ...(p.metadata ?? {}), [type]: details } }] } });
+  // The price of a piece that follows the gold rate depends on its weight and purity.
+  if (type === "jewellery" && goldOf(p)) await setGoldProductsWorkflow(req.scope).run({ input: { changes: [{ id: p.id, gold: goldOf(p), jewellery: details }] } });
+  else await updateProductsWorkflow(req.scope).run({ input: { products: [{ id: p.id, metadata: { ...(p.metadata ?? {}), [type]: details } }] } });
   res.json({ type, details });
 }

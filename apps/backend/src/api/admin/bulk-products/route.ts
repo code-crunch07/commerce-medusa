@@ -4,6 +4,7 @@ import { ContainerRegistrationKeys } from "@medusajs/framework/utils";
 import { z } from "@medusajs/framework/zod";
 import { updateProductsWorkflow, updateProductVariantsWorkflow } from "@medusajs/medusa/core-flows";
 import { invalid, read } from "../../../lib/fields";
+import { checkTyped } from "../../../lib/gold";
 import { amount, inOrder, mrpOf, priceChange, rupeePrice, stockIds, TOGETHER, togetherOf, VARIANT } from "../../../lib/shop-products";
 import { setStock } from "../../../lib/shop-stock";
 
@@ -47,6 +48,7 @@ export async function POST(req: AuthenticatedMedusaRequest, res: MedusaResponse)
     for (const v of p.variants) {
       const o = old.variants.find((x) => x.id === v.id), name = o?.option ? `${old.title} (${o.option})` : old.title; if (!o) throw changed();
       for (const k of ["price", "mrp", "stock"] as const) if (v[k] && !same(v[k]!.from, o[k])) throw changed();
+      if (v.price && v.price.to !== o.price) checkTyped(old.raw, old.title);
       if (v.price || v.mrp) {
         const price = v.price ? v.price.to : o.price, mrp = v.mrp ? v.mrp.to : o.mrp;
         if (price === null) throw invalid(`Add a price for ${name}.`);

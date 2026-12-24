@@ -33,7 +33,14 @@ type Ratings = Map<string, { average: number; count: number }>;
 /** Details typed in the admin on the product page: jewellery first, then clothes. */
 const DETAILS: [string, string][] = [["metal", "Metal"], ["purity", "Purity"], ["weight", "Metal weight"], ["stone", "Stone"], ["stone_weight", "Stone weight"], ["certificate", "Hallmark or certificate"],
   ["fabric", "Fabric"], ["fit", "Fit"], ["pattern", "Pattern"], ["sleeves", "Sleeves"], ["length", "Length"], ["care", "Care"], ["origin", "Country of origin"]];
-function toProduct(p: any, ratings: Ratings, shop: string): Product | null {
+type GoldRate = { rates: Record<string, number>; at: string } | null;
+/** What a price is made of, for a piece that follows the gold rate. Left out when it no longer adds up, or when the shop does not show it. */
+function madeOf(v: any, price: number, rate: GoldRate): Pick<Variant, "parts" | "gold"> {
+  const g = v.metadata?.gold, x = g?.parts; if (!rate || !x || g.price !== price || Math.abs(x.gold - g.grams * rate.rates[g.karat]) > 1) return {};
+  const parts = ([["Gold", x.gold], ["Stones", x.stones], ["Making", x.making], ["Stones and making", x.other], ["GST", x.gst]] as [string, number][]).filter(([, n]) => n > 0);
+  return { parts, gold: `${g.grams} g of ${g.karat}K gold at ₹${rate.rates[g.karat].toLocaleString("en-IN")} a gram, the rate of ${new Date(rate.at).toLocaleDateString("en-IN", { day: "numeric", month: "long", timeZone: "Asia/Kolkata" })}.` };
+}
+function toProduct(p: any, ratings: Ratings, shop: string, rate: GoldRate): Product | null {
   const m = p.metadata ?? {};
   const n = (v: any) => Number(String(v.metadata?.key ?? "").split("-").pop()) || 0;
   const raw = [...(p.variants ?? [])].filter((v) => v.calculated_price?.calculated_amount != null).sort((a, b) => n(a) - n(b));
@@ -44,7 +51,7 @@ function toProduct(p: any, ratings: Ratings, shop: string): Product | null {
     // Jewellery and clothes: the metal or colour comes first, then the size.
     const attrs: Record<string, string> = m.jewellery || m.fashion ? Object.fromEntries(Object.entries<string>(saved).sort(([a], [b]) => +/size$/i.test(a) - +/size$/i.test(b))) : saved;
     return {
-      id: v.id, price, attrs, image: v.metadata?.image ?? null,
+      ...(m.gold ? madeOf(v, price, rate) : {}), id: v.id, price, attrs, image: v.metadata?.image ?? null,
       mrp: Math.max(Number(v.metadata?.mrp) || 0, v.calculated_price.original_amount ?? 0, price),
       soldOut: !!v.manage_inventory && !v.allow_backorder && (v.inventory_quantity ?? 0) < 1,
     };
@@ -85,14 +92,14 @@ const mem = globalThis as unknown as { __etzin?: { at: number; data?: Catalogue;
 async function load(): Promise<Catalogue> {
   const { regions } = await store<{ regions: any[] }>("/store/regions?fields=id,currency_code");
   const region = regions.find((r) => r.currency_code === "inr") ?? regions[0];
-  const { menus } = await store<{ menus: { shop: { name: string } } }>("/store/menus", 20);
+  const { menus, gold } = await store<{ menus: { shop: { name: string } }; gold?: GoldRate }>("/store/menus", 20);
   const page = (o: number) => store<{ products: any[]; count: number }>(`/store/products?region_id=${region.id}&limit=${SIZE}&offset=${o}&order=external_id&fields=${FIELDS}`);
   // The shop must open even when reviews cannot be read.
   const { ratings: rated } = await store<{ ratings: { product_id: string; average: number; count: number }[] }>("/store/reviews/summary", 20).catch(() => ({ ratings: [] }));
   const ratings: Ratings = new Map(rated.map((r) => [r.product_id, { average: r.average, count: r.count }]));
   const first = await page(0);
   const rest = await Promise.all(Array.from({ length: Math.ceil(first.count / SIZE) - 1 }, (_, i) => page((i + 1) * SIZE)));
-  const products = [first, ...rest].flatMap((r) => r.products).filter((p) => p.external_id !== "CUSTOM-RING").map((p) => toProduct(p, ratings, menus.shop.name)).filter((p): p is Product => !!p);
+  const products = [first, ...rest].flatMap((r) => r.products).filter((p) => p.external_id !== "CUSTOM-RING").map((p) => toProduct(p, ratings, menus.shop.name, gold ?? null)).filter((p): p is Product => !!p);
   const { product_categories } = await store<{ product_categories: any[] }>("/store/product-categories?limit=200&fields=name,handle,description,parent_category_id,rank");
   // The shop must open even when collections cannot be read.
   const { collections: groups } = await store<{ collections: any[] }>("/store/collections?limit=200&fields=id,title,handle,metadata").catch(() => ({ collections: [] as any[] }));

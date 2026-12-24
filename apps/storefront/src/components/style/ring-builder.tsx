@@ -4,6 +4,7 @@ import { rs } from "@/lib/format";
 import { LIST, LONGEST, quote, ringCode, ringLink, START, stills, type Quote, type Ring } from "@/lib/ring";
 import type { Cam, Live } from "@/lib/ring3d";
 import { useShop } from "../shop";
+import { FindSize } from "../ring-sizer";
 import { PinCheck, Split } from "./buy-parts";
 import { Cut } from "./ring-parts";
 import { RingTry } from "./ring-try";
@@ -70,7 +71,7 @@ export function RingBuilder({ start }: { start: Partial<Ring> | null }) {
           <Box t="Carat" r={<output className="x-bco">{r.ct.toFixed(2)} ct</output>}><input className="x-bc" type="range" min={0.3} max={3} step={0.05} value={r.ct} aria-label="Carat weight" style={{ "--p": `${((r.ct - 0.3) / 2.7) * 100}%` } as React.CSSProperties} onChange={(e) => set({ ct: +e.target.value })} /><div className="x-bl"><span>0.30</span><span className="x-bmm">{mm(r)}</span><span>3.00</span></div></Box>
           <Box t="Where it comes from">{Ops({ k: "from" })}</Box><Box t="Quality">{Ops({ k: "q" })}</Box></>}
         {step === 2 && <><Box t="Colour"><div className="x-bg">{LIST.col.map((x) => <button key={x} {...press(r.col === x)} onClick={() => set({ col: x })}><i className={`x-g${x[0]}`} />{x} gold</button>)}</div></Box><Box t="Purity">{Ops({ k: "k" })}</Box></>}
-        {step === 3 && <><Box t="Ring size" r={`${((40 + +r.size) / Math.PI).toFixed(1)} mm inside`}>{Ops({ k: "size" })}</Box>
+        {step === 3 && <><Box t="Ring size" r={<>{((40 + +r.size) / Math.PI).toFixed(1)} mm inside <FindSize sizes={[...LIST.size]} pick={(x) => set({ size: x as Ring["size"] })} /></>}>{Ops({ k: "size" })}</Box>
           <Box t="Engraving inside the band">{r.band === "Twist" ? <p className="x-tax">A twist band has no flat inside to engrave. Choose a plain or pavé band to add words.</p> : <><input className="x-bt" maxLength={LONGEST} placeholder="A name, a date, a word" aria-label="Engraving" value={r.text} onChange={(e) => { set({ text: e.target.value.replace(/[~<>]/g, "-") }); const s = stage.current; if (s && !s.to && Math.abs(s.cam.pitch - VIEW[3].pitch) > 0.05) view(VIEW[3], false); }} /><p className="x-tax" style={{ marginTop: 8 }}>Up to {LONGEST} letters. Free.</p></>}</Box>
           <Box t="Your ring"><dl className="x-bd">{([["Setting", `${r.style}, ${nm(r.band).toLowerCase()} band`], ["Diamond", `${r.ct.toFixed(2)} ct ${r.shape.toLowerCase()} cut, ${r.from.toLowerCase()}, ${r.q}`], sum && sum.small > 0.02 && ["Small diamonds", `About ${sum.small.toFixed(2)} ct`], ["Gold", `${r.k} ${r.col.toLowerCase()}${sum ? `, about ${sum.grams.toFixed(1)} g` : ""}`], words && ["Engraving", `“${words}”`], sum?.days && ["Ready in", `About ${sum.days} days`]] as (string[] | false | "" | null | undefined)[]).filter((x): x is string[] => !!x).map(([a, b]) => <div key={a} style={{ display: "contents" }}><dt>{a}</dt><dd>{b}</dd></div>)}</dl></Box>
           {sum && <Box t="Where your money goes"><Split parts={["Gold", "Diamonds", "Making", "GST"].map((t, i) => [t, sum.parts[i]])} /></Box>}<PinCheck /></>}</div>

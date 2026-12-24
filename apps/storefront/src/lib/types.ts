@@ -1,5 +1,6 @@
 import type { FacetKey } from "./kind";
-export type Variant = { id: string; price: number; mrp: number; attrs: Record<string, string>; image: string | null; soldOut: boolean };
+export type Variant = { id: string; price: number; mrp: number; attrs: Record<string, string>; image: string | null; soldOut: boolean;
+  /** What the price is made of, and the gold rate behind it, for jewellery that follows the gold rate. */ parts?: [string, number][]; gold?: string };
 /** A product offered next to another one, with only the options that can be bought. */
 export type Together = { id: string; handle: string; name: string; image: string | null; options: { id: string; label: string; price: number }[]; start: number };
 /** Short form of a product: everything a product card needs. Safe to send to the browser. */

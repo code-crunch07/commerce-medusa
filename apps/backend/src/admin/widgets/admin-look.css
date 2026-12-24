@@ -288,3 +288,11 @@ main div:has(> div > .etz-only) > div:has(> .etz-only) { grid-column: 1 / -1; }
 .etz-rich a { color: var(--th-navy,#0b2674); text-decoration: underline; }
 .etz-rich img { max-width: 100%; height: auto; display: block; }
 .etz-rich:empty::before { content: "Start writing…"; color: var(--fg-muted); }
+
+/* gold rate */
+.etz-rates { width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.etz-rates th, .etz-rates td { padding: 10px 24px; text-align: right; }
+.etz-rates th:first-child, .etz-rates td:first-child { text-align: left; }
+.etz-rates th { font-weight: 500; color: var(--fg-subtle); }
+.etz-rates tr + tr, .etz-rates tbody tr { border-top: 1px solid var(--border-base); }
+.etz-money input:read-only { color: var(--fg-subtle); }

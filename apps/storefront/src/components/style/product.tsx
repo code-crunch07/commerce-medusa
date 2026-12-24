@@ -5,6 +5,7 @@ import { rs, sized } from "@/lib/format";
 import { track } from "@/lib/track";
 import type { CardProduct, Variant } from "@/lib/types";
 import { WaLink, useKind } from "../details";
+import { FindSize } from "../ring-sizer";
 import { choices, closest, dot } from "../product-view";
 import { useShop } from "../shop";
 import { Stars } from "../stars";
@@ -33,7 +34,7 @@ export function StyleProduct({ s, card: p, about, images, variants, start, crumb
   const kind = useKind(), { add, openCart } = useShop(), jewel = s === "jewel", keys = choices(variants), sizeKey = keys.find((k) => kind.sizes.includes(k));
   const [sel, setSel] = useState(start), [sized0, setSized] = useState(!sizeKey), [ask, setAsk] = useState(false), [photo, setPhoto] = useState(images[0] ?? ""), [zoom, setZoom] = useState(false), [busy, setBusy] = useState(false), [bar, setBar] = useState(false), [guide, setGuide] = useState(false);
   const v = variants[sel], off = v.mrp > v.price ? Math.round((1 - v.price / v.mrp) * 100) : 0, box = useRef<HTMLDivElement>(null), buy = useRef<HTMLDivElement>(null), sizes = useRef<HTMLDivElement>(null), dialog = useRef<HTMLDialogElement>(null);
-  const seen = photo && !images.includes(photo) ? [photo, ...images] : images, worn = p.image2, mm = jewel ? measure(facts) : null, money = split(facts, v.price), set = useSet(mates), where = PLACE.find(([r]) => r.test(`${crumbs.at(-1)?.[0]} ${crumbs[0]?.[0]}`))?.[1];
+  const seen = photo && !images.includes(photo) ? [photo, ...images] : images, worn = p.image2, mm = jewel ? measure(facts) : null, money = v.parts ?? split(facts, v.price), set = useSet(mates), where = PLACE.find(([r]) => r.test(`${crumbs.at(-1)?.[0]} ${crumbs[0]?.[0]}`))?.[1];
   const letters = sizeKey ? [...new Set(variants.filter((x) => !x.soldOut).map((x) => x.attrs[sizeKey]))].filter((x) => /^(XS|S|M|L|XL|XXL|3XL)$/.test(x)) : [];
   const first = useRef({ id: p.id, name: p.name, price: variants[start].price }); useEffect(() => { const t = setTimeout(() => track("view_item", [first.current]), 1200); return () => clearTimeout(t); }, []);
   useEffect(() => { const o = new IntersectionObserver(([e]) => setBar(!e.isIntersecting && e.boundingClientRect.top < 0)); o.observe(buy.current!); return () => o.disconnect(); }, []);
@@ -44,12 +45,12 @@ export function StyleProduct({ s, card: p, about, images, variants, start, crumb
   const label = v.soldOut ? "Out of stock" : busy ? "Adding…" : "Add to cart", price = <>{rs(v.price)}{off > 0 && <s style={{ marginLeft: 12, fontSize: ".65em", fontWeight: 400 }}>{rs(v.mrp)}</s>}</>, details = facts.filter(([k]) => !/ value$|^making charge|^gst$/i.test(k));
   const crumb = <nav className="x-crumb" aria-label="Breadcrumb"><Link href="/">Home</Link>{crumbs.map(([t, h]) => <Link key={h} href={h}>{t}</Link>)}</nav>;
   const info = <><h1>{p.name}</h1>{p.rating && <a href="#rv"><Stars n={p.rating.average} count={p.rating.count} /></a>}{jewel && about && <p className="x-ab">{about}</p>}<p className="x-big">{price}</p><p className="x-tax">Includes GST</p>
-    {keys.map((k) => { const size = k === sizeKey, cur = size && !sized0 ? "" : v.attrs[k] ?? "", vals = [...new Set(variants.map((x) => x.attrs[k]).filter(Boolean))], t = kind.labels[k] ?? k; return <div key={k} className="x-opt" role="group" aria-label={t} ref={size ? sizes : undefined}><div className="x-lg">{t}{size ? letters.length > 2 ? <button type="button" className="x-lk" aria-expanded={guide} onClick={() => setGuide(!guide)}>Find my size</button> : kind.sizeGuide && <Link className="x-lk" href={`/guides/${kind.sizeGuide}`}>Find my size</Link> : <span>{cur}</span>}</div>
+    {keys.map((k) => { const size = k === sizeKey, cur = size && !sized0 ? "" : v.attrs[k] ?? "", vals = [...new Set(variants.map((x) => x.attrs[k]).filter(Boolean))], t = kind.labels[k] ?? k; return <div key={k} className="x-opt" role="group" aria-label={t} ref={size ? sizes : undefined}><div className="x-lg">{t}{size ? letters.length > 2 ? <button type="button" className="x-lk" aria-expanded={guide} onClick={() => setGuide(!guide)}>Find my size</button> : k === "Ring size" ? <FindSize sizes={vals} pick={(x) => choose(k, x)} /> : k !== "Bangle size" && kind.sizeGuide && <Link className="x-lk" href={`/guides/${kind.sizeGuide}`}>Find my size</Link> : <span>{cur}</span>}</div>
       <div className="x-ops">{vals.map((x) => { const fits = variants.some((y) => y.attrs[k] === x && !y.soldOut && keys.every((j) => j === k || (y.attrs[j] || "") === (v.attrs[j] || ""))), d = dot(k, x); return <button key={x} {...press(x === cur)} className={fits ? undefined : "x-na"} onClick={() => choose(k, x)}>{d && <i className="x-dotc" style={{ background: d }} />}{x}</button>; })}</div>
       {size && ask && <p className="x-err" role="alert">Choose your {k.toLowerCase()} first.</p>}{size && guide && <SizeFinder sizes={letters} pick={(x) => choose(k, x)} />}</div>; })}
     <div className="x-buy" ref={buy}><button className="x-btn" disabled={v.soldOut || busy} onClick={(e) => addNow(e.currentTarget)}>{!sized0 && !v.soldOut ? `Choose a ${sizeKey!.toLowerCase()}` : label}</button><Heart p={p} sv /></div>
     {v.soldOut && <StockAlert variantId={v.id} name={p.name} />}<PinCheck />
-    {money && <div className="x-opt"><div className="x-lg" style={{ padding: 0 }}>Where your money goes</div><Split parts={money} /></div>}
+    {money && <div className="x-opt"><div className="x-lg" style={{ padding: 0 }}>Where your money goes</div><Split parts={money} />{v.parts && v.gold && <p className="x-tax" style={{ marginTop: 10 }}>{v.gold}</p>}</div>}
     <div style={{ marginTop: 28, borderTop: "1px solid var(--x-line)" }}>
       {(points.length > 0 || !jewel && about) && <details open><summary>{jewel ? "About this piece" : "Fit and cloth"}</summary><div>{!jewel && about && <p>{about}</p>}{points.map((t) => <p key={t} style={{ marginTop: 8 }}>{t}</p>)}</div></details>}
       {details.length > 0 && <details><summary>{kind.specs}</summary><div><dl className="x-lines" style={{ gridTemplateColumns: "auto 1fr" }}>{details.map(([a, b]) => <div key={a} style={{ display: "contents" }}><dt>{a}</dt><dd>{b}</dd></div>)}</dl></div></details>}

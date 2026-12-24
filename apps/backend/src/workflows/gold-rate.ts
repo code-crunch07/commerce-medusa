@@ -8,7 +8,7 @@ import { menus } from "../lib/menus";
 import { INTEGRATIONS } from "../modules/integrations";
 import type IntegrationsService from "../modules/integrations/service";
 
-const planRatesStep = createStep("plan-gold-rates", async ({ rates }: { rates: Rates }, { container }) => {
+const planGoldRatesStep = createStep("plan-gold-rates", async ({ rates }: { rates: Rates }, { container }) => {
   await onlyJewellery(container);
   const plan = await planRates(container, rates, (await savedRates(container))?.rates ?? rates);
   return new StepResponse({ updates: plan.updates, skipped: plan.items.filter((x) => x.problem).length });
@@ -17,7 +17,7 @@ const planRatesStep = createStep("plan-gold-rates", async ({ rates }: { rates: R
 const ringRow = async (c: MedusaContainer) => { const s = c.resolve<IntegrationsService>(INTEGRATIONS), [r] = await s.listIntegrations({ key: "ring" }, { take: 1 }); return { s, r }; };
 type Undo = { before: Saved | null; ring: Record<string, unknown> | null };
 /** Remembers the rate, and gives the ring builder the same one. */
-const saveRatesStep = createStep("save-gold-rates", async ({ rates, show, changed }: { rates: Rates; show: boolean; changed: number }, { container }) => {
+const saveGoldRatesStep = createStep("save-gold-rates", async ({ rates, show, changed }: { rates: Rates; show: boolean; changed: number }, { container }) => {
   const m = menus(container), [old] = await m.listSiteMenus({ key: RATE_KEY }, { take: 1 }), before = (old?.settings as unknown as Saved | undefined) ?? null, { s, r } = await ringRow(container), at = new Date().toISOString();
   const settings: Saved = { rates, at, show, history: [{ rates, at, changed }, ...(before?.history ?? [])].slice(0, 30) };
   if (old) await m.updateSiteMenus({ id: old.id, settings: settings as never }); else await m.createSiteMenus({ key: RATE_KEY, settings: settings as never });
@@ -34,14 +34,14 @@ const saveRatesStep = createStep("save-gold-rates", async ({ rates, show, change
 
 /** Saves today's gold rate and changes the price of every product that follows it. Products with something missing keep their price. */
 export const updateGoldRateWorkflow = createWorkflow("update-gold-rate", (input: { rates: Rates; show: boolean }) => {
-  const plan = planRatesStep(input);
+  const plan = planGoldRatesStep(input);
   when({ plan }, ({ plan }) => plan.updates.length > 0).then(() => { updateProductVariantsWorkflow.runAsStep({ input: transform({ plan }, ({ plan }) => ({ product_variants: plan.updates as never })) }); });
-  const saved = saveRatesStep(transform({ input, plan }, ({ input, plan }) => ({ rates: input.rates, show: input.show, changed: plan.updates.length })));
+  const saved = saveGoldRatesStep(transform({ input, plan }, ({ input, plan }) => ({ rates: input.rates, show: input.show, changed: plan.updates.length })));
   return new WorkflowResponse(transform({ saved, plan }, ({ saved, plan }) => ({ saved, changed: plan.updates.length, skipped: plan.skipped })));
 });
 
 export type GoldChange = { id: string; gold: Gold | null; jewellery?: Record<string, string>; options?: { id: string; weight: number | null; stones: number | null }[] };
-const planProductsStep = createStep("plan-gold-products", async ({ changes }: { changes: GoldChange[] }, { container }) => {
+const planGoldProductsStep = createStep("plan-gold-products", async ({ changes }: { changes: GoldChange[] }, { container }) => {
   await onlyJewellery(container);
   const saved = await savedRates(container), found = new Map((await goldProducts(container, changes.map((x) => x.id))).map((p) => [p.id, p])), products: { id: string; metadata: Record<string, unknown> }[] = [], variants: ReturnType<typeof toUpdate>[] = [];
   for (const x of changes) {
@@ -60,7 +60,7 @@ const planProductsStep = createStep("plan-gold-products", async ({ changes }: { 
 });
 /** Makes products follow the gold rate, or stop following it. Their price is worked out again at once. Without the rate, a product keeps the price it has. */
 export const setGoldProductsWorkflow = createWorkflow("set-gold-products", (input: { changes: GoldChange[] }) => {
-  const plan = planProductsStep(input);
+  const plan = planGoldProductsStep(input);
   updateProductsWorkflow.runAsStep({ input: transform({ plan }, ({ plan }) => ({ products: plan.products as never })) });
   when({ plan }, ({ plan }) => plan.variants.length > 0).then(() => { updateProductVariantsWorkflow.runAsStep({ input: transform({ plan }, ({ plan }) => ({ product_variants: plan.variants as never })) }); });
   return new WorkflowResponse(transform({ plan }, ({ plan }) => ({ products: plan.products.length, options: plan.variants.length })));

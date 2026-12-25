@@ -1,5 +1,5 @@
 import { defineRouteConfig } from "@medusajs/admin-sdk"
-import { ArrowUpRightOnBox, Buildings, ChartBar, CursorArrowRays, CreditCard, DocumentText, Envelope, Facebook, EyeSlash, Gift, Google, Phone, Puzzle, ShoppingBag, ShoppingCart, Sparkles, Star, Tag, TruckFast } from "@medusajs/icons"
+import { ArrowUpRightOnBox, Buildings, ChartBar, ChatBubbleLeftRight, CursorArrowRays, CreditCard, DocumentText, Envelope, Facebook, EyeSlash, Gift, Google, Phone, Puzzle, ShoppingBag, ShoppingCart, Sparkles, Star, Tag, TruckFast } from "@medusajs/icons"
 import { Button, Container, Copy, Drawer, Heading, Input, Select, StatusBadge, Switch, Text, toast, usePrompt } from "@medusajs/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useEffect, useState } from "react"
@@ -10,7 +10,7 @@ import { request } from "../../lib/request"
 
 type F = { key: string; label: string; secret: boolean; hint: string; optional: boolean; options: string[] | null; value: string; has: boolean }
 type I = { key: string; name: string; group: string; about: string; help: { label: string; url: string } | null; steps: string[]; test: boolean; enabled: boolean; saved: boolean; broken: boolean; from_env: boolean; address: string | null; fields: F[]; mode: string | null }
-const ICONS: Record<string, typeof Puzzle> = { razorpay: CreditCard, shiprocket: TruckFast, invoice: DocumentText, brevo: Envelope, reminders: ShoppingCart, low_stock: Buildings, review_request: Star, price_drop: Tag, merchant: ShoppingBag, noindex: EyeSlash, points: Gift, google: Google, msg91: Phone, ga4: ChartBar, clarity: CursorArrowRays, meta: Facebook, claude: Sparkles, ring: Sparkles }
+const ICONS: Record<string, typeof Puzzle> = { razorpay: CreditCard, shiprocket: TruckFast, invoice: DocumentText, brevo: Envelope, reminders: ShoppingCart, low_stock: Buildings, review_request: Star, price_drop: Tag, merchant: ShoppingBag, noindex: EyeSlash, points: Gift, google: Google, msg91: Phone, ga4: ChartBar, clarity: CursorArrowRays, meta: Facebook, claude: Sparkles, assistant: ChatBubbleLeftRight, ring: Sparkles }
 const KEY = ["integrations"], GROUPS = ["Payments and orders", "Customers", "Messages", "Login", "Marketing", "AI", "Jewellery"]
 /** Emails that are on from the start and wait until Brevo is connected. */
 const MAILS = ["low_stock", "review_request", "price_drop"]
@@ -40,12 +40,12 @@ const Form = ({ i, close }: { i: I; close: () => void }) => {
             {f.options ? (
               <Select value={v[f.key]} onValueChange={(x) => setV({ ...v, [f.key]: x })}>
                 <Select.Trigger id={`i-${f.key}`}><Select.Value /></Select.Trigger>
-                <Select.Content>{f.options.map((o) => <Select.Item key={o} value={o}>{o === "1" ? "1 hour" : `${o} hours`}</Select.Item>)}</Select.Content>
+                <Select.Content>{f.options.map((o) => <Select.Item key={o} value={o}>{i.key !== "reminders" ? o : o === "1" ? "1 hour" : `${o} hours`}</Select.Item>)}</Select.Content>
               </Select>
             ) : <Input id={`i-${f.key}`} type={f.secret ? "password" : "text"} autoComplete={f.secret ? "new-password" : "off"} spellCheck={false} value={v[f.key]} placeholder={f.secret && f.has ? "Saved. Type here only to replace it." : undefined} onChange={(e) => setV({ ...v, [f.key]: e.target.value })} />}
           </Field>
         ))}
-        <div className="flex items-center justify-between gap-4 border-t pt-4"><label htmlFor="i-on"><Text size="small" weight="plus">{i.key === "claude" ? "Use on Add product" : MAILS.includes(i.key) ? "Send this email" : i.key === "points" ? "Customers can earn and use points" : i.key === "noindex" ? "Hide the website from search engines" : "Use on the website"}</Text><Text size="small" className="text-ui-fg-subtle">{i.key === "razorpay" ? "When this is off, checkout only places test orders." : "You can switch it off and keep the details."}</Text></label><Switch id="i-on" checked={on} onCheckedChange={setOn} /></div>
+        <div className="flex items-center justify-between gap-4 border-t pt-4"><label htmlFor="i-on"><Text size="small" weight="plus">{i.key === "claude" ? "Use Claude in this shop" : MAILS.includes(i.key) ? "Send this email" : i.key === "points" ? "Customers can earn and use points" : i.key === "noindex" ? "Hide the website from search engines" : "Use on the website"}</Text><Text size="small" className="text-ui-fg-subtle">{i.key === "razorpay" ? "When this is off, checkout only places test orders." : "You can switch it off and keep the details."}</Text></label><Switch id="i-on" checked={on} onCheckedChange={setOn} /></div>
       </Drawer.Body>
       <Drawer.Footer className="flex-wrap">
         {i.saved && !MAILS.includes(i.key) && i.key !== "points" && <Button type="button" variant="transparent" className="mr-auto" disabled={remove.isPending} onClick={async () => { if (await ask({ title: `Remove ${i.name}?`, description: i.key === "razorpay" ? "The saved keys are deleted and checkout goes back to test orders. Refunds for past orders stop working here until you add the keys again." : "The saved details are deleted. You can add them again later.", confirmText: "Remove", cancelText: "Keep" })) remove.mutate() }}>Remove</Button>}

@@ -1,7 +1,13 @@
 import { InjectManager, MedusaContext, MedusaService } from "@medusajs/framework/utils";
-import { BlogPost, CartReminder, GiftCard, GiftCardEntry, Invoice, PointsEntry, PriceAlert, ProductPrice, ProductStory, ReturnRequest, Review, ReviewRequest, StockAlert, Subscriber, Visit } from "./models/extras";
+import { BlogPost, CartReminder, GiftCard, GiftCardEntry, Invoice, PointsEntry, PriceAlert, ProductPrice, ProductStory, ReturnRequest, Review, ReviewRequest, ShopChat, StockAlert, Subscriber, Visit } from "./models/extras";
 
-export default class ExtrasService extends MedusaService({ Review, StockAlert, Subscriber, CartReminder, ReturnRequest, Invoice, ReviewRequest, PointsEntry, ProductPrice, PriceAlert, BlogPost, ProductStory, Visit, GiftCard, GiftCardEntry }) {
+export default class ExtrasService extends MedusaService({ Review, StockAlert, Subscriber, CartReminder, ReturnRequest, Invoice, ReviewRequest, PointsEntry, ProductPrice, PriceAlert, BlogPost, ProductStory, Visit, GiftCard, GiftCardEntry, ShopChat }) {
+  /** What the shopping helper has cost since a day, in US dollars. */
+  @InjectManager()
+  async chatCost(since: Date, @MedusaContext() ctx: any = {}): Promise<number> {
+    const [r] = await ctx.manager.execute(`select coalesce(sum(cost), 0) as cost from shop_chat where updated_at >= ?`, [since]);
+    return Number(r.cost) / 1_000_000;
+  }
   /** How many published reviews gave each number of stars. */
   @InjectManager()
   async stars(@MedusaContext() ctx: any = {}): Promise<{ rating: number; count: number }[]> {

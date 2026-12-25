@@ -1,5 +1,5 @@
 import { authenticate, configureStoreSearch, defineMiddlewares } from '@medusajs/framework/http'
-import { limitFailures } from '../lib/limit-failures'
+import { limitFailures, visitor } from '../lib/limit-failures'
 
 // The product index declares filterable `status` and `sales_channel_ids`, so
 // the route narrows it to published products in the key's sales channels.
@@ -11,6 +11,8 @@ export default defineMiddlewares({
     { method: ['POST'], matcher: '/store/quotes', middlewares: [limitFailures('quote', (b) => b.email, { max: 5, every: true })] },
     { method: ['POST'], matcher: '/store/contact', middlewares: [limitFailures('message', (b) => b.email, { max: 5, every: true })] },
     { method: ['POST'], matcher: '/store/visits', middlewares: [limitFailures('booking', (b) => b.phone, { max: 6, every: true }), limitFailures('booking', () => 'all', { max: 100, every: true })] },
+    // Every answer costs money. The monthly and daily limits are in lib/assistant.
+    { method: ['POST'], matcher: '/store/assistant', middlewares: [limitFailures('chat', (_, req) => visitor(req), { max: 60, every: true }), limitFailures('chat', () => 'all', { max: 600, every: true })] },
     // Nobody can try out gift card codes.
     { method: ['POST'], matcher: '/store/gift-card', middlewares: [limitFailures('gift card', (b) => b.cart_id)] },
     { method: ['POST'], matcher: '/store/gift-card/check', middlewares: [limitFailures('gift card', () => 'all', { max: 100 })] },

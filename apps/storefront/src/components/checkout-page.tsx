@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { call, CartError, dueOf } from "@/lib/cart-api";
-import { complete, getProvider, paying, payWithRazorpay, pinState, placeOf, prepare, clean, RULES, STATES, toMedusa, SYSTEM, type Details } from "@/lib/checkout";
+import { complete, desk, EMPTY, getProvider, paying, payWithRazorpay, pinState, placeOf, prepare, clean, RULES, STATES, toMedusa, SYSTEM, type Details } from "@/lib/checkout";
 import content from "@/lib/content.json";
 import { useFeatures } from "@/lib/features";
 import { plural, rs } from "@/lib/format";
@@ -14,17 +14,14 @@ import { useShop } from "./shop";
 import { Icon, Mark, Photo } from "./ui";
 import { WaLink, ShopName, useDetails } from "./details";
 
-const EMPTY: Details = { tel: "", email: "", name: "", a1: "", a2: "", lm: "", pin: "", city: "", state: "", gs: false, gst: "", biz: "" };
-type Key = Exclude<keyof Details, "gs">;
-/** Kept while the customer moves between pages, never written to the device. */
-let draft = EMPTY;
-const problem = (k: Key, d: Details) => { const v = d[k].trim(); return !v ? (k === "lm" ? "" : "This field is required.") : RULES[k] && !RULES[k][0].test(v) ? RULES[k][1] : ""; };
+export type Key = Exclude<keyof Details, "gs">;
+export const problem = (k: Key, d: Details) => { const v = d[k].trim(); return !v ? (k === "lm" ? "" : "This field is required.") : RULES[k] && !RULES[k][0].test(v) ? RULES[k][1] : ""; };
 const SECTIONS: Key[][] = [["tel", "email"], ["name", "a1", "a2", "lm", "pin", "city", "state"]];
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export function CheckoutPage() {
   const { cart, ready, busy, finish } = useShop(), { customer, me, refresh } = useAccount(), router = useRouter(), shipping = useShipping(cart, busy);
-  const [d, setD] = useState(draft), [bad, setBad] = useState<Partial<Record<Key, string>>>({}), [auto, setAuto] = useState(""), autoCity = useRef(""), [provider, setProvider] = useState<string>();
+  const [d, setD] = useState(desk.draft), [bad, setBad] = useState<Partial<Record<Key, string>>>({}), [auto, setAuto] = useState(""), autoCity = useRef(""), [provider, setProvider] = useState<string>();
   const [stage, setStage] = useState<"" | "work" | "open" | "confirm">(""), [note, setNote] = useState(""), [paid, setPaid] = useState(""), [sold, setSold] = useState(false), [keep, setKeep] = useState(true), filled = useRef(false), [key, setKey] = useState(""), [wide, setWide] = useState(true);
   const form = useRef<HTMLFormElement>(null), lock = useRef(false), gone = useRef(false), test = provider === SYSTEM;
   useEffect(() => { setWide(innerWidth > 960); document.body.classList.add("hs"); getProvider().then(setProvider, () => setProvider("")); return () => document.body.classList.remove("hs"); }, []);
@@ -36,7 +33,7 @@ export function CheckoutPage() {
   const done = useCallback((id: string) => { gone.current = true;
     // Only the end of the order id goes out: the whole id would open the order.
     if (!isTest.current && bag.current?.count) track("purchase", items(), { value: bag.current.total, id: id.slice(-10) });
-    paying.set(null); draft = EMPTY; router.replace(`/order/${id}`); setTimeout(finish, 600); }, [router, finish]);
+    paying.set(null); desk.draft = EMPTY; router.replace(`/order/${id}`); setTimeout(finish, 600); }, [router, finish]);
   /** Asks Medusa, which asks Razorpay, whether this cart is paid. */
   const confirm = useCallback(async (id: string, tries: number) => {
     for (let i = 0; i < tries; i++) { if (i) await wait(1500 * i); try { const o = await complete(id); if (o) { done(o); return true; } } catch (e) { if (i === tries - 1) throw e; } }
@@ -53,11 +50,11 @@ export function CheckoutPage() {
   useEffect(() => { if (ready && !cart?.count && !gone.current) router.replace("/cart"); }, [ready, cart?.count, router]);
 
   // Signed-in customers start with their saved details; anything already typed stays.
-  const use = (a: Partial<Details>) => { const n = { ...draft, ...a }; draft = n; setD(n); setAuto(""); setBad({}); };
+  const use = (a: Partial<Details>) => { const n = { ...desk.draft, ...a }; desk.draft = n; setD(n); setAuto(""); setBad({}); };
   useEffect(() => {
-    if (!customer || filled.current) return; filled.current = true; if (draft.a1) return;
+    if (!customer || filled.current) return; filled.current = true; if (desk.draft.a1) return;
     const a = customer.addresses.find((x) => x.def) ?? customer.addresses[0];
-    use({ email: draft.email || customer.email, name: customer.name, tel: customer.tel, ...(a ? tidyAddress(a) : {}), gst: customer.gst, biz: customer.biz });
+    use({ email: desk.draft.email || customer.email, name: customer.name, tel: customer.tel, ...(a ? tidyAddress(a) : {}), gst: customer.gst, biz: customer.biz });
   }, [customer]);
   const isSaved = !!customer?.addresses.some((a) => (["name", "a1", "a2", "pin", "city", "state"] as const).every((k) => a[k].trim() === d[k].trim()));
 
@@ -66,15 +63,20 @@ export function CheckoutPage() {
     if (typeof v === "string") (n as Record<string, unknown>)[k] = clean(k, v);
     if (k === "pin") { const s = pinState(n.pin); if (s && (!d.state || d.state === auto)) { n.state = s; setAuto(s); }
       // The town comes a moment later. It fills the box only if it is empty or was filled this way.
-      placeOf(n.pin).then((p) => { if (!p) return; const was = autoCity.current; autoCity.current = p.city; setD((c) => { if (c.pin !== n.pin || (c.city.trim() && c.city !== was)) return c; const x = { ...c, city: p.city }; draft = x; return x; }); }); }
+      placeOf(n.pin).then((p) => { if (!p) return; const was = autoCity.current; autoCity.current = p.city; setD((c) => { if (c.pin !== n.pin || (c.city.trim() && c.city !== was)) return c; const x = { ...c, city: p.city }; desk.draft = x; return x; }); }); }
     if (k === "state") setAuto("");
-    draft = n; setD(n);
+    desk.draft = n; setD(n);
     setBad((b) => Object.fromEntries((Object.keys(b) as Key[]).map((x) => [x, problem(x, n)]).filter(([, m]) => m)));
   };
   /** Keeps the email with the cart for the one reminder promised under the field. */
   const kept = useRef(""), keepEmail = () => { const email = d.email.trim(); if (features?.reminders && cart && email !== kept.current && !problem("email", d)) { kept.current = email; call(`/store/carts/${cart.id}`, { body: { email, metadata: { reminder_ok: true } } }).catch(() => { kept.current = ""; }); } };
   const leave = (k: Key) => { keepEmail(); if (d[k]) setBad((b) => ({ ...b, [k]: problem(k, d) })); };
   const field = (label: string, k: Key, o: React.InputHTMLAttributes<HTMLInputElement> = {}, cls = "", help = "") => <label className={cls}>{label}<input name={k} value={d[k]} onChange={(e) => set(k, e.target.value)} onBlur={() => leave(k)} aria-invalid={!!bad[k]} aria-describedby={bad[k] ? `e-${k}` : undefined} required={k !== "lm"} {...o} />{help && <small className="hp">{help}</small>}{bad[k] && <span className="err" id={`e-${k}`}>{bad[k]}</span>}</label>;
+
+  // From the shopping helper: the details are filled in, so the payment window opens by itself. Orders without a payment still need a press.
+  const open = !!cart?.count && !stage && !busy && !paid && !!shipping && !!provider && !test && dueOf(cart, shipping.amount) > 0;
+  useEffect(() => { if (!open || !desk.pay) return; desk.pay = false; form.current?.requestSubmit(); }, [open]);
+  useEffect(() => () => { desk.pay = false; }, []);
 
   if (!ready || !cart?.count || (cart.done && !paid)) return <div className="w ch" style={{ minHeight: "60vh" }}><Steps n={1} /><h1>Checkout</h1><p className="mut" role="status">{stage ? "Confirming your order…" : "Loading…"}</p></div>;
   if (paid) return <div className="w ch" style={{ minHeight: "60vh" }}><Steps n={1} /><div className="paidx" role="status">{sold ? <><h1>An item sold out while you were paying</h1><p>Your order was not placed. Message us and we will refund your payment or suggest another product.</p></> : <><h1>We have your payment</h1><p>Your order is taking longer than usual to confirm. You do not need to pay again.</p></>}<p>Payment reference: <b>{paid}</b></p>

@@ -87,3 +87,8 @@ export const GiftCardEntry = model.define("shop_gift_card_entry", {
   card_id: model.text().index(), kind: model.enum(["issue", "use", "back", "change"]), state: model.enum(["held", "done", "released"]).default("done"), amount: model.bigNumber(),
   key: model.text().unique(), cart_id: model.text().index().nullable(), order_id: model.text().index().nullable(), order_number: model.text().nullable(), note: model.text().nullable(), by: model.text().nullable(),
 });
+/** One chat with the shopping helper. `cost` is in millionths of a US dollar. `added` is the last product put in the cart from the chat. */
+export const ShopChat = model.define("shop_chat", {
+  id: model.id({ prefix: "chat" }).primaryKey(),
+  first: model.text().searchable(), messages: model.json(), turns: model.number().default(0), cost: model.number().default(0), cart_id: model.text().nullable(), added: model.text().searchable().nullable(),
+}).indexes([{ on: ["created_at"] }]);

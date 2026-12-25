@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import content from "@/lib/content.json";
 import { fromPrice, plural, qs, rs } from "@/lib/format";
 import type { CardProduct } from "@/lib/types";
+import { Helper } from "./helper";
 import { useDetails, WaLink, useKind } from "./details";
 import { Icon, Mark, Photo } from "./ui";
 
@@ -29,13 +30,16 @@ const FAQ: [RegExp, React.ReactNode | null, Act?][] = [
   [/bulk|wholesale|quote/i, null, "bulk"], [/human|person|agent|talk|call\b/i, null, "wa"],
   [/^(hi|hello|hey|namaste)\b/i, "Hello! Choose an option below or tell me what you are looking for."],
 ];
-export function Chat() {
+/** The shopping helper when it is on. If it cannot answer, the simple chat takes over. */
+export function Chat() { const { helper } = useDetails(), [off, setOff] = useState(false); return helper && !off ? <Helper hello={helper} gone={() => setOff(true)} /> : <SimpleChat start={off} />; }
+function SimpleChat({ start = false }) {
   const { whatsapp, email, name } = useDetails(), kind = useKind();
   const [open, setOpen] = useState(false), [log, setLog] = useState<{ me?: boolean; n: React.ReactNode }[]>([]);
   const box = useRef<HTMLDivElement>(null), btn = useRef<HTMLButtonElement>(null), input = useRef<HTMLInputElement>(null), close = useRef<HTMLButtonElement>(null);
   const say = (n: React.ReactNode, me = false) => setLog((l) => [...l, { n, me }]);
   useEffect(() => { const f = () => document.body.classList.toggle("scr", scrollY > 240); f(); addEventListener("scroll", f, { passive: true }); return () => removeEventListener("scroll", f); }, []);
   useEffect(() => { const b = box.current, l = b?.lastElementChild as HTMLElement | null; if (b && l) b.scrollTop = log.at(-1)?.me ? b.scrollHeight : Math.max(0, l.offsetTop - 12); }, [log]);
+  useEffect(() => { if (start) { setOpen(true); document.body.classList.add("chon"); say("The shopping helper is not available right now. I can still answer common questions and find products."); } }, [start]);
   const toggle = (o: boolean) => {
     setOpen(o); document.body.classList.toggle("chon", o);
     if (o && !log.length) say(`Hi! Welcome to ${name}. Choose an option below or tell us what you need.`);

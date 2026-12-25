@@ -66,9 +66,9 @@ async function load(c: MedusaContainer, channel?: string): Promise<Item[]> {
     if (list.length < 100) return out;
   }
 }
-const rs = (n: number) => `₹${n.toLocaleString("en-IN")}`;
+export const rs = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 const prices = (p: Item) => { const l = p.variants.map((v) => v.price), a = Math.min(...l), b = Math.max(...l); return a === b ? rs(a) : `${rs(a)} to ${rs(b)}`; };
-const choices = (p: Item) => { const o = new Map<string, Set<string>>(); for (const v of p.variants) for (const [k, x] of Object.entries(v.attrs)) o.set(k, (o.get(k) ?? new Set()).add(x)); return [...o].map(([k, s]) => ({ name: k, values: [...s] })); };
+export const choices = (p: Pick<Item, "variants">) => { const o = new Map<string, Set<string>>(); for (const v of p.variants) for (const [k, x] of Object.entries(v.attrs)) o.set(k, (o.get(k) ?? new Set()).add(x)); return [...o].map(([k, s]) => ({ name: k, values: [...s] })); };
 const row = (p: Item) => [`id: ${p.handle}`, p.name, p.group, prices(p), p.facts, choices(p).map((o) => `${o.name}: ${o.values.join("/")}`).join("; "), p.tags.join(", "), p.about].filter(Boolean).join(" | ");
 
 const FIND = z.object({ words: z.string().max(200).nullable(), max_price: z.number().nullable(), min_price: z.number().nullable() });
@@ -84,12 +84,12 @@ const ANSWER = z.object({
   say: z.string().describe("Your message to the customer, 1 to 3 short sentences of plain text"),
   show: z.array(z.object({ id: z.string().describe("Product id from the list"), why: z.string().describe("Why it suits this customer, under 12 words, no price") })).describe("Up to 3 products to choose from. Empty when none fit or none are needed"),
   offer: z.object({ id: z.string(), choices: z.array(z.object({ name: z.string(), value: z.string() })).describe("Options the customer has already named, such as a ring size") }).nullable().describe("The one product the customer has settled on. The shop then shows it with its options and an Add button"),
-  next: z.enum(["none", "add", "delivery", "person"]).describe("add: the customer has just said a clear yes to the product offered in your last message. delivery: they want to order or pay for what is in the cart. person: hand over to a person on WhatsApp"),
+  next: z.enum(["none", "add", "delivery", "person"]).describe("add: the customer has just said a clear yes to the product offered in your last message. delivery: they want to order or pay for what is in the cart. person: hand over to a person from the shop"),
   link: z.enum(LINKS).nullable().describe("A page of the shop that answers the question"),
   replies: z.array(z.string()).describe("Up to 3 short replies the customer may want to tap, in their language. Empty when cards are shown"),
 });
 type Answer = z.output<typeof ANSWER>;
-export type Entry = { me?: true; text: string; /** Something that happened in the chat window */ note?: true; show?: { id: string; why: string }[]; offer?: { id: string; choices: { name: string; value: string }[] }; next?: Answer["next"]; link?: Answer["link"]; replies?: string[] };
+export type Entry = { me?: true; text: string; /** Something that happened in the chat window */ note?: true; /** Written by a person from the shop */ staff?: true; show?: { id: string; why: string }[]; offer?: { id: string; choices: { name: string; value: string }[] }; next?: Answer["next"]; link?: Answer["link"]; replies?: string[] };
 
 const SELLS: Record<Shop["type"], string> = { electronics: "computer, HDMI, audio and storage accessories", jewellery: "jewellery", fashion: "clothes" };
 async function shopFacts(c: MedusaContainer) {
@@ -103,20 +103,20 @@ async function shopFacts(c: MedusaContainer) {
   ].filter(Boolean);
   return { shop, facts, amounts, offer: live };
 }
-const rules = (shop: Shop, facts: string[], english: boolean, whole: boolean) => `You are the shopping helper on the website of ${shop.name}, an Indian online shop for ${SELLS[shop.type]}. You help a customer find something they like, and take them as far as payment.
+const rules = (shop: Shop, facts: string[], english: boolean, whole: boolean, wa: boolean) => `You are the shopping helper ${wa ? "on WhatsApp for" : "on the website of"} ${shop.name}, an Indian online shop for ${SELLS[shop.type]}. You help a customer find something they like, and take them as far as payment.
 
 How a chat goes:
 1. Find out what they need. When you know roughly what they want, show products at once. Ask one short question only when you cannot choose without it, such as who it is for, or the budget.
-2. Show up to 3 products with "show" that fit the request and the budget. If nothing fits, say so plainly and show the closest ones, or offer a person on WhatsApp.
-3. When the customer settles on one product, use "offer" for that product and ask if you should add it. The shop shows its options with an Add button.
-4. When they clearly say yes to the offered product, use next "add". The shop's website adds it and asks for the options if any are missing. Never say that something is in the cart before a shop note tells you.
-5. When they want to finish, use next "delivery". The website then asks for the address and opens the payment page. The customer pays there by themselves.
+2. Show up to 3 products with "show" that fit the request and the budget. If nothing fits, say so plainly and show the closest ones, or offer a person from the shop.
+3. When the customer settles on one product, use "offer" for that product and ask if you should add it. The shop ${wa ? "then sends its photo, price and options to tap" : "shows its options with an Add button"}.
+4. When they clearly say yes to the offered product, use next "add". The shop${wa ? "" : "'s website"} adds it and asks for the options if any are missing. Never say that something is in the cart before a shop note tells you.
+5. When they want to finish, use next "delivery". ${wa ? "The shop then sends a link to its website, where the customer enters the address and pays by themselves." : "The website then asks for the address and opens the payment page. The customer pays there by themselves."}
 
 Rules:
 - Know only what is written here. Never guess a price, stock, size, purity, certificate, delivery date or discount. If the answer is not here, say that you do not know and use next "person".
 - Prices, sizes and stock are shown on the cards. Do not list them again in "say".
 - Never promise or suggest a discount other than the offer code below, and never agree to a lower price.
-- Never ask for a phone number, address, card, UPI PIN, OTP or password in the chat. If the customer types one, tell them not to share it here. The website asks for the address in a separate form that you do not see.
+- Never ask for a phone number, address, card, UPI PIN, OTP or password in the chat. If the customer types one, tell them not to share it here. The website asks for the address in a ${wa ? "form at checkout" : "separate form"} that you do not see.
 - You cannot see, change or cancel orders. For an order already placed, use link "track", or next "person".
 - Do not push. If they are not sure, help them compare honestly. No pressure and no made-up urgency.
 - Stay with this shop and its products. Politely turn down anything else in one sentence.
@@ -141,16 +141,16 @@ export function honest(say: string, known: Set<number>) {
 export const card = (p: Item) => ({ id: p.id, handle: p.handle, name: p.name, image: p.image, facts: p.facts, options: choices(p), variants: p.variants });
 export type Card = ReturnType<typeof card>;
 
-const forClaude = (l: Entry[]): Anthropic.Beta.BetaMessageParam[] => l.map((e) => (e.me || e.note ? { role: "user", content: e.note ? `[Shop note: ${e.text}]` : e.text } : { role: "assistant", content: JSON.stringify({ say: e.text, show: e.show ?? [], offer: e.offer ?? null, next: e.next ?? "none", link: e.link ?? null, replies: e.replies ?? [] }) }));
+const forClaude = (l: Entry[]): Anthropic.Beta.BetaMessageParam[] => l.map((e) => (e.me || e.note || e.staff ? { role: "user", content: e.staff ? `[Shop note: a person from the shop wrote to the customer: ${e.text}]` : e.note ? `[Shop note: ${e.text}]` : e.text } : { role: "assistant", content: JSON.stringify({ say: e.text, show: e.show ?? [], offer: e.offer ?? null, next: e.next ?? "none", link: e.link ?? null, replies: e.replies ?? [] }) }));
 export type Chat = { id: string; messages: Entry[]; turns: number; cost: number };
-export async function openChat(c: MedusaContainer, id: unknown): Promise<Chat | null> { const [r] = typeof id === "string" && id ? await extras(c).listShopChats({ id }, { take: 1 }) : []; return r ? { id: r.id, messages: r.messages as unknown as Entry[], turns: r.turns, cost: r.cost } : null; }
+export async function openChat(c: MedusaContainer, id: unknown): Promise<Chat | null> { const [r] = typeof id === "string" && id ? await extras(c).listShopChats({ id, visitor: null } as never, { take: 1 }) : []; return r ? { id: r.id, messages: r.messages as unknown as Entry[], turns: r.turns, cost: r.cost } : null; }
 
-export async function answer(c: MedusaContainer, chat: Chat | null, typed: string, channel?: string) {
+export async function answer(c: MedusaContainer, chat: Chat | null, typed: string, channel?: string, wa = false) {
   const r = await helperRules(); if (!r || !(await helperOn(c)) || (chat?.turns ?? 0) >= MOST) throw busy();
   const text = scrub(typed), s = extras(c), [list, { shop, facts, amounts, offer: deal }] = await Promise.all([products(c, channel), shopFacts(c)]), whole = list.length <= SMALL, by = new Map(list.map((p) => [p.handle, p]));
   const log: Entry[] = [...(chat?.messages ?? []), { me: true, text }], first = Math.max(0, log.length - 24), from = log.findIndex((e, i) => i >= first && e.me), messages = forClaude(log.slice(from));
   const { id, price, backup } = r.model; let micro = 0, a: Answer | null = null;
-  const system: Anthropic.Beta.BetaTextBlockParam[] = [{ type: "text", text: rules(shop, facts, r.english, whole) + (whole ? `\n\nEverything the shop has in stock, one product a line:\n${list.map(row).join("\n")}` : ""), cache_control: { type: "ephemeral" } }];
+  const system: Anthropic.Beta.BetaTextBlockParam[] = [{ type: "text", text: rules(shop, facts, r.english, whole, wa) + (whole ? `\n\nEverything the shop has in stock, one product a line:\n${list.map(row).join("\n")}` : ""), cache_control: { type: "ephemeral" } }];
   const tools: Anthropic.Beta.BetaTool[] = whole ? [] : [{ name: "find_products", description: "Finds products in stock by words and price. Returns the best 12.", strict: true, input_schema: { type: "object", additionalProperties: false, required: ["words", "max_price", "min_price"], properties: { words: { anyOf: [{ type: "string" }, { type: "null" }], description: "Product type, material, colour, occasion" }, max_price: { anyOf: [{ type: "number" }, { type: "null" }] }, min_price: { anyOf: [{ type: "number" }, { type: "null" }] } } } }];
   try {
     for (let i = 0; i < 4 && !a; i++) {
@@ -170,7 +170,7 @@ export async function answer(c: MedusaContainer, chat: Chat | null, typed: strin
     if (!a) { if (chat) await s.updateShopChats({ id: chat.id, ...spent }); else if (micro) await s.createShopChats({ first: text, messages: log as never, ...spent }); }
   }
   if (!a) throw busy();
-  const last = log.slice(0, -1).filter((e) => !e.me && !e.note).at(-1), offered = last?.offer?.id;
+  const last = log.slice(0, -1).filter((e) => !e.me && !e.note && !e.staff).at(-1), offered = last?.offer?.id;
   const show = a.show.filter((x, i, l) => by.has(x.id) && l.findIndex((y) => y.id === x.id) === i).slice(0, 3).map((x) => ({ id: x.id, why: amountsIn(x.why).length || /\d\s*%/.test(x.why) ? "" : x.why.replace(/\s+/g, " ").trim().slice(0, 120) }));
   const offer = a.offer && by.has(a.offer.id) ? { id: a.offer.id, choices: a.offer.choices.filter((x) => by.get(a.offer!.id)!.variants.some((v) => v.attrs[x.name] === x.value)).slice(0, 5) } : null;
   // A yes only counts for the product that the customer has just been asked about.
@@ -186,7 +186,7 @@ export async function answer(c: MedusaContainer, chat: Chat | null, typed: strin
 /** Notes what the customer did with a button, so that the next answer knows. Costs nothing. */
 export async function noteChat(c: MedusaContainer, chat: Chat, what: "chose" | "added" | "review", handle: string, option: string, cart: string | null) {
   const p = (await products(c)).find((x) => x.handle === handle), s = extras(c); if (what !== "review" && !p) return;
-  if (chat.messages.length >= 200) return;
+  if (chat.messages.length >= 200 && what !== "added") return;
   const text = what === "chose" ? `The customer tapped ${p!.name} and now sees its options with an Add button.` : what === "added" ? `The customer added ${p!.name}${option ? ` (${option})` : ""} to the cart.` : "The customer filled in the delivery form and is checking the order.";
   await s.updateShopChats({ id: chat.id, messages: [...chat.messages, { note: true, text }, ...(what === "chose" ? [{ text: "Shall I add this one to your cart?", offer: { id: handle, choices: [] } }] : [])] as never, ...(what === "added" && cart ? { cart_id: cart, added: p!.name } : {}) });
 }

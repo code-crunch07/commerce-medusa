@@ -1,6 +1,7 @@
 import type { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/framework/http";
 import { ContainerRegistrationKeys, MedusaError } from "@medusajs/framework/utils";
 import { z } from "@medusajs/framework/zod";
+import { helperRules } from "../../../../lib/assistant";
 import { invalid, read } from "../../../../lib/fields";
 import { view } from "../../../../lib/integration-view";
 import { defOf, forget, integration, lock, type Values, valuesOf } from "../../../../lib/integrations";
@@ -24,6 +25,7 @@ export async function POST(req: AuthenticatedMedusaRequest, res: MedusaResponse)
   }
   if (b.enabled && missing.length) throw invalid(`Fill in: ${missing.join(", ")}.`);
   if (b.enabled && d.key === "reminders" && !(await integration("brevo"))) throw invalid("Connect Brevo first. Reminders are sent by email.");
+  if (b.enabled && d.key === "whatsapp" && !(await helperRules())) throw invalid("Connect Claude AI and switch on the Shopping helper first.");
   const s = req.scope.resolve<IntegrationsService>(INTEGRATIONS), [row] = await s.listIntegrations({ key: d.key }, { take: 1 });
   const data = { key: d.key, enabled: b.enabled, settings, secrets, updated_by: req.auth_context.actor_id };
   if (row) await s.updateIntegrations({ id: row.id, ...data }); else await s.createIntegrations(data);

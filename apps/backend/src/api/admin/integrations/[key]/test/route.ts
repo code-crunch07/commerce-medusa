@@ -2,6 +2,7 @@ import type { AuthenticatedMedusaRequest, MedusaResponse } from "@medusajs/frame
 import { invalid } from "../../../../../lib/fields";
 import { base, valuesOf } from "../../../../../lib/integrations";
 import { shiprocketToken } from "../../../../../lib/shiprocket";
+import { checkWhatsApp } from "../../../../../lib/whatsapp";
 import { claude, MODEL, problem } from "../../../../../lib/write-product";
 
 /** Checks the saved keys with the service itself. Nothing is charged and no message is sent. */
@@ -27,5 +28,6 @@ export async function POST(req: AuthenticatedMedusaRequest, res: MedusaResponse)
     await claude(v.api_key).models.retrieve(MODEL).catch((e) => { throw problem(e); });
     return void res.json({ message: "Claude accepted your key." });
   }
+  if (req.params.key === "whatsapp" && v.token && v.app_secret) return void res.json({ message: await checkWhatsApp(v) });
   throw invalid("Save your details first.");
 }

@@ -91,4 +91,6 @@ export const GiftCardEntry = model.define("shop_gift_card_entry", {
 export const ShopChat = model.define("shop_chat", {
   id: model.id({ prefix: "chat" }).primaryKey(),
   first: model.text().searchable(), messages: model.json(), turns: model.number().default(0), cost: model.number().default(0), cart_id: model.text().nullable(), added: model.text().searchable().nullable(),
-}).indexes([{ on: ["created_at"] }]);
+  /** Only for WhatsApp: who it is (a one-way code), where to reply (locked), messages already handled, their last message, and since when a person from the shop has the chat. */
+  visitor: model.text().nullable(), contact: model.text().nullable(), seen: model.json().nullable(), heard_at: model.dateTime().nullable(), person: model.dateTime().nullable(),
+}).indexes([{ on: ["created_at"] }, { on: ["visitor"] }]);

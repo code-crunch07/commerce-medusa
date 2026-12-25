@@ -13,6 +13,8 @@ export default defineMiddlewares({
     { method: ['POST'], matcher: '/store/visits', middlewares: [limitFailures('booking', (b) => b.phone, { max: 6, every: true }), limitFailures('booking', () => 'all', { max: 100, every: true })] },
     // Every answer costs money. The monthly and daily limits are in lib/assistant.
     { method: ['POST'], matcher: '/store/assistant', middlewares: [limitFailures('chat', (_, req) => visitor(req), { max: 60, every: true }), limitFailures('chat', () => 'all', { max: 600, every: true })] },
+    // The signature of a WhatsApp message is worked out from the exact text that was sent.
+    { method: ['POST'], matcher: '/whatsapp', bodyParser: { sizeLimit: '3mb', preserveRawBody: true } },
     // Nobody can try out gift card codes.
     { method: ['POST'], matcher: '/store/gift-card', middlewares: [limitFailures('gift card', (b) => b.cart_id)] },
     { method: ['POST'], matcher: '/store/gift-card/check', middlewares: [limitFailures('gift card', () => 'all', { max: 100 })] },

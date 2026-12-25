@@ -26,7 +26,7 @@ const from = (c: Card) => { const l = c.variants.map((v) => v.price), lo = Math.
 const start = (o: Offer) => Object.fromEntries(o.options.flatMap((x) => { const c = o.choices.find((y) => y.name === x.name)?.value ?? (x.values.length === 1 ? x.values[0] : ""); return c ? [[x.name, c]] : []; }));
 const find = (o: Card, pick: Record<string, string>) => o.variants.find((v) => o.options.every((x) => v.attrs[x.name] === pick[x.name]));
 
-export function Helper({ hello, gone }: { hello: string; gone: () => void }) {
+export function Helper({ hello, gone }: { hello: string; /** Hands an unanswered question to the simple chat */ gone: (question: string) => void }) {
   const { name } = useDetails(), kind = useKind(), { cart, add, busy } = useShop(), { customer } = useAccount(), router = useRouter(), path = usePathname();
   const [open, setOpen] = useState(false), [log, setLog] = useState<Msg[]>([]), [id, setId] = useState<string | null>(null), [wait, setWait] = useState(false), [quick, setQuick] = useState<string[]>([]), [pick, setPick] = useState<Record<string, string>>({}), [miss, setMiss] = useState("");
   const box = useRef<HTMLDivElement>(null), btn = useRef<HTMLButtonElement>(null), input = useRef<HTMLInputElement>(null), close = useRef<HTMLButtonElement>(null), chat = useRef<string | null>(null), loaded = useRef(false);
@@ -50,7 +50,7 @@ export function Helper({ hello, gone }: { hello: string; gone: () => void }) {
     finish("Added to your cart"); put({ added: `${o.name}${option ? `, ${option}` : ""}` });
     try { did("added", o, option, localStorage.getItem("etzin_cart") ?? undefined); } catch { /* private mode */ }
   };
-  const deliver = () => put(cart?.count ? { text: cart.digital ? "Where should we send the invoice? I will fill in the checkout for you." : "Where should we deliver it? I will fill in the checkout for you.", step: "address" } : { text: "Your cart is still empty. Tell me what you are looking for." });
+  const deliver = () => path === "/checkout" && cart?.count ? (put({ text: "The checkout is open on this page. Fill in your details there." }), innerWidth <= 720 && toggle(false)) : put(cart?.count ? { text: cart.digital ? "Where should we send the invoice? I will fill in the checkout for you." : "Where should we deliver it? I will fill in the checkout for you.", step: "address" } : { text: "Your cart is still empty. Tell me what you are looking for." });
 
   const ask = async (text: string) => {
     if (wait || !text) return; setQuick([]); setMiss(""); put({ me: true, text }); setWait(true);
@@ -66,13 +66,14 @@ export function Helper({ hello, gone }: { hello: string; gone: () => void }) {
       if (r.next === "delivery") deliver();
     } catch (e) {
       setWait(false); if (e instanceof CartError && e.status === 429) return put({ text: "That is a lot of messages. Please wait a few minutes, or message us on WhatsApp.", person: true });
-      if (e instanceof CartError && e.status < 500 && e.status !== 404 && !/resting/.test(e.message)) return put({ text: "I did not catch that. Please try again." }); gone();
+      if (e instanceof CartError && e.status < 500 && e.status !== 404 && !/resting/.test(e.message)) return put({ text: "I did not catch that. Please try again." });
+      if (!(e instanceof CartError)) { setQuick([text]); return put({ text: "I lost the connection. Please send that again." }); } gone(text);
     }
   };
   const like = (c: Card) => { const o: Offer = { ...c, choices: [] }; setQuick([]); put({ me: true, text: `I like the ${c.name}` }, { text: o.options.some((x) => x.values.length > 1) ? "Good choice. Choose your option, then I will add it." : "Good choice. Shall I add it to your cart?", offer: o }); show(o); did("chose", c); };
   const step = log.at(-1)?.step, last = log.length - 1, stage = step === "review" ? 2 : step ? 1 : 0;
   const link = (l: string) => { const [t, h] = l === "size_guide" ? ["Open the size guide", kind.sizeGuide ? `/guides/${kind.sizeGuide}` : "/guides"] : LINKS[l] ?? ["Contact us", "/contact"]; return <Link className="lk" href={h}>{t}</Link>; };
-  const pay = () => { desk.pay = path !== "/checkout"; toggle(false); router.push("/checkout"); };
+  const pay = () => { desk.pay = Date.now(); toggle(false); router.push("/checkout"); };
 
   return (
     <div id="chat">
@@ -81,7 +82,7 @@ export function Helper({ hello, gone }: { hello: string; gone: () => void }) {
         <header><div><b>{name}</b><span>Shopping helper (AI)</span></div>{log.length > 0 && <button className="hag" onClick={again}>Start again</button>}<button className="x" ref={close} aria-label="Close" onClick={() => toggle(false)}><Icon n="x" /></button></header>
         <ol className="hst" aria-label="Progress">{["Choose", "Delivery", "Payment"].map((t, i) => <li key={t} className={i <= stage ? "on" : ""} aria-current={i === stage ? "step" : undefined}>{t}</li>)}</ol>
         <div id="clg" ref={box} role="log" aria-live="polite" tabIndex={0} aria-label="Messages">
-          {!log.length && <div className="hhi"><h2>{hello}</h2><p>Tell me who it is for, your budget and what you like. I will show you what is in stock.</p>{kind.setups.slice(0, 4).map(([t]) => <button key={t} className="hbt" onClick={() => ask(kind.setupTitle === "Occasion" ? `Something for ${t === "Everyday" ? "every day" : t.toLowerCase()}` : `${t} setup`)}>{t}</button>)}<p className="hsm">I add things to your cart only after you say yes, and you always pay by yourself. This is an AI, so check the details before you order. The shop can read this chat.</p></div>}
+          {!log.length && <div className="hhi"><h2>{hello}</h2><p>Tell me who it is for, your budget and what you like. I will show you what is in stock.</p><div>{kind.setups.slice(0, 4).map(([t]) => <button key={t} className="hbt" onClick={() => ask(kind.setupTitle === "Occasion" ? `Something for ${t === "Everyday" ? "every day" : t.toLowerCase()}` : `${t} setup`)}>{t}</button>)}</div><p className="hsm">I add things to your cart only after you say yes, and you always pay by yourself. This is an AI, so check the details before you order. The shop can read this chat.</p></div>}
           {log.map((m, i) => m.me ? <div key={i} className="me">{m.text}</div> : <div key={i} className="hms">
             {m.text && <p>{m.text}</p>}{m.link && link(m.link)}
             {m.show?.map((c) => <article key={c.handle} className="hpc"><Link href={`/products/${c.handle}`} tabIndex={-1} aria-hidden><Photo src={c.image} /></Link><div><Link href={`/products/${c.handle}`}><b>{c.name}</b></Link><p>{c.why || c.facts}</p><span className="hpr">{from(c)}</span><button className="hbt" disabled={wait} onClick={() => like(c)}>I like this one</button></div></article>)}

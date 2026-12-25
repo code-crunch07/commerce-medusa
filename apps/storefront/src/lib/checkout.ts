@@ -4,8 +4,8 @@ import { call, CartError, lineImage, type Gift } from "./cart-api";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export type Details = { tel: string; email: string; name: string; a1: string; a2: string; lm: string; pin: string; city: string; state: string; gs: boolean; gst: string; biz: string };
 export const EMPTY: Details = { tel: "", email: "", name: "", a1: "", a2: "", lm: "", pin: "", city: "", state: "", gs: false, gst: "", biz: "" };
-/** What is typed at checkout or in the shopping helper. Kept while the customer moves between pages, never written to the device. `pay` opens the payment once, when the customer comes from the helper's payment button. */
-export const desk = { draft: EMPTY, pay: false };
+/** What is typed at checkout or in the shopping helper. Kept while the customer moves between pages, never written to the device. `pay` is when the customer pressed the helper's payment button: the payment then opens once, within 20 seconds. */
+export const desk = { draft: EMPTY, pay: 0 };
 /** What each field must look like, shared by checkout and the account pages. */
 export const RULES: Record<string, [RegExp, string]> = {
   tel: [/^[6-9]\d{9}$/, "Enter a 10-digit mobile number."], email: [/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/, "Enter a valid email address."], pin: [/^[1-9]\d{5}$/, "Enter a 6-digit pincode."],

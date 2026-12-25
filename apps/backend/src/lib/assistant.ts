@@ -176,7 +176,8 @@ export async function answer(c: MedusaContainer, chat: Chat | null, typed: strin
   // A yes only counts for the product that the customer has just been asked about.
   const next = a.next === "add" && (!offered || !by.has(offered) || (offer && offer.id !== offered)) ? "none" : a.next, choice = next === "add" ? { id: offered!, choices: offer?.choices ?? last?.offer?.choices ?? [] } : show.length > 1 ? null : offer;
   const known = new Set([...list.flatMap((p) => p.variants.flatMap((v) => [v.price, v.mrp])), ...amounts, ...log.filter((e) => e.me).flatMap((e) => [...e.text.matchAll(/\d[\d,]*(?:\.\d+)?/g)].map((m) => Number(m[0].replace(/,/g, "")))), ...(deal ? amountsIn(deal.text) : [])]);
-  const say = (deal && a.say.includes(deal.code) ? a.say.replace(/\s+/g, " ").trim().slice(0, 700) : honest(a.say, known)) || (choice ? "Shall I add this one to your cart?" : show.length ? "Here is what I found." : "I am not sure about that. A person from the shop can tell you.");
+  // Nothing is added then, so the answer must not say that it is.
+  const say = (a.next === "add" && next === "none" ? "Which one would you like? Tell me, and I will ask before I add it." : "") || (deal && a.say.includes(deal.code) ? a.say.replace(/\s+/g, " ").trim().slice(0, 700) : honest(a.say, known)) || (choice ? "Shall I add this one to your cart?" : show.length ? "Here is what I found." : "I am not sure about that. A person from the shop can tell you.");
   const entry: Entry = { text: say, ...(choice ? { offer: choice } : show.length ? { show } : {}), next, link: a.link, replies: a.replies.map((x) => x.replace(/\s+/g, " ").trim().slice(0, 60)).filter(Boolean).slice(0, 3) };
   const saved = { messages: [...log, entry] as never, turns: (chat?.turns ?? 0) + 1, cost: (chat?.cost ?? 0) + Math.ceil(micro) };
   const chatId = chat ? (await s.updateShopChats({ id: chat.id, ...saved }), chat.id) : (await s.createShopChats({ first: text, ...saved })).id;

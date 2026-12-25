@@ -75,8 +75,7 @@ export function CheckoutPage() {
 
   // From the shopping helper: the details are filled in, so the payment window opens by itself. Orders without a payment still need a press.
   const open = !!cart?.count && !stage && !busy && !paid && !!shipping && !!provider && !test && dueOf(cart, shipping.amount) > 0;
-  useEffect(() => { if (!open || !desk.pay) return; desk.pay = false; form.current?.requestSubmit(); }, [open]);
-  useEffect(() => () => { desk.pay = false; }, []);
+  useEffect(() => { if (!open || !desk.pay) return; const now = Date.now() - desk.pay < 20_000; desk.pay = 0; if (now) form.current?.requestSubmit(); }, [open]);
 
   if (!ready || !cart?.count || (cart.done && !paid)) return <div className="w ch" style={{ minHeight: "60vh" }}><Steps n={1} /><h1>Checkout</h1><p className="mut" role="status">{stage ? "Confirming your order…" : "Loading…"}</p></div>;
   if (paid) return <div className="w ch" style={{ minHeight: "60vh" }}><Steps n={1} /><div className="paidx" role="status">{sold ? <><h1>An item sold out while you were paying</h1><p>Your order was not placed. Message us and we will refund your payment or suggest another product.</p></> : <><h1>We have your payment</h1><p>Your order is taking longer than usual to confirm. You do not need to pay again.</p></>}<p>Payment reference: <b>{paid}</b></p>
